@@ -60,7 +60,7 @@ public class AnimationEditorPanel extends UIElement
     {
         LightAnimation anim = this.getOrCreateAnimation();
 
-        anim.synchronizeTracks(this.light.isSpot, this.light.getProfile());
+        anim.synchronizeTracks(this.light.kind, this.light.getProfile());
 
         UITheme.drawSurfacePanel(ctx, this.x, this.y, this.w, this.h);
 

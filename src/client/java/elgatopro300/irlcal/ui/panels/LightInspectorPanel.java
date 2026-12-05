@@ -3,6 +3,7 @@ package elgatopro300.irlcal.ui.panels;
 import elgatopro300.irlcal.animation.LightAnimation;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
@@ -197,10 +198,11 @@ public class LightInspectorPanel extends UIElement
         UITheme.drawDividerH(ctx, this.x, this.y + 22, this.w);
 
         int lightCol = 0xFF000000 | ((int) (this.light.r * 255) << 16) | ((int) (this.light.g * 255) << 8) | (int) (this.light.b * 255);
-        String title = this.light.isSpot ? UIKeys.PANEL_SPOT_TITLE.get() : UIKeys.PANEL_POINT_TITLE.get();
+        String title = this.light.isArea() ? UIKeys.PANEL_AREA_TITLE.get()
+            : this.light.isSpot() ? UIKeys.PANEL_SPOT_TITLE.get() : UIKeys.PANEL_POINT_TITLE.get();
 
         ctx.batcher.box(this.x + 6, this.y + 6, this.x + 10, this.y + 16, lightCol);
-        ctx.batcher.icon(this.light.isSpot ? Icons.FRUSTUM : Icons.LIGHT, this.x + 13, this.y + 3, lightCol);
+        ctx.batcher.icon(this.light.isDirectional() ? Icons.FRUSTUM : Icons.LIGHT, this.x + 13, this.y + 3, lightCol);
         ctx.batcher.text(title, this.x + 32, this.y + 7, UITheme.TEXT_ACTIVE);
         ctx.batcher.clip(this.x + 2, this.y + 25, this.w - 4, this.h - 27);
 
@@ -566,10 +568,30 @@ public class LightInspectorPanel extends UIElement
 
     private void renderTypeSwitchButtons(UIContext ctx, int drawY)
     {
-        int btnW = (this.w - 22) / 2;
+        int btnW = this.typeButtonWidth();
+        LightKind[] kinds = LightKind.values();
 
-        this.renderTypeButton(ctx, this.x + 10, drawY, btnW, UIKeys.TYPE_POINT.get(), !this.light.isSpot);
-        this.renderTypeButton(ctx, this.x + 10 + btnW + 2, drawY, btnW, UIKeys.TYPE_SPOT.get(), this.light.isSpot);
+        for (int i = 0; i < kinds.length; i++)
+        {
+            this.renderTypeButton(ctx, this.x + 10 + (btnW + 2) * i, drawY, btnW, typeLabel(kinds[i]), this.light.kind == kinds[i]);
+        }
+    }
+
+    private int typeButtonWidth()
+    {
+        int count = LightKind.values().length;
+
+        return (this.w - 20 - 2 * (count - 1)) / count;
+    }
+
+    private static String typeLabel(LightKind kind)
+    {
+        return switch (kind)
+        {
+            case POINT -> UIKeys.TYPE_POINT.get();
+            case SPOT -> UIKeys.TYPE_SPOT.get();
+            case AREA -> UIKeys.TYPE_AREA.get();
+        };
     }
 
     private void renderTypeButton(UIContext ctx, int btnX, int btnY, int btnW, String label, boolean active)
@@ -712,26 +734,19 @@ public class LightInspectorPanel extends UIElement
         this.nameFocused = false;
 
         int drawY = currentY + rowStep;
-        int btnW = (this.w - 22) / 2;
+        int btnW = this.typeButtonWidth();
+        LightKind[] kinds = LightKind.values();
 
-        if (mx >= this.x + 10 && mx < this.x + 10 + btnW && relativeMy >= drawY && relativeMy < drawY + InspectorUiHelper.ELEMENT_H)
+        for (int i = 0; i < kinds.length; i++)
         {
-            if (this.light.isSpot)
+            int btnX = this.x + 10 + (btnW + 2) * i;
+
+            if (mx >= btnX && mx < btnX + btnW && relativeMy >= drawY && relativeMy < drawY + InspectorUiHelper.ELEMENT_H)
             {
-                LightManager.INSTANCE.convertLightType(this.light.id, false);
+                LightManager.INSTANCE.convertLightType(this.light.id, kinds[i]);
+
+                return true;
             }
-
-            return true;
-        }
-
-        if (mx >= this.x + 10 + btnW + 2 && mx < this.x + this.w - 10 && relativeMy >= drawY && relativeMy < drawY + InspectorUiHelper.ELEMENT_H)
-        {
-            if (!this.light.isSpot)
-            {
-                LightManager.INSTANCE.convertLightType(this.light.id, true);
-            }
-
-            return true;
         }
 
         return this.trackIntensity.mouseClicked(mx, my, btn) || this.colorPicker.mouseClicked(mx, my, btn);
@@ -740,9 +755,7 @@ public class LightInspectorPanel extends UIElement
     private float getExpectedSpotHeight()
     {
         /* Keep click hit-testing aligned with rendered SpotDetailsInspectorSection animated height */
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-
-        return this.light.isSpot ? rowStep * 6 : rowStep;
+        return this.spotDetailsSection.getExpectedHeight();
     }
 
     private void notifyUpdate()

@@ -2,6 +2,7 @@ package elgatopro300.irlcal.gizmo;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.math.GizmoGeometryMath;
 import elgatopro300.irlcal.math.GizmoRayMath;
@@ -398,7 +399,8 @@ public class LightGizmo
             new Vector3d(rayStart.x, rayStart.y, rayStart.z),
             new Vector3d(rayDir.x, rayDir.y, rayDir.z),
             LightManager.INSTANCE.getPointLights(),
-            LightManager.INSTANCE.getSpotLights()
+            LightManager.INSTANCE.getSpotLights(),
+            LightManager.INSTANCE.getLights(LightKind.AREA)
         );
     }
 

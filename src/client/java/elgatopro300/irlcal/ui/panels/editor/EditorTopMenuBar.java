@@ -252,14 +252,7 @@ public class EditorTopMenuBar
                         {
                             UndoManager.pushState();
 
-                            if (sel.isSpot)
-                            {
-                                LightManager.INSTANCE.removeSpot(sel.id);
-                            }
-                            else
-                            {
-                                LightManager.INSTANCE.removePoint(sel.id);
-                            }
+                            LightManager.INSTANCE.remove(sel.id);
 
                             LightGizmo.INSTANCE.setSelectedLight(null);
                             onSelectionChanged.run();

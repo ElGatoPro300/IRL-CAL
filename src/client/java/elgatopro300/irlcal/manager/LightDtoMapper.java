@@ -28,6 +28,7 @@ public final class LightDtoMapper
 
         appendPersistent(manager.getPointLights(), list);
         appendPersistent(manager.getSpotLights(), list);
+        appendPersistent(manager.getLights(LightKind.AREA), list);
 
         return list;
     }
@@ -63,7 +64,7 @@ public final class LightDtoMapper
     }
 
     /**
-     * Restores a DTO into the given {@link LightManager}, unifying common point/spot attributes.
+     * Restores a DTO into the given {@link LightManager}, unifying common point/spot/area attributes.
      */
     public static LightInstance applyToManager(
         LightManager manager,
@@ -71,39 +72,10 @@ public final class LightDtoMapper
         boolean applyZeroDefaults
     )
     {
+        LightKind kind = dto.resolveKind();
         LightInstance light;
 
-        if (dto.isSpot)
-        {
-            light = manager.updateSpot(
-                dto.id,
-                dto.x,
-                dto.y,
-                dto.z,
-                dto.dx,
-                dto.dy,
-                dto.dz,
-                dto.r,
-                dto.g,
-                dto.b,
-                dto.intensity,
-                dto.innerAngle,
-                dto.outerAngle,
-                dto.distance
-            );
-            light.goboName = dto.goboName == null ? "None" : dto.goboName;
-            light.goboRotation = dto.goboRotation;
-            light.cookieScale = dto.cookieScale == 0F ? 1F : dto.cookieScale;
-            light.cookieInvert = dto.cookieInvert;
-
-            if (!applyZeroDefaults || dto.rx != 0F || dto.ry != 0F || dto.rz != 0F)
-            {
-                light.rx = dto.rx;
-                light.ry = dto.ry;
-                light.rz = dto.rz;
-            }
-        }
-        else
+        if (kind == LightKind.POINT)
         {
             light = manager.updatePoint(
                 dto.id,
@@ -116,6 +88,21 @@ public final class LightDtoMapper
                 dto.intensity,
                 dto.radius
             );
+        }
+        else
+        {
+            light = kind == LightKind.AREA ? applyArea(manager, dto) : applySpot(manager, dto);
+            light.goboName = dto.goboName == null ? "None" : dto.goboName;
+            light.goboRotation = dto.goboRotation;
+            light.cookieScale = dto.cookieScale == 0F ? 1F : dto.cookieScale;
+            light.cookieInvert = dto.cookieInvert;
+
+            if (!applyZeroDefaults || dto.rx != 0F || dto.ry != 0F || dto.rz != 0F)
+            {
+                light.rx = dto.rx;
+                light.ry = dto.ry;
+                light.rz = dto.rz;
+            }
         }
 
         light.persistent = true;
@@ -150,6 +137,52 @@ public final class LightDtoMapper
         {
             light.getProfile().copyFrom(dto.profile);
         }
+
+        return light;
+    }
+
+    private static LightInstance applySpot(LightManager manager, LightInstanceDto dto)
+    {
+        return manager.updateSpot(
+            dto.id,
+            dto.x,
+            dto.y,
+            dto.z,
+            dto.dx,
+            dto.dy,
+            dto.dz,
+            dto.r,
+            dto.g,
+            dto.b,
+            dto.intensity,
+            dto.innerAngle,
+            dto.outerAngle,
+            dto.distance
+        );
+    }
+
+    private static LightInstance applyArea(LightManager manager, LightInstanceDto dto)
+    {
+        LightInstance light = manager.updateArea(
+            dto.id,
+            dto.x,
+            dto.y,
+            dto.z,
+            dto.dx,
+            dto.dy,
+            dto.dz,
+            dto.r,
+            dto.g,
+            dto.b,
+            dto.intensity,
+            dto.distance
+        );
+
+        light.areaWidth = dto.areaWidth;
+        light.areaHeight = dto.areaHeight;
+        light.areaSpread = dto.areaSpread;
+        light.areaSoftness = dto.areaSoftness;
+        light.areaRoll = dto.areaRoll;
 
         return light;
     }

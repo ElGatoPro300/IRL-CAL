@@ -62,14 +62,7 @@ public final class EditorLightShortcuts
             {
                 UndoManager.pushState();
 
-                if (selected.isSpot)
-                {
-                    LightManager.INSTANCE.removeSpot(selected.id);
-                }
-                else
-                {
-                    LightManager.INSTANCE.removePoint(selected.id);
-                }
+                LightManager.INSTANCE.remove(selected.id);
 
                 LightGizmo.INSTANCE.setSelectedLight(null);
                 onRebuild.run();

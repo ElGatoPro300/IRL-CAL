@@ -15,7 +15,7 @@ public final class IrlPatch
      * {@code @irlite N}; the applier refuses a mismatch instead of producing a
      * pack that compiles against the wrong layout.
      */
-    public static final int CONTRACT_VERSION = 1;
+    public static final int CONTRACT_VERSION = 2;
 
     public enum Kind
     {

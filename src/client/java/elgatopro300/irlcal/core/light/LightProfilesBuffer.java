@@ -10,7 +10,7 @@ import java.nio.ByteBuffer;
 final class LightProfilesBuffer
 {
     static final int MAGIC = 0x49524C50;
-    static final int OFFSET = 16 + LightBuffer.MAX_LIGHTS * 96;
+    static final int OFFSET = 16 + LightBuffer.MAX_LIGHTS * LightBuffer.LIGHT_BYTES;
     static final int TARGET_OFFSET = OFFSET + LightBuffer.MAX_LIGHTS * LightProfile.BYTES;
     private static ByteBuffer profiles, targets;
     private static int gpuBytes;

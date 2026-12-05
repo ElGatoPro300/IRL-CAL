@@ -5,6 +5,7 @@ import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
@@ -376,7 +377,7 @@ public class LightOutlinerPanel
         }
 
         int lightCol = 0xFF000000 | ((int) (light.r * 255F) << 16) | ((int) (light.g * 255F) << 8) | (int) (light.b * 255F);
-        Icon typeIcon = light.isSpot ? Icons.FRUSTUM : Icons.LIGHT;
+        Icon typeIcon = light.isDirectional() ? Icons.FRUSTUM : Icons.LIGHT;
 
         /* Crisp color indicator dot + vector BBS atlas icon (world billboards keep their own sprites) */
         ctx.batcher.box(rowX + 5, itemY + 7, rowX + 9, itemY + 15, lightCol);
@@ -442,6 +443,11 @@ public class LightOutlinerPanel
         {
             this.appendMatching(LightManager.INSTANCE.getSpotLights());
         }
+
+        if (this.filterMode == FILTER_ALL)
+        {
+            this.appendMatching(LightManager.INSTANCE.getLights(LightKind.AREA));
+        }
     }
 
     private void appendMatching(Collection<LightInstance> lights)
@@ -479,14 +485,7 @@ public class LightOutlinerPanel
     {
         UndoManager.pushState();
 
-        if (light.isSpot)
-        {
-            LightManager.INSTANCE.removeSpot(light.id);
-        }
-        else
-        {
-            LightManager.INSTANCE.removePoint(light.id);
-        }
+        LightManager.INSTANCE.remove(light.id);
 
         if (LightGizmo.INSTANCE.getSelectedLight() == light)
         {

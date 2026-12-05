@@ -2,7 +2,7 @@
 @name    Photon lights
 @target  Photon
 @packversion v1.3b
-@irlite  1
+@irlite  2
 @marker  IRLITE
 
 @file shaders/include/buffers.glsl
@@ -116,6 +116,7 @@ struct IrliteLight
     vec4 cone;            // x cos(outer/2), y cos(inner/2), z lightMask (0 all/1 entities/2 blocks), w bulbSize (0 = use global)
     vec4 vlParams;        // x anisotropy(HG g), y vlDensity, z beamStrength, w shadowTile/layer (-1 none)
     vec4 cookie;          // x gobo layer (-1 none), y rotation(rad), z scale, w flags (bit0 invert)
+    vec4 area;            // contract v2: x tan(halfW), y tan(halfH) seen from the apex, z apex->rectangle distance, w edge softness; x <= 0 = not an area light; cone.y = rectangle roll (rad)
 };
 
 // The mod only ever writes this buffer from the CPU side; the GPU only reads it.
@@ -163,6 +164,33 @@ layout(std140, binding = 7) uniform IrliteVlGlobals
 #define IRLITE_GLOBALS_OK ((irlite_vlC.w & 128u) != 0u)
 #define IRLITE_PROFILES_OK (irlite_pad2 == 0x49524C50u)
 uvec4 irlite_profileMeta(uint i) { if (IRLITE_PROFILES_OK) return irlite_profiles[i].meta; return uvec4(0u); }
+
+// Contract v2 area emitter: a spot whose posRadius is a VIRTUAL APEX behind a rectangle that sits on the
+// axis at area.z (AreaLightMath.java). rel = receiver - apex. Returns the rectangle mask [0..1] (0 outside
+// the beam or before the rectangle plane) and the receiver's distance past that plane. Same basis as
+// irlite_cookie; an area light has no inner cone, so cone.y carries the rectangle roll (radians).
+float irlite_areaMask(vec3 rel, IrliteLight light, out float planeDist)
+{
+    vec3 ld = normalize(light.dirType.xyz);
+    float ax = dot(ld, rel);
+    planeDist = ax - light.area.z;
+    if (planeDist < 0.0) return 0.0;
+
+    vec3 up = abs(ld.y) > 0.99 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+    vec3 s = normalize(cross(ld, up));
+    vec3 u = cross(s, ld);
+    vec2 p = vec2(dot(s, rel), dot(u, rel)) / ax;
+    float cr = cos(light.cone.y), sr = sin(light.cone.y);
+    p = vec2(cr * p.x - sr * p.y, sr * p.x + cr * p.y);
+
+    vec2 q = abs(p) / max(light.area.xy, vec2(1e-6));
+    vec2 m = clamp((1.0 - q) / max(light.area.w, 1e-3), 0.0, 1.0);
+    m = m * m * (3.0 - 2.0 * m);
+    return m.x * m.y;
+}
+
+// Reach of an area emitter past its rectangle (posRadius.w spans apex -> far end).
+float irlite_areaReach(IrliteLight light) { return max(light.posRadius.w - light.area.z, 1e-3); }
 // Replay linking. A replay tag of 0 is "no replay" (terrain, untagged draws) and matches
 // no list; a light whose list is enabled but empty therefore touches nobody.
 bool irlite_matchesTargets(uint offset, uint count, uint replay) {
@@ -1236,11 +1264,24 @@ void irlite_lightSurface(vec3 fragWorld, vec3 normal, vec3 viewDir, Material mat
 
         if (light.dirType.w > 0.5)
         {
-            vec3 spotDir = normalize(light.dirType.xyz);
-            float theta = dot(-L, spotDir);
-            float spotCone = clamp((theta - light.cone.x) / max(light.cone.y - light.cone.x, 1e-6), 0.0, 1.0);
-            if (spotCone <= 0.0) continue;
-            attenuation *= spotCone;
+            if (light.area.x > 0.0)
+            {
+                // Area: fade from the rectangle plane, not from the virtual apex.
+                float areaPlane;
+                float areaMask = irlite_areaMask(fragWorld - light.posRadius.xyz, light, areaPlane);
+                if (areaMask <= 0.0) continue;
+                float ar = areaPlane / irlite_areaReach(light);
+                float areaFall = max(1.0 - ar * ar * ar * ar, 0.0);
+                attenuation = areaFall * areaFall * areaMask;
+            }
+            else
+            {
+                vec3 spotDir = normalize(light.dirType.xyz);
+                float theta = dot(-L, spotDir);
+                float spotCone = clamp((theta - light.cone.x) / max(light.cone.y - light.cone.x, 1e-6), 0.0, 1.0);
+                if (spotCone <= 0.0) continue;
+                attenuation *= spotCone;
+            }
             #ifdef IRLITE_COMPILE_COOKIE
                 attenuation *= irlite_cookie(fragWorld, light);
                 if (attenuation <= 0.0) continue;
@@ -1666,6 +1707,8 @@ vec3 irlite_volumetric(vec3 startWorld, vec3 endWorld, vec3 worldDir, float dith
         float g = clamp(light.vlParams.x, -0.95, 0.95);
         float extinction = max(light.vlParams.y, 1e-4);
         bool isSpot = light.dirType.w > 0.5;
+        bool isArea = isSpot && light.area.x > 0.0;
+        float areaReach = isArea ? irlite_areaReach(light) : 1.0;
 
         vec3 axis = vec3(0.0, 0.0, 1.0);
         float cosOuter = 1.0;
@@ -1681,6 +1724,19 @@ vec3 irlite_volumetric(vec3 startWorld, vec3 endWorld, vec3 worldDir, float dith
             if (tt.x < 0.0) continue;
             tNear = max(tt.x, 0.0);
             tFar = min(tt.y, maxDist);
+            if (isArea)
+            {
+                // Start plane: no scattering between the virtual apex and the rectangle.
+                float axDir = dot(axis, worldDir);
+                float axStart = -dot(axis, lightVec) - light.area.z;   // distance past the plane at t = 0
+                if (abs(axDir) > 1e-5)
+                {
+                    float tPlane = -axStart / axDir;
+                    if (axDir > 0.0) tNear = max(tNear, tPlane);
+                    else tFar = min(tFar, tPlane);
+                }
+                else if (axStart < 0.0) continue;
+            }
         }
         else
         {
@@ -1886,13 +1942,25 @@ vec3 irlite_volumetric(vec3 startWorld, vec3 endWorld, vec3 worldDir, float dith
             float falloff = max(1.0 - dist / range, 0.0);
             float atten;
             float phase;
+            float scatterDist = dist;
 
             if (isSpot)
             {
-                float theta = dot(-L, axis);
-                float spotAtten = clamp((theta - cosOuter) / epsilon, 0.0, 1.0);
-                if (spotAtten <= 0.0) continue;
-                atten = falloff * spotAtten;
+                if (isArea)
+                {
+                    float areaPlane;
+                    float areaMask = irlite_areaMask(-toLight, light, areaPlane);
+                    if (areaMask <= 0.0) continue;
+                    scatterDist = areaPlane;
+                    atten = max(1.0 - areaPlane / areaReach, 0.0) * areaMask;
+                }
+                else
+                {
+                    float theta = dot(-L, axis);
+                    float spotAtten = clamp((theta - cosOuter) / epsilon, 0.0, 1.0);
+                    if (spotAtten <= 0.0) continue;
+                    atten = falloff * spotAtten;
+                }
                 phase = phaseSpot;
                 #ifdef IRLITE_COMPILE_COOKIE
                     #if IRLITE_VL_COOKIE_HOIST
@@ -1910,12 +1978,12 @@ vec3 irlite_volumetric(vec3 startWorld, vec3 endWorld, vec3 worldDir, float dith
                 phase = irlite_phaseHG(dot(worldDir, -L), g);
             }
 
-            float lightT = exp(-extinction * dist);
+            float lightT = exp(-extinction * scatterDist);
             float tipGlow = 1.0;
             #if IRLITE_VL_ZERO_KNOBS
             if (vlA.z != 0.0)
             #endif
-                tipGlow = 1.0 + vlA.z * exp(-(dist * dist) / tipR2);
+                tipGlow = isArea ? 1.0 : 1.0 + vlA.z * exp(-(dist * dist) / tipR2);
 
             // Per-step occlusion: hard depth tap for god-rays; skipped if no baked map.
             float visibility = 1.0;

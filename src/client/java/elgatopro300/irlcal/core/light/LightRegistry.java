@@ -48,6 +48,12 @@ public final class LightRegistry
     private static final float[] cookieRot = new float[MAX];
     private static final float[] cookieScale = new float[MAX];
     private static final float[] cookieFlags = new float[MAX];
+    // Area emitters ride the spot path from a virtual apex behind the rectangle; see
+    // LightBuffer area vec4. areaTanW <= 0 marks a plain spot or point light.
+    private static final float[] areaTanW = new float[MAX];
+    private static final float[] areaTanH = new float[MAX];
+    private static final float[] areaApexDist = new float[MAX];
+    private static final float[] areaSoftness = new float[MAX];
     private static final boolean[] shadows = new boolean[MAX];
     private static final int[] shadowTile = new int[MAX];
     private static final long[] id = new long[MAX];
@@ -143,6 +149,7 @@ public final class LightRegistry
         entitiesOnly[i] = eOnly; blocksOnly[i] = bOnly;
         anisotropy[i] = aniso; density[i] = dens; beam[i] = bm;
         bulbSize[i] = bulb; shadows[i] = castsShadows;
+        clearArea(i);
     }
 
     /** No-cookie float overload (the BBS addon's call path): delegates with the gobo
@@ -176,6 +183,41 @@ public final class LightRegistry
             return;
         }
 
+        writeSpot(i, x, y, z, ndx, ndy, ndz, r, g, b, in, range, cosO, cosI, eOnly, bOnly, aniso, dens, bm, bulb, castsShadows, cLayer, cRot, cScale, cFlags);
+        clearArea(i);
+    }
+
+    /** Register a rectangular area emitter. The caller passes it already resolved into
+     *  a spot seen from the virtual apex behind the rectangle (position, range and cone
+     *  of that apex), plus the rectangle's half-extent tangents seen from the apex, the
+     *  apex-to-rectangle distance and the edge softness. Shadows, cookie and the VL
+     *  march reuse the spot path untouched. An area light has no inner cone, so the
+     *  cone.y slot carries the rectangle roll (radians) instead; see LightBuffer. */
+    public static void registerArea(double x, double y, double z, float ndx, float ndy, float ndz, float r, float g, float b, float in, float range, float cosO, float rollRad, boolean eOnly, boolean bOnly, float aniso, float dens, float bm, float bulb, boolean castsShadows, float cLayer, float cRot, float cScale, float cFlags, float tanHalfW, float tanHalfH, float apexDist, float softness, long identity)
+    {
+        int i = slot(identity);
+        if (i < 0)
+        {
+            return;
+        }
+
+        writeSpot(i, x, y, z, ndx, ndy, ndz, r, g, b, in, range, cosO, rollRad, eOnly, bOnly, aniso, dens, bm, bulb, castsShadows, cLayer, cRot, cScale, cFlags);
+        areaTanW[i] = tanHalfW;
+        areaTanH[i] = tanHalfH;
+        areaApexDist[i] = apexDist;
+        areaSoftness[i] = softness;
+    }
+
+    private static void clearArea(int i)
+    {
+        areaTanW[i] = 0F;
+        areaTanH[i] = 0F;
+        areaApexDist[i] = 0F;
+        areaSoftness[i] = 0F;
+    }
+
+    private static void writeSpot(int i, double x, double y, double z, float ndx, float ndy, float ndz, float r, float g, float b, float in, float range, float cosO, float cosI, boolean eOnly, boolean bOnly, float aniso, float dens, float bm, float bulb, boolean castsShadows, float cLayer, float cRot, float cScale, float cFlags)
+    {
         type[i] = 1;
         hasProfile[i] = false;
         px[i] = x; py[i] = y; pz[i] = z;
@@ -564,7 +606,7 @@ public final class LightRegistry
             }
             else
             {
-                LightBuffer.addSpot(rx, ry, rz, dx[i], dy[i], dz[i], cr[i], cg[i], cb[i], intensity[i], radius[i], cosOuter[i], cosInner[i], lightMask, anisotropy[i], density[i], beam[i], (float) shadowTile[i], bulbSize[i], cookieLayer[i], cookieRot[i], cookieScale[i], cookieFlags[i]);
+                LightBuffer.addSpot(rx, ry, rz, dx[i], dy[i], dz[i], cr[i], cg[i], cb[i], intensity[i], radius[i], cosOuter[i], cosInner[i], lightMask, anisotropy[i], density[i], beam[i], (float) shadowTile[i], bulbSize[i], cookieLayer[i], cookieRot[i], cookieScale[i], cookieFlags[i], areaTanW[i], areaTanH[i], areaApexDist[i], areaSoftness[i]);
             }
 
             // Snapshot this light for Phase 3 clustering: uploadedCount is the SAME

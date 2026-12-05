@@ -58,18 +58,25 @@ public class UIKeys {
     // Inspector UI Keys
     public static final IKey PANEL_POINT_TITLE = IKey.lang("cal.panel.point_title");
     public static final IKey PANEL_SPOT_TITLE = IKey.lang("cal.panel.spot_title");
+    public static final IKey PANEL_AREA_TITLE = IKey.lang("cal.panel.area_title");
     public static final IKey PROP_INTENSITY = IKey.lang("cal.prop.intensity");
     public static final IKey PROP_RADIUS = IKey.lang("cal.prop.radius");
     public static final IKey PROP_INNER_ANGLE = IKey.lang("cal.prop.inner_angle");
     public static final IKey PROP_OUTER_ANGLE = IKey.lang("cal.prop.outer_angle");
     public static final IKey PROP_DISTANCE = IKey.lang("cal.prop.distance");
     public static final IKey PROP_SOFT = IKey.lang("cal.prop.soft");
+    public static final IKey PROP_AREA_WIDTH = IKey.lang("cal.prop.area_width");
+    public static final IKey PROP_AREA_HEIGHT = IKey.lang("cal.prop.area_height");
+    public static final IKey PROP_AREA_SPREAD = IKey.lang("cal.prop.area_spread");
+    public static final IKey PROP_AREA_SOFTNESS = IKey.lang("cal.prop.area_softness");
+    public static final IKey PROP_AREA_ROLL = IKey.lang("cal.prop.area_roll");
     public static final IKey PANEL_FOG_DISPERSION = IKey.lang("cal.panel.fog_dispersion");
     public static final IKey PANEL_FOG_DENSITY = IKey.lang("cal.panel.fog_density");
     public static final IKey PANEL_FOG_ANISOTROPY = IKey.lang("cal.panel.fog_anisotropy");
     public static final IKey PANEL_SHADOW_SOFTNESS = IKey.lang("cal.panel.shadow_softness");
     public static final IKey PANEL_SHADOW_INTENSITY = IKey.lang("cal.panel.shadow_intensity");
     public static final IKey PANEL_SPOT_SETTINGS = IKey.lang("cal.panel.spot_settings");
+    public static final IKey PANEL_AREA_SETTINGS = IKey.lang("cal.panel.area_settings");
     public static final IKey PANEL_POINT_SETTINGS = IKey.lang("cal.panel.point_settings");
     public static final IKey PANEL_VOLUMETRIC_FOG = IKey.lang("cal.panel.volumetric_fog");
     public static final IKey PANEL_FOG_ENABLED = IKey.lang("cal.panel.fog_enabled");
@@ -129,6 +136,7 @@ public class UIKeys {
     public static final IKey ADD_SPOT_SHORT = IKey.lang("cal.editor.add_spot_short");
     public static final IKey TYPE_POINT = IKey.lang("cal.ui.type_point");
     public static final IKey TYPE_SPOT = IKey.lang("cal.ui.type_spot");
+    public static final IKey TYPE_AREA = IKey.lang("cal.ui.type_area");
 
     // Hotkey settings curves / keybind labels
     public static final IKey KEY_PLAY_PAUSE = IKey.lang("cal.key.play_pause");

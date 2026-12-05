@@ -9,6 +9,9 @@ public class LightInstanceDto
 {
     public int id;
     public String name = "";
+    /** Emitter kind name ({@link LightKind}); null in saves that predate it. */
+    public String kind;
+    /** Legacy flag kept so older CAL builds still read spot lights correctly. */
     public boolean isSpot;
     public double x;
     public double y;
@@ -40,6 +43,11 @@ public class LightInstanceDto
     public float goboRotation;
     public float cookieScale = 1F;
     public boolean cookieInvert;
+    public float areaWidth = 2F;
+    public float areaHeight = 1F;
+    public float areaSpread = 3F;
+    public float areaSoftness = 0.1F;
+    public float areaRoll;
     public LightAnimation animation;
     public LightEffectsProfile profile;
 
@@ -47,11 +55,20 @@ public class LightInstanceDto
     {
     }
 
+    /**
+     * Resolves the emitter kind, honoring the legacy {@code isSpot} flag of older saves.
+     */
+    public LightKind resolveKind()
+    {
+        return LightKind.fromSerialized(this.kind, this.isSpot);
+    }
+
     public LightInstanceDto(LightInstance light)
     {
         this.id = light.id;
         this.name = light.name == null ? "" : light.name;
-        this.isSpot = light.isSpot;
+        this.kind = light.kind.name();
+        this.isSpot = light.isSpot();
         this.x = light.x;
         this.y = light.y;
         this.z = light.z;
@@ -82,6 +99,11 @@ public class LightInstanceDto
         this.goboRotation = light.goboRotation;
         this.cookieScale = light.cookieScale;
         this.cookieInvert = light.cookieInvert;
+        this.areaWidth = light.areaWidth;
+        this.areaHeight = light.areaHeight;
+        this.areaSpread = light.areaSpread;
+        this.areaSoftness = light.areaSoftness;
+        this.areaRoll = light.areaRoll;
         this.animation = light.animation;
         this.profile = light.getProfile().copy();
     }

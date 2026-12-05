@@ -1,7 +1,7 @@
 # IRLights: surface, per-light profiles, independent Lit/Outline Replays.
 @name    IterationRP lights
 @target  IterationRP
-@irlite  1
+@irlite  2
 @marker  IRLITE
 
 @file shaders/lang/en_us.lang
@@ -214,6 +214,7 @@ struct IrliteLight
     vec4 cone;            // x cos(outer/2), y cos(inner/2), z lightMask (0 all/1 entities/2 blocks), w bulbSize (0 = use global)
     vec4 vlParams;        // x anisotropy(HG g), y vlDensity, z beamStrength, w shadowTile/layer (-1 none)
     vec4 cookie;          // x gobo layer (-1 none), y rotation(rad), z scale, w flags (bit0 invert)
+    vec4 area;            // contract v2: x tan(halfW), y tan(halfH) seen from the apex, z apex->rectangle distance, w edge softness; x <= 0 = not an area light; cone.y = rectangle roll (rad)
 };
 
 // P5 experiment (red line): readonly restrict — lets the compiler sink/dedup the

@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.ui.panels.editor;
 
 import elgatopro300.irlcal.graphics.Icons;
+import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.EditorSettings;
@@ -25,7 +26,7 @@ public class EditorStatusBar
 
         int pointCount = LightManager.INSTANCE.getPointLights().size();
         int spotCount = LightManager.INSTANCE.getSpotLights().size();
-        int totalLights = pointCount + spotCount;
+        int totalLights = pointCount + spotCount + LightManager.INSTANCE.getLights(LightKind.AREA).size();
         int leftX = 8;
 
         if (Icons.LIGHT != null)

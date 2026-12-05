@@ -5,7 +5,9 @@ import elgatopro300.irlcal.graphics.GlDraw;
 import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.graphics.Texture;
+import elgatopro300.irlcal.light.AreaWireframe;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.math.GizmoGeometryMath;
 import elgatopro300.irlcal.ui.EditorScreen;
@@ -75,6 +77,7 @@ public class LightGizmoRenderer
 
             this.drawBillboards(state, stack, camPos, camRot, LightManager.INSTANCE.getPointLights(), false);
             this.drawBillboards(state, stack, camPos, camRot, LightManager.INSTANCE.getSpotLights(), true);
+            this.drawBillboards(state, stack, camPos, camRot, LightManager.INSTANCE.getLights(LightKind.AREA), true);
 
             if (state.selectedLight != null)
             {
@@ -201,7 +204,11 @@ public class LightGizmoRenderer
             b = 0F;
         }
 
-        if (light.isSpot)
+        if (light.isArea())
+        {
+            AreaWireframe.draw(builder, stack, 0F, 0F, 0F, light, light.distance, r, g, b, 0.65F);
+        }
+        else if (light.isSpot())
         {
             this.drawSpotIndicator(builder, stack, light, r, g, b, 0.65F);
         }

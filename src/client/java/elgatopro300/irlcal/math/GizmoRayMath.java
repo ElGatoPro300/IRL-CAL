@@ -94,26 +94,29 @@ public final class GizmoRayMath
     }
 
     /**
-     * Finds the nearest light billboard under the world ray.
+     * Finds the nearest light billboard under the world ray, across every given light group.
      */
+    @SafeVarargs
     public static LightInstance pickBillboard(
         Vector3d rayStart,
         Vector3d rayDir,
-        Collection<LightInstance> points,
-        Collection<LightInstance> spots
+        Collection<LightInstance>... groups
     )
     {
         LightInstance bestMatch = null;
         double bestDist = Double.MAX_VALUE;
 
-        bestMatch = scanBillboardList(rayStart, rayDir, points, bestMatch, bestDist);
-
-        if (bestMatch != null)
+        for (Collection<LightInstance> lights : groups)
         {
-            bestDist = distanceToRay(rayStart, rayDir, new Vector3d(bestMatch.x, bestMatch.y, bestMatch.z));
+            bestMatch = scanBillboardList(rayStart, rayDir, lights, bestMatch, bestDist);
+
+            if (bestMatch != null)
+            {
+                bestDist = distanceToRay(rayStart, rayDir, new Vector3d(bestMatch.x, bestMatch.y, bestMatch.z));
+            }
         }
 
-        return scanBillboardList(rayStart, rayDir, spots, bestMatch, bestDist);
+        return bestMatch;
     }
 
     private static LightInstance scanBillboardList(

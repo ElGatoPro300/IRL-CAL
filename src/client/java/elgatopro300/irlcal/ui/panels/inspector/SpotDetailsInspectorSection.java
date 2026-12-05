@@ -14,7 +14,8 @@ import net.minecraft.util.math.Vec3d;
 import java.util.Locale;
 
 /**
- * Collapsible point-specific (radius) or spot-specific (rotation, cone, distance, aim look) inspector section.
+ * Collapsible point-specific (radius), spot-specific (rotation, cone, distance, aim look) or
+ * area-specific (rotation, rectangle, distance, aim look) inspector section.
  */
 public class SpotDetailsInspectorSection
 {
@@ -27,6 +28,7 @@ public class SpotDetailsInspectorSection
     private final UITrackpad trackAngle;
     private final UITrackpad trackSoft;
     private final UITrackpad trackDistance;
+    private final AreaShapeControls areaControls;
 
     private boolean expanded = true;
     private float animHeight = -1F;
@@ -75,17 +77,38 @@ public class SpotDetailsInspectorSection
             this.light.distance = val;
             this.notifyUpdate();
         }).setArrowStep(1F);
+
+        this.areaControls = new AreaShapeControls(light, this::notifyUpdate);
+    }
+
+    /**
+     * Full body height for the light's kind, used by the panel's click layout.
+     */
+    public float getExpectedHeight()
+    {
+        return (InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP) * this.bodyRows();
+    }
+
+    private int bodyRows()
+    {
+        if (this.light.isArea())
+        {
+            return 4 + AreaShapeControls.ROWS;
+        }
+
+        return this.light.isSpot() ? 6 : 1;
     }
 
     public int render(UIContext ctx, int x, int currentY, int w)
     {
         int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-        float targetH = this.expanded ? (!this.light.isSpot ? rowStep : rowStep * 6) : 0F;
+        float targetH = this.expanded ? rowStep * this.bodyRows() : 0F;
 
         this.animHeight = InspectorUiHelper.animateHeight(this.animHeight, targetH);
 
         int lightCol = 0xFF000000 | ((int) (this.light.r * 255) << 16) | ((int) (this.light.g * 255) << 8) | (int) (this.light.b * 255);
-        String specTitle = this.light.isSpot ? UIKeys.PANEL_SPOT_SETTINGS.get() : UIKeys.PANEL_POINT_SETTINGS.get();
+        String specTitle = this.light.isArea() ? UIKeys.PANEL_AREA_SETTINGS.get()
+            : this.light.isSpot() ? UIKeys.PANEL_SPOT_SETTINGS.get() : UIKeys.PANEL_POINT_SETTINGS.get();
 
         InspectorUiHelper.drawAccordionHeader(
             ctx,
@@ -93,7 +116,7 @@ public class SpotDetailsInspectorSection
             currentY,
             w,
             this.expanded,
-            this.light.isSpot ? Icons.SPOT_LIGHT : Icons.POINT_LIGHT,
+            this.light.isDirectional() ? Icons.SPOT_LIGHT : Icons.POINT_LIGHT,
             lightCol,
             specTitle,
             0xFFEF6C00,
@@ -130,22 +153,26 @@ public class SpotDetailsInspectorSection
         int drawY = currentY + InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
         int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
 
-        if (!this.light.isSpot)
+        if (!this.light.isDirectional())
         {
             return this.trackRadius.mouseClicked(mx, my, btn);
         }
 
-        if (this.trackRX.mouseClicked(mx, my, btn)
+        boolean shapeHit = this.light.isArea()
+            ? this.areaControls.mouseClicked(mx, my, btn)
+            : this.trackAngle.mouseClicked(mx, my, btn) || this.trackSoft.mouseClicked(mx, my, btn);
+
+        if (shapeHit
+            || this.trackRX.mouseClicked(mx, my, btn)
             || this.trackRY.mouseClicked(mx, my, btn)
             || this.trackRZ.mouseClicked(mx, my, btn)
-            || this.trackAngle.mouseClicked(mx, my, btn)
-            || this.trackSoft.mouseClicked(mx, my, btn)
             || this.trackDistance.mouseClicked(mx, my, btn))
         {
             return true;
         }
 
-        drawY += rowStep * 5;
+        /* The aim button is the last row */
+        drawY += rowStep * (this.bodyRows() - 1);
 
         if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, drawY, w))
         {
@@ -164,7 +191,8 @@ public class SpotDetailsInspectorSection
             || this.trackRadius.mouseReleased(mx, my, btn)
             || this.trackAngle.mouseReleased(mx, my, btn)
             || this.trackSoft.mouseReleased(mx, my, btn)
-            || this.trackDistance.mouseReleased(mx, my, btn);
+            || this.trackDistance.mouseReleased(mx, my, btn)
+            || this.areaControls.mouseReleased(mx, my, btn);
     }
 
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
@@ -175,12 +203,13 @@ public class SpotDetailsInspectorSection
             || this.trackRadius.mouseDragged(mx, my, btn, dx, dy)
             || this.trackAngle.mouseDragged(mx, my, btn, dx, dy)
             || this.trackSoft.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackDistance.mouseDragged(mx, my, btn, dx, dy);
+            || this.trackDistance.mouseDragged(mx, my, btn, dx, dy)
+            || this.areaControls.mouseDragged(mx, my, btn, dx, dy);
     }
 
     private void renderBody(UIContext ctx, int x, int currentY, int w, int rowStep)
     {
-        if (!this.light.isSpot)
+        if (!this.light.isDirectional())
         {
             this.trackRadius.resize(x + 10, currentY, w - 20, InspectorUiHelper.ELEMENT_H);
             this.trackRadius.setValue(this.light.radius);
@@ -207,15 +236,22 @@ public class SpotDetailsInspectorSection
 
         int drawY = currentY + rowStep;
 
-        this.trackAngle.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-        this.trackAngle.setValue(this.light.angle);
-        this.trackAngle.render(ctx);
-        drawY += rowStep;
+        if (this.light.isArea())
+        {
+            drawY = this.areaControls.render(ctx, x, drawY, w, rowStep);
+        }
+        else
+        {
+            this.trackAngle.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
+            this.trackAngle.setValue(this.light.angle);
+            this.trackAngle.render(ctx);
+            drawY += rowStep;
 
-        this.trackSoft.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-        this.trackSoft.setValue(this.light.soft);
-        this.trackSoft.render(ctx);
-        drawY += rowStep;
+            this.trackSoft.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
+            this.trackSoft.setValue(this.light.soft);
+            this.trackSoft.render(ctx);
+            drawY += rowStep;
+        }
 
         this.trackDistance.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
         this.trackDistance.setValue(this.light.distance);

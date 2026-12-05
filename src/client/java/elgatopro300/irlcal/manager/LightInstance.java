@@ -4,13 +4,13 @@ import elgatopro300.irlcal.animation.LightAnimation;
 import elgatopro300.irlcal.math.LightOrientationMath;
 
 /**
- * Runtime representation of a point or spot light managed by the CAL editor.
+ * Runtime representation of a point, spot or area light managed by the CAL editor.
  */
 public class LightInstance
 {
     public final int id;
     public String name = "";
-    public boolean isSpot;
+    public LightKind kind = LightKind.POINT;
     public boolean visible = true;
 
     public double x;
@@ -32,6 +32,13 @@ public class LightInstance
     public float angle = 35F;
     public float soft = 10F;
     public float distance = 12F;
+
+    /* Area rectangle: size in blocks, spread = beam widening half-angle (deg), softness = edge fade (0..1), roll in deg */
+    public float areaWidth = 2F;
+    public float areaHeight = 1F;
+    public float areaSpread = 3F;
+    public float areaSoftness = 0.1F;
+    public float areaRoll;
 
     public float rx = -90F;
     public float ry;
@@ -70,6 +77,24 @@ public class LightInstance
     public LightInstance(int id)
     {
         this.id = id;
+    }
+
+    public boolean isSpot()
+    {
+        return this.kind == LightKind.SPOT;
+    }
+
+    public boolean isArea()
+    {
+        return this.kind == LightKind.AREA;
+    }
+
+    /**
+     * True for the kinds aimed along {@code (dx, dy, dz)} (spot and area).
+     */
+    public boolean isDirectional()
+    {
+        return this.kind != LightKind.POINT;
     }
 
     /**
@@ -141,7 +166,7 @@ public class LightInstance
 
     public void setPoint(double x, double y, double z, float r, float g, float b, float intensity, float radius)
     {
-        this.isSpot = false;
+        this.kind = LightKind.POINT;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -169,7 +194,7 @@ public class LightInstance
         float distance
     )
     {
-        this.isSpot = true;
+        this.kind = LightKind.SPOT;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -182,6 +207,41 @@ public class LightInstance
         this.intensity = intensity;
         this.angle = angle;
         this.soft = soft;
+        this.distance = distance;
+        this.clearShaderOverrides();
+
+        LightOrientationMath.updateEulerFromDirection(this, true, true, true);
+    }
+
+    /**
+     * Places an area emitter: the rectangle is centered on {@code (x, y, z)} and emits
+     * along {@code (dx, dy, dz)}; {@code distance} is its reach past the rectangle.
+     */
+    public void setArea(
+        double x,
+        double y,
+        double z,
+        float dx,
+        float dy,
+        float dz,
+        float r,
+        float g,
+        float b,
+        float intensity,
+        float distance
+    )
+    {
+        this.kind = LightKind.AREA;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.dx = dx;
+        this.dy = dy;
+        this.dz = dz;
+        this.r = r;
+        this.g = g;
+        this.b = b;
+        this.intensity = intensity;
         this.distance = distance;
         this.clearShaderOverrides();
 

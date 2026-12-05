@@ -1,18 +1,20 @@
 package elgatopro300.irlcal.manager;
 
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Central registry for active point and spot lights in the client session.
+ * Central registry for active point, spot and area lights in the client session.
  */
 public class LightManager
 {
     public static final LightManager INSTANCE = new LightManager();
 
-    private final Map<Integer, LightInstance> pointLights = new LinkedHashMap<>();
-    private final Map<Integer, LightInstance> spotLights = new LinkedHashMap<>();
+    private final Map<LightKind, Map<Integer, LightInstance>> lightsByKind = new EnumMap<>(LightKind.class);
+    private final Map<Integer, LightInstance> pointLights = this.bucket(LightKind.POINT);
+    private final Map<Integer, LightInstance> spotLights = this.bucket(LightKind.SPOT);
 
     public LightInstance updatePoint(int id, double x, double y, double z, float r, float g, float b, float intensity, float radius)
     {
@@ -49,6 +51,40 @@ public class LightManager
         return inst;
     }
 
+    public LightInstance updateArea(
+        int id,
+        double x,
+        double y,
+        double z,
+        float dx,
+        float dy,
+        float dz,
+        float r,
+        float g,
+        float b,
+        float intensity,
+        float distance
+    )
+    {
+        LightInstance inst = this.bucket(LightKind.AREA).computeIfAbsent(id, k -> new LightInstance(id));
+
+        inst.mark();
+        inst.setArea(x, y, z, dx, dy, dz, r, g, b, intensity, distance);
+
+        return inst;
+    }
+
+    /**
+     * Removes the light with this id, whatever its kind.
+     */
+    public void remove(int id)
+    {
+        for (Map<Integer, LightInstance> lights : this.lightsByKind.values())
+        {
+            lights.remove(id);
+        }
+    }
+
     public void removePoint(int id)
     {
         this.pointLights.remove(id);
@@ -59,48 +95,49 @@ public class LightManager
         this.spotLights.remove(id);
     }
 
-    public void convertLightType(int id, boolean makeSpot)
+    /**
+     * Moves a light to another kind's bucket, keeping its id and every shared attribute.
+     */
+    public void convertLightType(int id, LightKind target)
     {
-        if (makeSpot)
+        for (Map<Integer, LightInstance> lights : this.lightsByKind.values())
         {
-            LightInstance inst = this.pointLights.remove(id);
+            LightInstance inst = lights.get(id);
 
-            if (inst != null)
+            if (inst != null && inst.kind != target)
             {
-                inst.isSpot = true;
-                this.spotLights.put(id, inst);
-            }
-        }
-        else
-        {
-            LightInstance inst = this.spotLights.remove(id);
+                lights.remove(id);
+                inst.kind = target;
+                this.bucket(target).put(id, inst);
 
-            if (inst != null)
-            {
-                inst.isSpot = false;
-                this.pointLights.put(id, inst);
+                return;
             }
         }
     }
 
     public LightInstance findById(int id)
     {
-        LightInstance point = this.pointLights.get(id);
-
-        if (point != null)
+        for (Map<Integer, LightInstance> lights : this.lightsByKind.values())
         {
-            return point;
+            LightInstance light = lights.get(id);
+
+            if (light != null)
+            {
+                return light;
+            }
         }
 
-        return this.spotLights.get(id);
+        return null;
     }
 
     public void tick()
     {
         long now = System.currentTimeMillis();
 
-        this.tickLightCollection(this.pointLights, now);
-        this.tickLightCollection(this.spotLights, now);
+        for (Map<Integer, LightInstance> lights : this.lightsByKind.values())
+        {
+            this.tickLightCollection(lights, now);
+        }
     }
 
     public Collection<LightInstance> getPointLights()
@@ -113,10 +150,22 @@ public class LightManager
         return this.spotLights.values();
     }
 
+    public Collection<LightInstance> getLights(LightKind kind)
+    {
+        return this.bucket(kind).values();
+    }
+
     public void clear()
     {
-        this.pointLights.clear();
-        this.spotLights.clear();
+        for (Map<Integer, LightInstance> lights : this.lightsByKind.values())
+        {
+            lights.clear();
+        }
+    }
+
+    private Map<Integer, LightInstance> bucket(LightKind kind)
+    {
+        return this.lightsByKind.computeIfAbsent(kind, k -> new LinkedHashMap<>());
     }
 
     private void tickLightCollection(Map<Integer, LightInstance> lights, long now)

@@ -5,6 +5,7 @@ import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.gizmo.LightGizmoState;
 import elgatopro300.irlcal.graphics.GlDraw;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.ui.EditorScreen;
 
@@ -36,7 +37,8 @@ public final class LightGuideRenderer
     /** Renders in-world light wireframe guides outside the editor overlay. */
     public static void renderIfOutsideEditor()
     {
-        if (!LightConfig.showGuides || (LightManager.INSTANCE.getPointLights().isEmpty() && LightManager.INSTANCE.getSpotLights().isEmpty()))
+        if (!LightConfig.showGuides || (LightManager.INSTANCE.getPointLights().isEmpty() && LightManager.INSTANCE.getSpotLights().isEmpty()
+            && LightManager.INSTANCE.getLights(LightKind.AREA).isEmpty()))
         {
             return;
         }
@@ -100,6 +102,16 @@ public final class LightGuideRenderer
                 float ly = (float) (l.y - c.y);
                 float lz = (float) (l.z - c.z);
                 drawSpot(buf, m, lx, ly, lz, l, r, g, b);
+            }
+
+            for (LightInstance l : LightManager.INSTANCE.getLights(LightKind.AREA))
+            {
+                if (l == null || !l.visible)
+                {
+                    continue;
+                }
+                float r = vis(l.r), g = vis(l.g), b = vis(l.b);
+                AreaWireframe.draw(buf, m, (float) (l.x - c.x), (float) (l.y - c.y), (float) (l.z - c.z), l, MAX_CONE_LEN, r, g, b, 1F);
             }
 
             buf.draw(GL11.GL_LINES, proj, 1F, 1F, 1F, 1F);

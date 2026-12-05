@@ -139,7 +139,7 @@ public final class GizmoGestureHud
         }
         else if (GizmoConstants.isScaleHandle(handle.index))
         {
-            float range = light.isSpot ? light.distance : light.radius;
+            float range = light.isDirectional() ? light.distance : light.radius;
 
             liveText = String.format(Locale.US, "%.2f", range);
         }

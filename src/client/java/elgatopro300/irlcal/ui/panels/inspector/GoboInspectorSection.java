@@ -68,7 +68,7 @@ public class GoboInspectorSection
 
     public float getOccupiedHeight()
     {
-        if (!this.light.isSpot)
+        if (!this.light.isDirectional())
         {
             return 0F;
         }
@@ -78,7 +78,7 @@ public class GoboInspectorSection
 
     public int render(UIContext ctx, int x, int currentY, int w)
     {
-        if (!this.light.isSpot)
+        if (!this.light.isDirectional())
         {
             this.animHeight = 0F;
             return currentY;
@@ -120,7 +120,7 @@ public class GoboInspectorSection
 
     public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
     {
-        if (!this.light.isSpot)
+        if (!this.light.isDirectional())
         {
             return false;
         }

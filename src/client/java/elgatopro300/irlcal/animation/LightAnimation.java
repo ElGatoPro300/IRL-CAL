@@ -2,6 +2,7 @@ package elgatopro300.irlcal.animation;
 
 import elgatopro300.irlcal.manager.LightEffectsProfile;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.LightKind;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -120,7 +121,7 @@ public class LightAnimation {
                 light.y = val[1];
                 light.z = val[2];
             } else if (track.property.equals("rotation")) {
-                if (light.isSpot) {
+                if (light.isDirectional()) {
                     float[] base = new float[]{ baseRx, baseRy, baseRz };
                     float[] val = track.evaluateVector(playbackTimeMs, base);
                     light.rx = val[0];
@@ -204,9 +205,9 @@ public class LightAnimation {
         };
     }
 
-    /** Recalculate spot light direction from rx/ry/rz Euler angles. */
+    /** Recalculate spot/area light direction from rx/ry/rz Euler angles. */
     private void updateSpotDir(LightInstance light) {
-        if (!light.isSpot) return;
+        if (!light.isDirectional()) return;
         float radX = (float) Math.toRadians(light.rx);
         float radY = (float) Math.toRadians(light.ry);
         float radZ = (float) Math.toRadians(light.rz);
@@ -228,9 +229,16 @@ public class LightAnimation {
 
     /** Synchronizes animation tracks including per-light profile overrides when active. */
     public void synchronizeTracks(boolean isSpot, LightEffectsProfile profile) {
+        synchronizeTracks(isSpot ? LightKind.SPOT : LightKind.POINT, profile);
+    }
+
+    /** Synchronizes animation tracks for the given light kind, including per-light profile overrides. */
+    public void synchronizeTracks(LightKind kind, LightEffectsProfile profile) {
         List<String> fixedProps = new ArrayList<>();
-        if (isSpot) {
+        if (kind == LightKind.SPOT) {
             fixedProps.addAll(List.of("transform", "rotation", "color", "intensity", "angle", "soft", "distance", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
+        } else if (kind == LightKind.AREA) {
+            fixedProps.addAll(List.of("transform", "rotation", "color", "intensity", "distance", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
         } else {
             fixedProps.addAll(List.of("transform", "color", "intensity", "radius", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
         }

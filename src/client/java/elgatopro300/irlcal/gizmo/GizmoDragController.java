@@ -238,7 +238,7 @@ public final class GizmoDragController
         }
         else if (GizmoConstants.isScaleHandle(state.activeHandle))
         {
-            if (!selected.isSpot)
+            if (!selected.isDirectional())
             {
                 selected.radius = (float) Math.max(0.1D, state.dragStartRadius + value);
             }
@@ -510,7 +510,7 @@ public final class GizmoDragController
             );
         }
 
-        if (!light.isSpot)
+        if (!light.isDirectional())
         {
             light.radius = (float) Math.max(0.1D, state.dragStartRadius + signedDelta * 2D);
         }

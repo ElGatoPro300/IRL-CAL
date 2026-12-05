@@ -9,7 +9,9 @@ import elgatopro300.irlcal.core.light.shadow.PointDepthAtlas;
 import elgatopro300.irlcal.light.auto.AutoLightManager;
 import elgatopro300.irlcal.light.cookie.CookieArray;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
+import elgatopro300.irlcal.math.AreaLightMath;
 
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Vec3d;
@@ -112,6 +114,14 @@ public final class LightDriver
             }
         }
 
+        for (LightInstance l : LightManager.INSTANCE.getLights(LightKind.AREA))
+        {
+            if (l.visible)
+            {
+                emitArea(l);
+            }
+        }
+
         if (LightConfig.autoLights())
         {
             int headroom = Math.max(0, LightBuffer.MAX_LIGHTS - LightRegistry.getCount());
@@ -185,6 +195,37 @@ public final class LightDriver
             l.anisotropy, l.vlDensity, beamStrength, l.bulbSize,
             l.shadowEnabled && !LightConfig.holdBake,
             (float) cookieLayer, cookieRot, l.cookieScale, cookieFlags,
+            (long) l.id
+        );
+        LightProfileRegistration.apply(l);
+    }
+
+    private static void emitArea(LightInstance l)
+    {
+        float[] dir = LightMath.normalizeDir(l.dx, l.dy, l.dz, 0F, -1F, 0F, new float[3]);
+        AreaLightMath.AreaSpot spot = AreaLightMath.resolve(
+            l.x, l.y, l.z,
+            dir[0], dir[1], dir[2],
+            l.areaWidth, l.areaHeight, l.areaSpread, l.distance
+        );
+
+        int cookieLayer = CookieArray.resolve(l.goboName);
+        float roll = (float) Math.toRadians(l.areaRoll);
+        /* The gobo rotation is relative to the rectangle, so it follows the roll */
+        float cookieRot = (float) Math.toRadians(l.areaRoll + l.goboRotation);
+        float cookieFlags = l.cookieInvert ? 1F : 0F;
+        float beamStrength = l.fogEnabled ? l.beamStrength : 0F;
+
+        LightRegistry.registerArea(
+            spot.apexX(), spot.apexY(), spot.apexZ(),
+            dir[0], dir[1], dir[2],
+            l.r, l.g, l.b,
+            l.intensity, spot.range(), spot.cosOuter(), roll,
+            l.entitiesOnly, l.blocksOnly,
+            l.anisotropy, l.vlDensity, beamStrength, l.bulbSize,
+            l.shadowEnabled && !LightConfig.holdBake,
+            (float) cookieLayer, cookieRot, l.cookieScale, cookieFlags,
+            spot.tanHalfW(), spot.tanHalfH(), spot.apexDist(), l.areaSoftness,
             (long) l.id
         );
         LightProfileRegistration.apply(l);

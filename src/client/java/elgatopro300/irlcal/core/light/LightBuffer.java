@@ -19,6 +19,8 @@ import java.nio.ByteBuffer;
  *       vec4 cone;            // x = cos(outerAngle/2), y = cos(innerAngle/2), z = lightMask (0 all, 1 entities only, 2 blocks only), w = bulbSize (0 = use global)
  *       vec4 vlParams;        // x = anisotropy (HG g), y = vlDensity, z = beamStrength, w = shadowTile (-1 = none; spot: atlas tile, point: PointDepthAtlas block)
  *       vec4 cookie;          // x = gobo layer (-1 = none), y = rotation (rad), z = scale, w = flags (bit0 = invert) — spot-only projected mask
+ *       vec4 area;            // contract v2: x = tan(half width), y = tan(half height) seen from the spot apex, z = apex-to-rectangle distance, w = edge softness (0..1); x <= 0 = not an area light
+ *                             // an area light has no inner cone: its cone.y carries the rectangle roll (radians)
  *   };
  *
  *   layout(std430, binding = BINDING) buffer IrliteLights {
@@ -37,11 +39,11 @@ public final class LightBuffer
     // loops over irlite_lightCount PER FRAGMENT, so the real-world limit is
     // performance, not this number — pushing the slider into the hundreds/thousands
     // gets very expensive. The shader array is unbounded (std430 []), so no pack
-    // needs regenerating for a larger ceiling. SSBO size = 16 + 2048*80 ≈ 164 KB.
+    // needs regenerating for a larger ceiling. SSBO size = 16 + 2048*112 ≈ 230 KB.
     public static final int MAX_LIGHTS = 2048;
 
     private static final int HEADER_BYTES = 16;     // uint count + float vlIntensity + uint vlFlags + 4 B pad (std430 vec4 align)
-    private static final int LIGHT_BYTES = 96;      // 6 × vec4
+    static final int LIGHT_BYTES = 112;     // 7 × vec4 (GLSL contract v2)
     private static final int CAPACITY = HEADER_BYTES + MAX_LIGHTS * LIGHT_BYTES;
 
     private static int ssbo = 0;
@@ -98,11 +100,18 @@ public final class LightBuffer
         scratch.putFloat(1F).putFloat(1F).putFloat(lightMask).putFloat(bulbSize);  // cone: full, z=lightMask (0 all/1 entities/2 blocks), w=bulbSize
         scratch.putFloat(anisotropy).putFloat(density).putFloat(beam).putFloat(shadowTile);
         scratch.putFloat(-1F).putFloat(0F).putFloat(1F).putFloat(0F);  // cookie: none (gobo is spot-only)
+        scratch.putFloat(0F).putFloat(0F).putFloat(0F).putFloat(0F);   // area: none
 
         count++;
     }
 
     public static void addSpot(float x, float y, float z, float dx, float dy, float dz, float r, float g, float b, float intensity, float radius, float cosOuter, float cosInner, float lightMask, float anisotropy, float density, float beam, float shadowTile, float bulbSize, float cookieLayer, float cookieRot, float cookieScale, float cookieFlags)
+    {
+        addSpot(x, y, z, dx, dy, dz, r, g, b, intensity, radius, cosOuter, cosInner, lightMask, anisotropy, density, beam, shadowTile, bulbSize, cookieLayer, cookieRot, cookieScale, cookieFlags, 0F, 0F, 0F, 0F);
+    }
+
+    /** Spot overload carrying the area vec4; all-zero area = a plain spot. */
+    public static void addSpot(float x, float y, float z, float dx, float dy, float dz, float r, float g, float b, float intensity, float radius, float cosOuter, float cosInner, float lightMask, float anisotropy, float density, float beam, float shadowTile, float bulbSize, float cookieLayer, float cookieRot, float cookieScale, float cookieFlags, float areaTanW, float areaTanH, float areaApexDist, float areaSoftness)
     {
         if (count >= MAX_LIGHTS)
         {
@@ -115,6 +124,7 @@ public final class LightBuffer
         scratch.putFloat(cosOuter).putFloat(cosInner).putFloat(lightMask).putFloat(bulbSize);  // z=lightMask (0 all/1 entities/2 blocks), w=bulbSize
         scratch.putFloat(anisotropy).putFloat(density).putFloat(beam).putFloat(shadowTile);
         scratch.putFloat(cookieLayer).putFloat(cookieRot).putFloat(cookieScale).putFloat(cookieFlags);  // cookie: x=gobo layer(-1 none), y=rot, z=scale, w=flags
+        scratch.putFloat(areaTanW).putFloat(areaTanH).putFloat(areaApexDist).putFloat(areaSoftness);  // area: x<=0 = plain spot
 
         count++;
     }
