@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Oświetlaj powierzchnie lampami IRLights. Po wyłączeniu odbicia lustrzane, kontury i oświetlenie wolumetryczne mogą pozostać aktywne.",
     "irlights.config.lighting.intensity": "Intensywność powierzchni",
     "irlights.config.lighting.intensity-comment": "Mnożnik jasności dla oświetlenia rozproszonego, odbić lustrzanych i konturów. Oświetlenie wolumetryczne posiada osobną regulację natężenia.",
+    "irlights.config.lighting.lens_flares": "Flary obiektywu",
+    "irlights.config.lighting.lens_flares-comment": "Rysuje na gotowym obrazie flary obiektywu ustawione dla każdego światła. Działa z dowolnym pakietem shaderów i bez niego.",
     "irlights.config.lighting.specular": "Odbicia lustrzane",
     "irlights.config.lighting.specular-comment": "Włącz błyszczące odbicia od IRLights, korzystając z modelu odbicia modułu cieniującego.",
     "irlights.config.lighting.specular_intensity": "Intensywność odbicia",

@@ -296,6 +296,8 @@ public class SettingsEngineTabs
         drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SURFACE_SPECULAR.get(), LightConfig.surfaceSpecular);
         curY += ITEM_SPACING;
         drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SURFACE_TOON.get(), LightConfig.toon);
+        curY += ITEM_SPACING;
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.LENS_FLARES.get(), LightConfig.lensFlares);
 
         this.renderTrackpadColumn(ctx, this.surfaceTracks, contentX + 215, startY);
     }
@@ -403,6 +405,8 @@ public class SettingsEngineTabs
         if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.surfaceSpecular = !LightConfig.surfaceSpecular; return true; }
         curY += ITEM_SPACING;
         if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.toon = !LightConfig.toon; return true; }
+        curY += ITEM_SPACING;
+        if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.lensFlares = !LightConfig.lensFlares; return true; }
 
         return this.clickTrackpadList(this.surfaceTracks, mx, my, btn);
     }

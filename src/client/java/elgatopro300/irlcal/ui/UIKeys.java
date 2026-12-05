@@ -324,6 +324,14 @@ public class UIKeys {
     public static final IKey SURFACE_TOON = IKey.lang("cal.ui.surface_toon");
     public static final IKey SURFACE_TOON_BANDS = IKey.lang("cal.ui.surface_toon_bands");
     public static final IKey SURFACE_TOON_SMOOTH = IKey.lang("cal.ui.surface_toon_smooth");
+    public static final IKey LENS_FLARES = IKey.lang("cal.ui.lens_flares");
+    public static final IKey PROP_FLARE_STRENGTH = IKey.lang("cal.prop.flare_strength");
+    public static final IKey PROP_FLARE_SCALE = IKey.lang("cal.prop.flare_scale");
+    public static final IKey PROP_FLARE_STYLE = IKey.lang("cal.prop.flare_style");
+    public static final IKey FLARE_STYLE_STAR = IKey.lang("cal.flare_style.star");
+    public static final IKey FLARE_STYLE_ANAMORPHIC = IKey.lang("cal.flare_style.anamorphic");
+    public static final IKey FLARE_STYLE_SUN = IKey.lang("cal.flare_style.sun");
+    public static final IKey FLARE_STYLE_CLEAN = IKey.lang("cal.flare_style.clean");
     public static final IKey SHADOW_PARTIAL_TILE = IKey.lang("cal.ui.shadow_partial_tile");
     public static final IKey MAX_SHADER_LIGHTS = IKey.lang("cal.ui.max_shader_lights");
     public static final IKey PROFILE_TITLE = IKey.lang("cal.panel.profile_title");

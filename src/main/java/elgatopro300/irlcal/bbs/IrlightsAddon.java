@@ -69,6 +69,7 @@ public class IrlightsAddon implements BBSAddonMod
         IrliteConfig.values().toon = builder.getBoolean("toon", old.getBool("toon", false));
         IrliteConfig.values().toonBands = builder.getInt("toon_bands", old.getInt("toon_bands", 3), 2, 8);
         IrliteConfig.values().toonSmooth = builder.getFloat("toon_smooth", old.getFloat("toon_smooth", 0.10F), 0F, 0.5F);
+        IrliteConfig.values().lensFlares = builder.getBoolean("lens_flares", old.getBool("lens_flares", true));
 
         builder.category("volumetric");
         IrliteConfig.values().vlSteps = builder.getInt("vl_steps", old.getInt("vl_steps", 48), 8, 64);

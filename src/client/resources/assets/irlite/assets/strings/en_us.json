@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Illuminate surfaces with IRLights. When disabled, specular reflections, contours and volumetric lighting can remain active.",
     "irlights.config.lighting.intensity": "Surface intensity",
     "irlights.config.lighting.intensity-comment": "Brightness multiplier for diffuse lighting, specular reflections and contours. Volumetric lighting has a separate intensity control.",
+    "irlights.config.lighting.lens_flares": "Lens flares",
+    "irlights.config.lighting.lens_flares-comment": "Draw the lens flares set on each light over the finished image. Works with any shaderpack and without one.",
     "irlights.config.lighting.specular": "Specular reflections",
     "irlights.config.lighting.specular-comment": "Enable glossy reflections from IRLights using the shaderpack reflection model.",
     "irlights.config.lighting.specular_intensity": "Reflection intensity",

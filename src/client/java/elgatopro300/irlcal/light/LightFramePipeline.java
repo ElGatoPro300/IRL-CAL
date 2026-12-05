@@ -6,6 +6,7 @@ import elgatopro300.irlcal.bbs.client.runtime.ClientRuntime;
 import elgatopro300.irlcal.core.light.FramePipeline;
 import elgatopro300.irlcal.core.light.iris.IrisShadersState;
 import elgatopro300.irlcal.gizmo.LightGizmo;
+import elgatopro300.irlcal.light.flare.FlareRenderer;
 
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -19,6 +20,7 @@ public final class LightFramePipeline
 {
     private static final boolean BBS_LOADED = FabricLoader.getInstance().isModLoaded("bbs");
     private static boolean irisCapturedThisFrame;
+    private static float frameTickDelta;
 
     private LightFramePipeline()
     {}
@@ -27,6 +29,7 @@ public final class LightFramePipeline
     public static void begin(float tickDelta)
     {
         irisCapturedThisFrame = false;
+        frameTickDelta = tickDelta;
         VlProfiler.frameTick();
 
         if (BBS_LOADED)
@@ -82,9 +85,14 @@ public final class LightFramePipeline
         }
     }
 
-    /** Renders in-world wireframe light guides and BBS deferred form guides after compositing. */
-    public static void flushGuides()
+    /**
+     * Runs after the world is composited and before the HUD: lens flares first (they
+     * belong to the image, so they reach the film preview and export), then the
+     * in-world wireframe light guides and BBS deferred form guides.
+     */
+    public static void afterWorld()
     {
+        FlareRenderer.INSTANCE.render(frameTickDelta);
         LightGuideRenderer.renderIfOutsideEditor();
 
         if (BBS_LOADED)

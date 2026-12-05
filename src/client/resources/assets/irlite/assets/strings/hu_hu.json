@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Világítsa meg a felületeket IRLlightokkal. Ha le van tiltva, a tükröződések, a kontúrok és a térfogati világítás aktívak maradhatnak.",
     "irlights.config.lighting.intensity": "Felületi intenzitás",
     "irlights.config.lighting.intensity-comment": "Fényerő-sokszorozó szórt megvilágításhoz, tükröződő visszaverődésekhez és kontúrokhoz. A hangerős világítás külön intenzitásszabályzóval rendelkezik.",
+    "irlights.config.lighting.lens_flares": "Lencsecsillanások",
+    "irlights.config.lighting.lens_flares-comment": "A fényenként beállított lencsecsillanásokat a kész képre rajzolja. Bármilyen shaderpackkel és anélkül is működik.",
     "irlights.config.lighting.specular": "Tükröző tükröződések",
     "irlights.config.lighting.specular-comment": "Engedélyezze az IRLights fényes visszaverődését a shaderpack tükrözési modell segítségével.",
     "irlights.config.lighting.specular_intensity": "Reflexiós intenzitás",

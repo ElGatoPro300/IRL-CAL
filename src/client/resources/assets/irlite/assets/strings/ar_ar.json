@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "إضاءة الأسطح باستخدام IRLights. عند تعطيلها، يمكن أن تظل الانعكاسات المرآوية والخطوط الكنتورية والإضاءة الحجمية نشطة.",
     "irlights.config.lighting.intensity": "كثافة السطح",
     "irlights.config.lighting.intensity-comment": "مضاعف السطوع للإضاءة المنتشرة والانعكاسات والملامح. الإضاءة الحجمية لديها تحكم منفصل في الشدة.",
+    "irlights.config.lighting.lens_flares": "توهجات العدسة",
+    "irlights.config.lighting.lens_flares-comment": "يرسم توهجات العدسة المضبوطة لكل ضوء فوق الصورة النهائية. يعمل مع أي Shaderpack وبدونه.",
     "irlights.config.lighting.specular": "تأملات براق",
     "irlights.config.lighting.specular-comment": "تمكين الانعكاسات اللامعة من IRLights باستخدام نموذج الانعكاس Shaderpack.",
     "irlights.config.lighting.specular_intensity": "شدة الانعكاس",

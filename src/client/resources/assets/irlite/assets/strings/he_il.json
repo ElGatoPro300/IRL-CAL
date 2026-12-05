@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "להאיר משטחים עם IRLlights. כשהם מושבתים, השתקפויות מרהיבות, קווי מתאר ותאורת נפח יכולים להישאר פעילים.",
     "irlights.config.lighting.intensity": "עוצמת פני השטח",
     "irlights.config.lighting.intensity-comment": "מכפיל בהירות עבור תאורה מפוזרת, השתקפויות מרהיבות וקווי מתאר. לתאורה וולומטרית יש בקרת עוצמה נפרדת.",
+    "irlights.config.lighting.lens_flares": "השתקפויות עדשה",
+    "irlights.config.lighting.lens_flares-comment": "מצייר מעל התמונה הסופית את השתקפויות העדשה שהוגדרו לכל אור. עובד עם כל shaderpack וגם בלעדיו.",
     "irlights.config.lighting.specular": "השתקפויות ספקולריות",
     "irlights.config.lighting.specular-comment": "אפשר השתקפויות מבריקות מ-IRLights באמצעות מודל ההשתקפות של shaderpack.",
     "irlights.config.lighting.specular_intensity": "עוצמת השתקפות",

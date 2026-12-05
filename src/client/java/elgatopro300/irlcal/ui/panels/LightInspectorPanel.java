@@ -15,6 +15,7 @@ import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.elements.UIColorPicker;
 import elgatopro300.irlcal.ui.elements.UISwitch;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.panels.inspector.FlareInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.GoboInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.InspectorUiHelper;
 import elgatopro300.irlcal.ui.panels.inspector.ProfileEffectsInspectorSection;
@@ -49,6 +50,7 @@ public class LightInspectorPanel extends UIElement
 
     private final SpotDetailsInspectorSection spotDetailsSection;
     private final GoboInspectorSection goboSection;
+    private final FlareInspectorSection flareSection;
     private final ProfileEffectsInspectorSection profileSection;
     private final AnimationEditorPanel animationPanel;
 
@@ -144,6 +146,7 @@ public class LightInspectorPanel extends UIElement
 
         this.spotDetailsSection = new SpotDetailsInspectorSection(light, onUpdate);
         this.goboSection = new GoboInspectorSection(light, onUpdate);
+        this.flareSection = new FlareInspectorSection(light, onUpdate);
         this.profileSection = new ProfileEffectsInspectorSection(light, onUpdate);
         this.animationPanel = new AnimationEditorPanel(light, onUpdate);
     }
@@ -216,6 +219,7 @@ public class LightInspectorPanel extends UIElement
         currentY = this.renderShadowSection(ctx, currentY, rowStep);
         currentY = this.renderExclusionsSection(ctx, currentY, rowStep);
         currentY = this.goboSection.render(ctx, this.x, currentY, this.w);
+        currentY = this.flareSection.render(ctx, this.x, currentY, this.w);
         this.profileSection.render(ctx, this.x, currentY, this.w);
 
         ctx.batcher.unclip();
@@ -350,6 +354,13 @@ public class LightInspectorPanel extends UIElement
         }
 
         currentY += (int) this.goboSection.getOccupiedHeight();
+
+        if (this.flareSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w))
+        {
+            return true;
+        }
+
+        currentY += (int) this.flareSection.getOccupiedHeight();
         return this.profileSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w);
     }
 
@@ -367,6 +378,7 @@ public class LightInspectorPanel extends UIElement
             || this.trackBulbSize.mouseReleased(mx, my, btn)
             || this.spotDetailsSection.mouseReleased(mx, my, btn)
             || this.goboSection.mouseReleased(mx, my, btn)
+            || this.flareSection.mouseReleased(mx, my, btn)
             || this.profileSection.mouseReleased(mx, my, btn)
             || this.animationPanel.mouseReleased(mx, my, btn);
     }
@@ -385,6 +397,7 @@ public class LightInspectorPanel extends UIElement
             || this.trackBulbSize.mouseDragged(mx, my, btn, dx, dy)
             || this.spotDetailsSection.mouseDragged(mx, my, btn, dx, dy)
             || this.goboSection.mouseDragged(mx, my, btn, dx, dy)
+            || this.flareSection.mouseDragged(mx, my, btn, dx, dy)
             || this.profileSection.mouseDragged(mx, my, btn, dx, dy)
             || this.animationPanel.mouseDragged(mx, my, btn, dx, dy);
     }

@@ -48,6 +48,10 @@ public class LightInstanceDto
     public float areaSpread = 3F;
     public float areaSoftness = 0.1F;
     public float areaRoll;
+    public float flareStrength;
+    /** Flare style name ({@link FlareStyle}); null in saves that predate flares. */
+    public String flareStyle;
+    public float flareScale = 1F;
     public LightAnimation animation;
     public LightEffectsProfile profile;
 
@@ -104,6 +108,9 @@ public class LightInstanceDto
         this.areaSpread = light.areaSpread;
         this.areaSoftness = light.areaSoftness;
         this.areaRoll = light.areaRoll;
+        this.flareStrength = light.flareStrength;
+        this.flareStyle = light.flareStyle == null ? FlareStyle.STAR.name() : light.flareStyle.name();
+        this.flareScale = light.flareScale;
         this.animation = light.animation;
         this.profile = light.getProfile().copy();
     }

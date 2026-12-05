@@ -69,6 +69,6 @@ public abstract class GameRendererLightMixin
     )
     private void cal$flushLightGuides(RenderTickCounter tickCounter, boolean tick, CallbackInfo ci)
     {
-        LightFramePipeline.flushGuides();
+        LightFramePipeline.afterWorld();
     }
 }

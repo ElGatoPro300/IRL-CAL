@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Подсветка поверхностей с помощью IRLights. При отключении зеркальные отражения, контуры и объемное освещение могут оставаться активными.",
     "irlights.config.lighting.intensity": "Поверхностная интенсивность",
     "irlights.config.lighting.intensity-comment": "Множитель яркости для рассеянного освещения, зеркальных отражений и контуров. Объемное освещение имеет отдельную регулировку интенсивности.",
+    "irlights.config.lighting.lens_flares": "Блики объектива",
+    "irlights.config.lighting.lens_flares-comment": "Рисует поверх готового изображения блики объектива, заданные для каждого источника света. Работает с любым пакетом шейдеров и без него.",
     "irlights.config.lighting.specular": "Зеркальные отражения",
     "irlights.config.lighting.specular-comment": "Включите глянцевые отражения от IRLights, используя модель отражения шейдерного пакета.",
     "irlights.config.lighting.specular_intensity": "Интенсивность отражения",

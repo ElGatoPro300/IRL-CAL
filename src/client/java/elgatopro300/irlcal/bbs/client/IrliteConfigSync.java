@@ -129,6 +129,7 @@ public final class IrliteConfigSync
         s.toon = getBool(v.toon, LightConfig.toon);
         s.toonBands = getInt(v.toonBands, LightConfig.toonBands);
         s.toonSmooth = getFloat(v.toonSmooth, LightConfig.toonSmooth);
+        s.lensFlares = getBool(v.lensFlares, LightConfig.lensFlares);
         return s;
     }
 
@@ -176,6 +177,7 @@ public final class IrliteConfigSync
         s.toon = LightConfig.toon;
         s.toonBands = LightConfig.toonBands;
         s.toonSmooth = LightConfig.toonSmooth;
+        s.lensFlares = LightConfig.lensFlares;
         return s;
     }
 
@@ -222,6 +224,7 @@ public final class IrliteConfigSync
         LightConfig.toon = s.toon;
         LightConfig.toonBands = s.toonBands;
         LightConfig.toonSmooth = s.toonSmooth;
+        LightConfig.lensFlares = s.lensFlares;
     }
 
     private static void applyToBbs(ConfigValues v, Snapshot s)
@@ -267,6 +270,7 @@ public final class IrliteConfigSync
         setBool(v.toon, s.toon);
         setInt(v.toonBands, s.toonBands);
         setFloat(v.toonSmooth, s.toonSmooth);
+        setBool(v.lensFlares, s.lensFlares);
     }
 
     private static boolean getBool(ValueBoolean v, boolean fallback)
@@ -351,6 +355,7 @@ public final class IrliteConfigSync
         boolean toon;
         int toonBands;
         float toonSmooth;
+        boolean lensFlares;
 
         void copyFrom(Snapshot o)
         {
@@ -395,6 +400,7 @@ public final class IrliteConfigSync
             this.toon = o.toon;
             this.toonBands = o.toonBands;
             this.toonSmooth = o.toonSmooth;
+            this.lensFlares = o.lensFlares;
         }
 
         boolean equalsValues(Snapshot o)
@@ -439,7 +445,8 @@ public final class IrliteConfigSync
                 && Float.compare(this.surfaceSpecularIntensity, o.surfaceSpecularIntensity) == 0
                 && this.toon == o.toon
                 && this.toonBands == o.toonBands
-                && Float.compare(this.toonSmooth, o.toonSmooth) == 0;
+                && Float.compare(this.toonSmooth, o.toonSmooth) == 0
+                && this.lensFlares == o.lensFlares;
         }
     }
 }

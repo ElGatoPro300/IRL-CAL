@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Terangi permukaan dengan IRLights. Saat dinonaktifkan, pantulan spekuler, kontur, dan pencahayaan volumetrik dapat tetap aktif.",
     "irlights.config.lighting.intensity": "Intensitas permukaan",
     "irlights.config.lighting.intensity-comment": "Pengganda kecerahan untuk pencahayaan menyebar, pantulan specular, dan kontur. Pencahayaan volumetrik memiliki kontrol intensitas terpisah.",
+    "irlights.config.lighting.lens_flares": "Kilau lensa",
+    "irlights.config.lighting.lens_flares-comment": "Menggambar kilau lensa yang diatur pada setiap cahaya di atas gambar akhir. Berfungsi dengan shaderpack apa pun maupun tanpa shaderpack.",
     "irlights.config.lighting.specular": "Refleksi specular",
     "irlights.config.lighting.specular-comment": "Aktifkan pantulan mengkilap dari IRLights menggunakan model refleksi shaderpack.",
     "irlights.config.lighting.specular_intensity": "Intensitas refleksi",

@@ -60,6 +60,11 @@ public class LightInstance
     public float cookieScale = 1F;
     public boolean cookieInvert;
 
+    /* Lens flare: strength 0 = off, scale multiplies every flare element's size */
+    public float flareStrength;
+    public FlareStyle flareStyle = FlareStyle.STAR;
+    public float flareScale = 1F;
+
     public boolean persistent;
     public int counter = 2;
 

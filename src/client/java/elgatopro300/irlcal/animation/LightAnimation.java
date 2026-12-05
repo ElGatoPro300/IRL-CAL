@@ -43,6 +43,7 @@ public class LightAnimation {
     private transient float baseFogDispersion, baseFogDensity, baseFogAnisotropy;
     private transient float baseShadowEnabled;
     private transient float baseShadowSoftness;
+    private transient float baseFlareStrength;
     private transient float baseProfVlIntensity;
     private transient float baseProfVlMaxDist;
     private transient float baseProfVlTipBoost;
@@ -77,6 +78,7 @@ public class LightAnimation {
         baseFogAnisotropy = light.anisotropy;
         baseShadowEnabled = light.shadowEnabled ? 1f : 0f;
         baseShadowSoftness = light.bulbSize;
+        baseFlareStrength = light.flareStrength;
         LightEffectsProfile p = light.getProfile();
         baseProfVlIntensity = p.vlIntensity;
         baseProfVlMaxDist = p.vlMaxDist;
@@ -151,6 +153,7 @@ public class LightAnimation {
                     case "anisotropy"      -> light.anisotropy      = val;
                     case "shadowEnabled"   -> light.shadowEnabled   = val >= 0.5f;
                     case "bulbSize"        -> light.bulbSize        = Math.max(0f, val);
+                    case "flareStrength"   -> light.flareStrength   = Math.max(0f, val);
                     case "profVlIntensity" -> { light.getProfile().customVl = true; light.getProfile().vlIntensity = Math.max(0f, val); }
                     case "profVlMaxDist"   -> { light.getProfile().customVl = true; light.getProfile().vlMaxDist = Math.max(1f, val); }
                     case "profVlTipBoost"  -> { light.getProfile().customVl = true; light.getProfile().vlTipBoost = Math.max(0f, val); }
@@ -192,6 +195,7 @@ public class LightAnimation {
             case "anisotropy"      -> baseFogAnisotropy;
             case "shadowEnabled"   -> baseShadowEnabled;
             case "bulbSize"        -> baseShadowSoftness;
+            case "flareStrength"   -> baseFlareStrength;
             case "profVlIntensity" -> baseProfVlIntensity;
             case "profVlMaxDist"   -> baseProfVlMaxDist;
             case "profVlTipBoost"  -> baseProfVlTipBoost;
@@ -242,6 +246,7 @@ public class LightAnimation {
         } else {
             fixedProps.addAll(List.of("transform", "color", "intensity", "radius", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
         }
+        fixedProps.add("flareStrength");
         if (profile != null && profile.customVl) {
             fixedProps.addAll(List.of("profVlIntensity", "profVlMaxDist", "profVlTipBoost", "profVlTipRadius"));
         }

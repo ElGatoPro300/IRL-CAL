@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Illuminez les surfaces avec des IRLights. Lorsqu'ils sont désactivés, les réflexions spéculaires, les contours et l'éclairage volumétrique peuvent rester actifs.",
     "irlights.config.lighting.intensity": "Intensité superficielle",
     "irlights.config.lighting.intensity-comment": "Multiplicateur de luminosité pour éclairage diffus, reflets spéculaires et contours. L'éclairage volumétrique a un contrôle d'intensité séparé.",
+    "irlights.config.lighting.lens_flares": "Reflets d’objectif",
+    "irlights.config.lighting.lens_flares-comment": "Dessine par-dessus l’image finale les reflets d’objectif réglés sur chaque lumière. Fonctionne avec n’importe quel shaderpack, ou sans.",
     "irlights.config.lighting.specular": "Réflexions spéculaires",
     "irlights.config.lighting.specular-comment": "Activez les réflexions brillantes des IRLights à l’aide du modèle de réflexion shaderpack.",
     "irlights.config.lighting.specular_intensity": "Intensité de réflexion",

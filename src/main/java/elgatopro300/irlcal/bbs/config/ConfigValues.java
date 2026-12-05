@@ -48,4 +48,5 @@ public final class ConfigValues
     public ValueBoolean toon;
     public ValueInt toonBands;
     public ValueFloat toonSmooth;
+    public ValueBoolean lensFlares;
 }

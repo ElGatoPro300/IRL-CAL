@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Ilumine superfícies com IRLights. Quando desativados, os reflexos especulares, os contornos e a iluminação volumétrica podem permanecer ativos.",
     "irlights.config.lighting.intensity": "Intensidade de superfície",
     "irlights.config.lighting.intensity-comment": "Multiplicador de brilho para iluminação difusa, reflexos especulares e contornos. A iluminação volumétrica possui um controlo de intensidade separado.",
+    "irlights.config.lighting.lens_flares": "Reflexos de lente",
+    "irlights.config.lighting.lens_flares-comment": "Desenha sobre a imagem final os reflexos de lente definidos em cada luz. Funciona com qualquer shaderpack ou sem nenhum.",
     "irlights.config.lighting.specular": "Reflexões especulares",
     "irlights.config.lighting.specular-comment": "Active os reflexos brilhantes de IRLights utilizando o modelo de reflexão shaderpack.",
     "irlights.config.lighting.specular_intensity": "Intensidade de reflexão",

@@ -127,6 +127,9 @@ public final class LightDtoMapper
         light.bulbSize = dto.shadowSoftness;
         light.entitiesOnly = dto.entitiesOnly;
         light.blocksOnly = dto.blocksOnly;
+        light.flareStrength = Math.max(0F, dto.flareStrength);
+        light.flareStyle = FlareStyle.fromSerialized(dto.flareStyle);
+        light.flareScale = dto.flareScale <= 0F ? 1F : dto.flareScale;
 
         if (dto.animation != null)
         {

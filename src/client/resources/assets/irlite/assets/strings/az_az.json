@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Səthləri IRLlights ilə işıqlandırın. Əlil olduqda, spekulyar əkslər, konturlar və həcmli işıqlandırma aktiv qala bilər.",
     "irlights.config.lighting.intensity": "Səthin intensivliyi",
     "irlights.config.lighting.intensity-comment": "Diffuz işıqlandırma, spekulyar əkslər və konturlar üçün parlaqlıq çarpanı. Volumetrik işıqlandırmada ayrıca intensivlik nəzarəti var.",
+    "irlights.config.lighting.lens_flares": "Linza parıltıları",
+    "irlights.config.lighting.lens_flares-comment": "Hər işıq üçün təyin edilmiş linza parıltılarını hazır təsvirin üzərinə çəkir. İstənilən şeyder paketi ilə və onsuz da işləyir.",
     "irlights.config.lighting.specular": "Spekulyar əkslər",
     "irlights.config.lighting.specular-comment": "Shaderpack əks modelindən istifadə edərək IRLights-dan parlaq əksetmələri aktivləşdirin.",
     "irlights.config.lighting.specular_intensity": "Yansıma intensivliyi",

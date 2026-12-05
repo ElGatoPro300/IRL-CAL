@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Освітіть поверхні за допомогою IRLights. Якщо вимкнено, дзеркальне відображення, контури та об’ємне освітлення можуть залишатися активними.",
     "irlights.config.lighting.intensity": "Поверхнева інтенсивність",
     "irlights.config.lighting.intensity-comment": "Помножувач яскравості для дифузного освітлення, дзеркальних відображень і контурів. Об'ємне освітлення має окреме регулювання інтенсивності.",
+    "irlights.config.lighting.lens_flares": "Відблиски об’єктива",
+    "irlights.config.lighting.lens_flares-comment": "Малює поверх готового зображення відблиски об’єктива, задані для кожного джерела світла. Працює з будь-яким пакетом шейдерів і без нього.",
     "irlights.config.lighting.specular": "Дзеркальні відбиття",
     "irlights.config.lighting.specular-comment": "Увімкніть глянцеві відображення від IRLights за допомогою моделі відображення shaderpack.",
     "irlights.config.lighting.specular_intensity": "Інтенсивність відображення",

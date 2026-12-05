@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Beleuchten Sie Oberflächen mit IRLights. Bei Deaktivierung können Spiegelreflexionen, Konturen und volumetrische Beleuchtung aktiv bleiben.",
     "irlights.config.lighting.intensity": "Oberflächenintensität",
     "irlights.config.lighting.intensity-comment": "Helligkeitsmultiplikator für diffuse Beleuchtung, Spiegelreflexionen und Konturen. Die volumetrische Beleuchtung verfügt über eine separate Intensitätsregelung.",
+    "irlights.config.lighting.lens_flares": "Blendenflecke",
+    "irlights.config.lighting.lens_flares-comment": "Zeichnet die bei jedem Licht eingestellten Blendenflecke über das fertige Bild. Funktioniert mit jedem Shaderpack und auch ohne.",
     "irlights.config.lighting.specular": "Spiegelreflexionen",
     "irlights.config.lighting.specular-comment": "Aktivieren Sie glänzende Reflexionen von IRLights mithilfe des Shaderpack-Reflexionsmodells.",
     "irlights.config.lighting.specular_intensity": "Reflexionsintensität",

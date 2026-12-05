@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "用红外灯照亮表面。禁用时，镜面反射、轮廓和体积照明可以保持活动状态。",
     "irlights.config.lighting.intensity": "表面强度",
     "irlights.config.lighting.intensity-comment": "用于漫射照明、镜面反射和轮廓的亮度倍增器。体积照明具有单独的强度控制。",
+    "irlights.config.lighting.lens_flares": "镜头光晕",
+    "irlights.config.lighting.lens_flares-comment": "在最终画面上绘制每个光源设置的镜头光晕。适用于任何着色器包，不使用着色器包时也能工作。",
     "irlights.config.lighting.specular": "镜面反射",
     "irlights.config.lighting.specular-comment": "使用着色器包反射模型启用 IRLight 的光泽反射。",
     "irlights.config.lighting.specular_intensity": "反射强度",

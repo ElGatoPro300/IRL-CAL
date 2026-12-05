@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "ส่องสว่างพื้นผิวด้วย IRLights เมื่อปิดใช้งาน การสะท้อนแสง รูปทรง และแสงเชิงปริมาตรจะยังคงทำงานอยู่",
     "irlights.config.lighting.intensity": "ความเข้มของพื้นผิว",
     "irlights.config.lighting.intensity-comment": "ตัวคูณความสว่างสำหรับแสงแบบกระจาย การสะท้อนแสง และรูปทรง ไฟส่องสว่างตามปริมาตรมีการควบคุมความเข้มแยกต่างหาก",
+    "irlights.config.lighting.lens_flares": "แสงแฟลร์เลนส์",
+    "irlights.config.lighting.lens_flares-comment": "วาดแสงแฟลร์เลนส์ที่ตั้งไว้ให้แต่ละแสงทับบนภาพที่เสร็จสมบูรณ์ ใช้ได้กับ shaderpack ทุกแบบ และใช้ได้แม้ไม่มี shaderpack",
     "irlights.config.lighting.specular": "การสะท้อนแสงแบบพิเศษ",
     "irlights.config.lighting.specular-comment": "เปิดใช้งานการสะท้อนแบบมันจาก IRLights โดยใช้โมเดลการสะท้อนแบบ shaderpack",
     "irlights.config.lighting.specular_intensity": "ความเข้มของการสะท้อนกลับ",

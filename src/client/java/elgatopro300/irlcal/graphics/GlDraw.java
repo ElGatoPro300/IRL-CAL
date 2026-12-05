@@ -103,56 +103,17 @@ public final class GlDraw
             return;
         }
 
-        colorProgram = compileProgram(COLOR_VERT, COLOR_FRAG);
+        colorProgram = GlProgram.compile(COLOR_VERT, COLOR_FRAG, "GlDraw");
         colorMvpLoc = GL20.glGetUniformLocation(colorProgram, "uMvp");
         colorTintLoc = GL20.glGetUniformLocation(colorProgram, "uTint");
 
-        texProgram = compileProgram(TEX_VERT, TEX_FRAG);
+        texProgram = GlProgram.compile(TEX_VERT, TEX_FRAG, "GlDraw");
         texMvpLoc = GL20.glGetUniformLocation(texProgram, "uMvp");
         texSamplerLoc = GL20.glGetUniformLocation(texProgram, "uTex");
 
         streamVao = GL30.glGenVertexArrays();
         streamVbo = GL15.glGenBuffers();
         initialized = true;
-    }
-
-    private static int compileProgram(String vertSrc, String fragSrc)
-    {
-        int vert = compileShader(GL20.GL_VERTEX_SHADER, vertSrc);
-        int frag = compileShader(GL20.GL_FRAGMENT_SHADER, fragSrc);
-        int prog = GL20.glCreateProgram();
-
-        GL20.glAttachShader(prog, vert);
-        GL20.glAttachShader(prog, frag);
-        GL20.glLinkProgram(prog);
-        GL20.glDeleteShader(vert);
-        GL20.glDeleteShader(frag);
-
-        if (GL20.glGetProgrami(prog, GL20.GL_LINK_STATUS) == GL11.GL_FALSE)
-        {
-            String log = GL20.glGetProgramInfoLog(prog);
-            GL20.glDeleteProgram(prog);
-            throw new IllegalStateException("GlDraw shader link failed: " + log);
-        }
-
-        return prog;
-    }
-
-    private static int compileShader(int type, String src)
-    {
-        int shader = GL20.glCreateShader(type);
-
-        GL20.glShaderSource(shader, src);
-        GL20.glCompileShader(shader);
-
-        if (GL20.glGetShaderi(shader, GL20.GL_COMPILE_STATUS) == GL11.GL_FALSE)
-        {
-            String log = GL20.glGetShaderInfoLog(shader);
-            GL20.glDeleteShader(shader);
-            throw new IllegalStateException("GlDraw shader compile failed: " + log);
-        }
-
-        return shader;
     }
 
     private static void uploadMvp(int loc, Matrix4f modelView, Matrix4f projection)

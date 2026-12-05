@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "IRLlights کے ساتھ سطحوں کو روشن کریں۔ غیر فعال ہونے پر، مخصوص عکاسی، شکل اور والیومیٹرک لائٹنگ فعال رہ سکتی ہے۔",
     "irlights.config.lighting.intensity": "سطح کی شدت",
     "irlights.config.lighting.intensity-comment": "ڈفیوز لائٹنگ، سپیکولر ریفلیکشنز اور کنٹور کے لیے برائٹنیس ضرب۔ والیومیٹرک لائٹنگ کا ایک الگ شدت کا کنٹرول ہے۔",
+    "irlights.config.lighting.lens_flares": "لینز فلیئرز",
+    "irlights.config.lighting.lens_flares-comment": "ہر روشنی کے لیے مقرر کردہ لینز فلیئرز کو مکمل تصویر کے اوپر بناتا ہے۔ کسی بھی شیڈرپیک کے ساتھ اور اس کے بغیر بھی کام کرتا ہے۔",
     "irlights.config.lighting.specular": "مخصوص مظاہر",
     "irlights.config.lighting.specular-comment": "شیڈرپیک ریفلیکشن ماڈل کا استعمال کرتے ہوئے IRLlights سے چمکدار عکاسی کو فعال کریں۔",
     "irlights.config.lighting.specular_intensity": "عکاسی کی شدت",

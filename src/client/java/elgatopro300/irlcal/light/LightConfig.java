@@ -42,6 +42,9 @@ public final class LightConfig
     public static int toonBands = 3;
     public static float toonSmooth = 0.10F;
 
+    /* Lens flares (screen pass after the world, per-light strength) */
+    public static boolean lensFlares = true;
+
     /* Auto block-lights */
     public static boolean autoLights = false;
     public static boolean autoLightCulling = true;

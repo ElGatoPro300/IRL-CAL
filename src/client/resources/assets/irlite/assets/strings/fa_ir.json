@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "سطوح را با IRLight روشن کنید. در صورت غیرفعال شدن، انعکاس های چشمی، خطوط و نور حجمی می توانند فعال باقی بمانند.",
     "irlights.config.lighting.intensity": "شدت سطح",
     "irlights.config.lighting.intensity-comment": "ضریب روشنایی برای نورهای پراکنده، انعکاس های چشمگیر و خطوط. روشنایی حجمی دارای کنترل شدت جداگانه است.",
+    "irlights.config.lighting.lens_flares": "درخشش‌های لنز",
+    "irlights.config.lighting.lens_flares-comment": "درخشش‌های لنزِ تنظیم‌شده برای هر نور را روی تصویر نهایی رسم می‌کند. با هر Shaderpack و بدون آن کار می‌کند.",
     "irlights.config.lighting.specular": "بازتاب های چشمگیر",
     "irlights.config.lighting.specular-comment": "با استفاده از مدل بازتاب shaderpack، بازتاب‌های براق را از IRLights فعال کنید.",
     "irlights.config.lighting.specular_intensity": "شدت انعکاس",

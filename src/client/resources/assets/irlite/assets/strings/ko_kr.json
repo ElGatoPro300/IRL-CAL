@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "IRLights로 표면을 조명합니다. 비활성화되면 정반사, 윤곽 및 체적 조명이 활성 상태로 유지될 수 있습니다.",
     "irlights.config.lighting.intensity": "표면 강도",
     "irlights.config.lighting.intensity-comment": "확산 조명, 정반사 및 윤곽을 위한 밝기 승수입니다. 체적 조명에는 별도의 강도 제어 기능이 있습니다.",
+    "irlights.config.lighting.lens_flares": "렌즈 플레어",
+    "irlights.config.lighting.lens_flares-comment": "각 조명에 설정된 렌즈 플레어를 완성된 화면 위에 그립니다. 어떤 셰이더팩에서도, 셰이더팩 없이도 작동합니다.",
     "irlights.config.lighting.specular": "정반사",
     "irlights.config.lighting.specular-comment": "셰이더팩 반사 모델을 사용하여 IRLights에서 광택 반사를 활성화합니다.",
     "irlights.config.lighting.specular_intensity": "반사 강도",

@@ -44,6 +44,6 @@ public abstract class GameRendererLightMixin
     )
     private void cal$flushLightGuides(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci)
     {
-        LightFramePipeline.flushGuides();
+        LightFramePipeline.afterWorld();
     }
 }

@@ -35,6 +35,7 @@ public final class TimelineTrackCatalog
             case "radius" -> Icons.SPHERE;
             case "angle", "soft" -> Icons.ARC;
             case "distance" -> Icons.LINE;
+            case "flareStrength" -> Icons.SUN;
             case "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize",
                  "profVlIntensity", "profVlMaxDist", "profVlTipBoost", "profVlTipRadius",
                  "profOutStrength", "profOutFresnel", "profOutBack", "profOutFront", "profOutGlow" -> Icons.FADING;
@@ -61,6 +62,7 @@ public final class TimelineTrackCatalog
             case "distance" -> UIKeys.PROP_DISTANCE_LABEL.get();
             case "shadowEnabled" -> UIKeys.PANEL_SHADOW_ENABLED.get();
             case "bulbSize" -> UIKeys.PROP_SHADOW_SOFTNESS_LABEL.get();
+            case "flareStrength" -> UIKeys.PROP_FLARE_STRENGTH.get();
             case "fogEnabled" -> UIKeys.PANEL_FOG_ENABLED.get();
             case "vlDensity" -> UIKeys.PROP_FOG_DENSITY_LABEL.get();
             case "beamStrength" -> UIKeys.PROP_FOG_DISPERSION_LABEL.get();
@@ -115,6 +117,7 @@ public final class TimelineTrackCatalog
             case "soft" -> new float[] { 0F, 60F };
             case "distance" -> new float[] { 0.1F, 128F };
             case "bulbSize" -> new float[] { 0F, 2F };
+            case "flareStrength" -> new float[] { 0F, 2F };
             case "vlDensity" -> new float[] { 0.005F, 0.5F };
             case "beamStrength" -> new float[] { 0F, 5F };
             case "anisotropy" -> new float[] { -0.95F, 0.95F };

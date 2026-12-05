@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Yüzeyleri IRLight'larla aydınlatın. Devre dışı bırakıldığında aynasal yansımalar, konturlar ve hacimsel aydınlatma etkin kalabilir.",
     "irlights.config.lighting.intensity": "Yüzey yoğunluğu",
     "irlights.config.lighting.intensity-comment": "Dağınık aydınlatma, aynasal yansımalar ve konturlar için parlaklık çarpanı. Hacimsel aydınlatmanın ayrı bir yoğunluk kontrolü vardır.",
+    "irlights.config.lighting.lens_flares": "Lens parlamaları",
+    "irlights.config.lighting.lens_flares-comment": "Her ışıkta ayarlanan lens parlamalarını bitmiş görüntünün üzerine çizer. Her gölgelendirici paketiyle ve paket olmadan da çalışır.",
     "irlights.config.lighting.specular": "Speküler yansımalar",
     "irlights.config.lighting.specular-comment": "Gölgelendirici paketi yansıma modelini kullanarak IRLight'lardan parlak yansımaları etkinleştirin.",
     "irlights.config.lighting.specular_intensity": "Yansıma yoğunluğu",

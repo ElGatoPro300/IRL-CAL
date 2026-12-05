@@ -3,6 +3,8 @@
     "irlights.config.lighting.diffuse-comment": "Chiếu sáng các bề mặt bằng IRLights. Khi bị tắt, phản xạ gương, đường viền và ánh sáng thể tích có thể vẫn hoạt động.",
     "irlights.config.lighting.intensity": "Cường độ bề mặt",
     "irlights.config.lighting.intensity-comment": "Hệ số độ sáng cho ánh sáng khuếch tán, phản xạ gương và đường viền. Ánh sáng thể tích có điều khiển cường độ riêng biệt.",
+    "irlights.config.lighting.lens_flares": "Lóa ống kính",
+    "irlights.config.lighting.lens_flares-comment": "Vẽ hiệu ứng lóa ống kính đã đặt cho từng nguồn sáng lên trên hình ảnh hoàn chỉnh. Hoạt động với mọi gói đổ bóng và cả khi không dùng gói nào.",
     "irlights.config.lighting.specular": "Phản xạ gương",
     "irlights.config.lighting.specular-comment": "Kích hoạt phản xạ bóng từ IRLights bằng mô hình phản chiếu shaderpack.",
     "irlights.config.lighting.specular_intensity": "Cường độ phản xạ",
