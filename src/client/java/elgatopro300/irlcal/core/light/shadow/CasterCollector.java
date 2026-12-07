@@ -6,7 +6,6 @@ import elgatopro300.irlcal.bbs.client.light.LightCollector;
 import elgatopro300.irlcal.bbs.client.light.ModelBlockScan;
 import elgatopro300.irlcal.bbs.forms.PointLightForm;
 import elgatopro300.irlcal.bbs.forms.SpotlightForm;
-import elgatopro300.irlcal.bbs.mixin.client.bbs.FilmsAccessor;
 
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.blocks.entities.ModelBlockEntity;
@@ -152,7 +151,7 @@ final class CasterCollector
         }
 
         List<BaseFilmController> ctrls;
-        try { ctrls = ((FilmsAccessor) (Object) films).irlite$getControllers(); }
+        try { ctrls = films.getControllers(); }
         catch (Throwable t) { ctrls = null; }
 
         FilmEditorController editor = CmlFilmAccess.activeEditor(false);

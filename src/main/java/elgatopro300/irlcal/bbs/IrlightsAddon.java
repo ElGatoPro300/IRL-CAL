@@ -28,6 +28,12 @@ public class IrlightsAddon implements BBSAddonMod
 {
     private static final String MODULE = "irlights";
 
+    @Override
+    public int requiredApiVersion()
+    {
+        return 3;
+    }
+
     @Subscribe
     public void registerSourcePacks(RegisterSourcePacksEvent event)
     {
@@ -54,14 +60,14 @@ public class IrlightsAddon implements BBSAddonMod
         // What most people ever touch: the two preset axes (drawn by
         // UIPresetSection, not registered values) and the few knobs that make
         // sense on their own.
-        builder.category("presets");
+        builder.category("presets", Icons.PROPERTIES);
         IrliteConfig.values().vlIntensity = builder.getFloat("vl_intensity", old.getFloat("vl_intensity", 1F), 0F, 5F);
         IrliteConfig.values().maxShaderLights = builder.getInt("max_shader_lights", old.getInt("max_shader_lights", 0), 0, 2048);
         IrliteConfig.values().showGuides = builder.getBoolean("show_guides", old.getBool("show_guides", false));
 
         // Wave 2 (2026-09-15): the surface half of the former Iris screen —
         // diffuse/specular/toon and their numbers now ride the globals UBO.
-        builder.category("lighting");
+        builder.category("lighting", Icons.LIGHT);
         IrliteConfig.values().diffuse = builder.getBoolean("diffuse", old.getBool("diffuse", true));
         IrliteConfig.values().intensity = builder.getFloat("intensity", old.getFloat("intensity", 1F), 0F, 4F);
         IrliteConfig.values().specular = builder.getBoolean("specular", old.getBool("specular", true));
@@ -71,7 +77,7 @@ public class IrlightsAddon implements BBSAddonMod
         IrliteConfig.values().toonSmooth = builder.getFloat("toon_smooth", old.getFloat("toon_smooth", 0.10F), 0F, 0.5F);
         IrliteConfig.values().lensFlares = builder.getBoolean("lens_flares", old.getBool("lens_flares", true));
 
-        builder.category("volumetric");
+        builder.category("volumetric", Icons.FADING);
         IrliteConfig.values().vlSteps = builder.getInt("vl_steps", old.getInt("vl_steps", 48), 8, 64);
         IrliteConfig.values().vlMaxDist = builder.getFloat("vl_max_dist", old.getFloat("vl_max_dist", 96F), 32F, 256F);
         IrliteConfig.values().vlShadowsLive = builder.getBoolean("vl_shadows_live", old.getBool("vl_shadows_live", true));
@@ -86,7 +92,7 @@ public class IrlightsAddon implements BBSAddonMod
         IrliteConfig.values().vlNoiseStride = builder.getInt("vl_noise_stride", old.getInt("vl_noise_stride", 2), 1, 4);
         IrliteConfig.values().vlDitherTemporal = builder.getBoolean("vl_dither_temporal", old.getBool("vl_dither_temporal", true));
 
-        builder.category("shadows");
+        builder.category("shadows", Icons.OUTLINE_SPHERE);
         IrliteConfig.values().shadowQuality = builder.getInt("shadow_quality", old.getInt("shadow_quality", 1), 0, 3);
         IrliteConfig.values().shadowBlocks = builder.getBoolean("shadow_blocks", old.getBool("shadow_blocks", true));
         // Wave 3 (2026-07-21): the live half of what used to be five Iris options.
@@ -101,7 +107,7 @@ public class IrlightsAddon implements BBSAddonMod
         // Wave 1 (2026-07-21): these ten used to be Iris-screen #defines, each
         // costing a shaderpack recompile. They now ride the globals UBO, so they
         // are live here and gone from the pack's settings screen.
-        builder.category("outline");
+        builder.category("outline", Icons.OUTLINE);
         IrliteConfig.values().outline = builder.getBoolean("outline", old.getBool("outline", true));
         IrliteConfig.values().outlineTarget = builder.getInt("outline_target", old.getInt("outline_target", 1), 0, 2);
         IrliteConfig.values().outlineStrength = builder.getFloat("outline_strength", old.getFloat("outline_strength", 0.65F), 0F, 3F);
@@ -114,8 +120,8 @@ public class IrlightsAddon implements BBSAddonMod
         IrliteConfig.values().outlineGlowStrength = builder.getFloat("outline_glow_strength", old.getFloat("outline_glow_strength", 0.12F), 0F, 0.75F);
 
         // Empty category — its body is injected at runtime by
-        // UISettingsOverlayPanelMixin. buildSections still lists it.
-        builder.category("patcher");
+        // IrliteSettingsPanel through BBS SettingsPanelEvents. buildSections still lists it.
+        builder.category("patcher", Icons.WRENCH);
     }
 
     /** The settings used to live as an "irlite" category inside BBS's own

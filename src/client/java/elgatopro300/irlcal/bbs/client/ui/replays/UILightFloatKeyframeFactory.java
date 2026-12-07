@@ -3,15 +3,35 @@ package elgatopro300.irlcal.bbs.client.ui.replays;
 import elgatopro300.irlcal.bbs.client.ui.forms.editors.panels.IrliteTrackpads;
 
 import mchorse.bbs_mod.ui.framework.elements.input.UITrackpad;
+import mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet;
 import mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframes;
 import mchorse.bbs_mod.ui.framework.elements.input.keyframes.factories.UIFloatKeyframeFactory;
+import mchorse.bbs_mod.ui.framework.elements.input.keyframes.factories.UIKeyframeFactory;
 import mchorse.bbs_mod.utils.keyframes.Keyframe;
+import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
 
 /** Keeps BBS numeric editing (auto keys, selection, undo, G and Bezier handles),
  * swapping only the value field for the same bounded slider used by our form panels. */
 public final class UILightFloatKeyframeFactory extends UIFloatKeyframeFactory
 {
     private final LightKeyframeRanges.Range range;
+
+    /**
+     * The bounded editor for a float keyframe of a light track, or {@code null} for any other keyframe
+     * that shares the property name, so BBS falls back to its own editor.
+     */
+    public static UIKeyframeFactory<Float> create(Keyframe<Float> keyframe, UIKeyframes editor)
+    {
+        if (editor == null || editor.getGraph() == null || keyframe.getFactory() != KeyframeFactories.FLOAT)
+        {
+            return null;
+        }
+
+        UIKeyframeSheet sheet = editor.getGraph().getSheet(keyframe);
+        LightKeyframeRanges.Range range = sheet == null || sheet.isBoneTrack ? null : LightKeyframeRanges.of(sheet.property);
+
+        return range == null ? null : new UILightFloatKeyframeFactory(keyframe, editor, range);
+    }
 
     public UILightFloatKeyframeFactory(Keyframe<Float> keyframe, UIKeyframes editor, LightKeyframeRanges.Range range)
     {

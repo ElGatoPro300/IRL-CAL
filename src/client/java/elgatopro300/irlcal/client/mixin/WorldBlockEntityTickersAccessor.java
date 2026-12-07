@@ -1,4 +1,4 @@
-package elgatopro300.irlcal.bbs.mixin.client.bbs;
+package elgatopro300.irlcal.client.mixin;
 
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockEntityTickInvoker;

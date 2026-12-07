@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.bbs.domain.replay;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -17,6 +18,10 @@ public final class ReplayFrameState<E, F>
     private int nextId = 1;
     private int currentId;
     private Runnable listener;
+    /* One entry per form being drawn, innermost last: the tag it replaced and how it changed it */
+    private int[] scopePrevious = new int[16];
+    private int[] scopeModes = new int[16];
+    private int scopeDepth;
 
     public void beginFrame(Object world)
     {
@@ -29,6 +34,7 @@ public final class ReplayFrameState<E, F>
         this.entities.clear();
         this.forms.clear();
         this.active.clear();
+        this.scopeDepth = 0;
         this.set(0);
     }
 
@@ -40,6 +46,7 @@ public final class ReplayFrameState<E, F>
         this.forms.clear();
         this.active.clear();
         this.nextId = 1;
+        this.scopeDepth = 0;
         this.set(0);
     }
 
@@ -103,6 +110,41 @@ public final class ReplayFrameState<E, F>
         {
             this.listener.run();
         }
+    }
+
+    /**
+     * Enters the draw of one form: remembers the current tag and how the caller is about to change it
+     * ({@code mode} is the caller's own code, handed back by {@link #exitScope()}).
+     */
+    public void enterScope(int mode)
+    {
+        if (this.scopeDepth == this.scopeModes.length)
+        {
+            this.scopePrevious = Arrays.copyOf(this.scopePrevious, this.scopeDepth * 2);
+            this.scopeModes = Arrays.copyOf(this.scopeModes, this.scopeDepth * 2);
+        }
+
+        this.scopePrevious[this.scopeDepth] = this.currentId;
+        this.scopeModes[this.scopeDepth] = mode;
+        this.scopeDepth += 1;
+    }
+
+    /** The mode the innermost form entered with, or -1 when no form is being drawn. Call {@link #exitScope()} next. */
+    public int scopeMode()
+    {
+        return this.scopeDepth == 0 ? -1 : this.scopeModes[this.scopeDepth - 1];
+    }
+
+    /** Leaves the draw of the innermost form and puts back the tag it replaced. */
+    public void exitScope()
+    {
+        if (this.scopeDepth == 0)
+        {
+            return;
+        }
+
+        this.scopeDepth -= 1;
+        this.set(this.scopePrevious[this.scopeDepth]);
     }
 
     public Runnable capture(Runnable draw)

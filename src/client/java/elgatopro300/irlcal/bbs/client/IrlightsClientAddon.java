@@ -4,14 +4,18 @@ import elgatopro300.irlcal.bbs.client.forms.PointLightFormRenderer;
 import elgatopro300.irlcal.bbs.client.forms.SpotlightFormRenderer;
 import elgatopro300.irlcal.bbs.client.ui.forms.editors.forms.UIPointLightForm;
 import elgatopro300.irlcal.bbs.client.ui.forms.editors.forms.UISpotlightForm;
+import elgatopro300.irlcal.bbs.client.ui.replays.LightKeyframeRanges;
+import elgatopro300.irlcal.bbs.client.ui.replays.UILightFloatKeyframeFactory;
 import elgatopro300.irlcal.bbs.client.ui.replays.UIReplaySelectionKeyframeFactory;
 import elgatopro300.irlcal.bbs.forms.PointLightForm;
 import elgatopro300.irlcal.bbs.forms.SpotlightForm;
 
+import mchorse.bbs_mod.api.AddonContext;
 import mchorse.bbs_mod.api.BBSAddonMod;
 import mchorse.bbs_mod.api.Subscribe;
 import mchorse.bbs_mod.api.client.events.RegisterFormEditorsEvent;
 import mchorse.bbs_mod.api.client.events.RegisterFormRenderersEvent;
+import mchorse.bbs_mod.api.client.events.RegisterFormSectionsEvent;
 import mchorse.bbs_mod.api.client.events.RegisterKeyframeEditorsEvent;
 import mchorse.bbs_mod.api.client.events.RegisterL10nEvent;
 import mchorse.bbs_mod.resources.Link;
@@ -21,7 +25,20 @@ public class IrlightsClientAddon implements BBSAddonMod
     @Override
     public int requiredApiVersion()
     {
-        return 2;
+        return 3;
+    }
+
+    @Override
+    public void initialize(AddonContext context)
+    {
+        BbsApiHooks.register();
+    }
+
+    @Subscribe
+    public void registerFormSections(RegisterFormSectionsEvent event)
+    {
+        event.registerExtraForm(PointLightForm::new);
+        event.registerExtraForm(SpotlightForm::new);
     }
 
     @Subscribe
@@ -35,6 +52,11 @@ public class IrlightsClientAddon implements BBSAddonMod
     {
         event.registerProperty("outline_replays", UIReplaySelectionKeyframeFactory::new);
         event.registerProperty("light_replays", UIReplaySelectionKeyframeFactory::new);
+
+        for (String name : LightKeyframeRanges.names())
+        {
+            event.registerProperty(name, UILightFloatKeyframeFactory::create);
+        }
     }
 
     @Subscribe

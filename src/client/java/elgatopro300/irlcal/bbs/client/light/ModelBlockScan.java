@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.bbs.client.light;
 
-import elgatopro300.irlcal.bbs.mixin.client.bbs.WorldBlockEntityTickersAccessor;
+import elgatopro300.irlcal.client.mixin.WorldBlockEntityTickersAccessor;
 
 import mchorse.bbs_mod.blocks.entities.ModelBlockEntity;
 

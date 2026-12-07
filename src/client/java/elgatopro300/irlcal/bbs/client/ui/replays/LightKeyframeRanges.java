@@ -7,6 +7,7 @@ import mchorse.bbs_mod.settings.values.base.BaseValue;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 
 import java.util.Map;
+import java.util.Set;
 
 /** Rendering limits, not the form editor's suggested ranges. Unbounded light intensity,
  * range, density and beam strength must keep their ordinary keyframe trackpads. */
@@ -42,6 +43,12 @@ public final class LightKeyframeRanges
 
     private LightKeyframeRanges()
     {}
+
+    /** The names of the bounded light properties, for BBS's keyframe editor registry. */
+    public static Set<String> names()
+    {
+        return RANGES.keySet();
+    }
 
     public static Range of(BaseValue property)
     {

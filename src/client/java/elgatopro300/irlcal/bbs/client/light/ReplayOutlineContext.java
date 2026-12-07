@@ -1,7 +1,7 @@
 package elgatopro300.irlcal.bbs.client.light;
 
 import elgatopro300.irlcal.bbs.client.runtime.ClientRuntime;
-import elgatopro300.irlcal.bbs.mixin.client.bbs.FilmsAccessor;
+import elgatopro300.irlcal.bbs.domain.replay.ReplayFrameState;
 import elgatopro300.irlcal.bbs.platform.BbsPickApi;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.core.light.shadow.ShadowBakeState;
@@ -11,9 +11,9 @@ import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.film.BaseFilmController;
 import mchorse.bbs_mod.film.Films;
 import mchorse.bbs_mod.film.replays.Replay;
+import mchorse.bbs_mod.forms.FormUtilsClient;
 import mchorse.bbs_mod.forms.entities.IEntity;
 import mchorse.bbs_mod.forms.forms.Form;
-import mchorse.bbs_mod.forms.renderers.FormRenderer;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
 import mchorse.bbs_mod.forms.renderers.ModelFormRenderer;
 
@@ -49,6 +49,10 @@ import java.util.List;
  */
 public final class ReplayOutlineContext
 {
+    private static final int SCOPE_UNCHANGED = 0;
+    private static final int SCOPE_TAGGED = 1;
+    private static final int SCOPE_FLUSHED = 2;
+
     /** Iris uniform updates use the session-owned draw scope. */
     public static final ValueUpdateNotifier NOTIFIER = value -> ClientRuntime.get().replays().listener(value);
 
@@ -82,7 +86,7 @@ public final class ReplayOutlineContext
 
         if (films != null)
         {
-            for (BaseFilmController controller : ((FilmsAccessor) (Object) films).irlite$getControllers())
+            for (BaseFilmController controller : films.getControllers())
             {
                 collect(controller);
             }
@@ -157,22 +161,21 @@ public final class ReplayOutlineContext
     }
 
     /**
-     * Render {@code renderer} under its entity's or owning root form's replay tag. Called in place of
-     * {@code FormRenderer.render} by {@code FormUtilsClientMixin}.
+     * Before BBS draws {@code form}: switch to its entity's or owning root form's replay tag
+     * (see {@code FormRenderEvents.BEFORE}). {@link #afterRender} puts the previous tag back.
      */
-    public static void render(FormRenderer<?> renderer, FormRenderingContext context)
+    public static void beforeRender(Form form, FormRenderingContext context)
     {
         int previous = currentId();
         boolean untagged = context.ui || context.isPicking() || BBSRendering.isIrisShadowPass() || ShadowBakeState.isBaking();
-        int id = untagged ? 0 : renderId(renderer.getForm(), context.entity);
+        int id = untagged ? 0 : renderId(form, context.entity);
 
         if (id == previous)
         {
-            renderer.render(context);
+            ClientRuntime.get().replays().enterScope(SCOPE_UNCHANGED);
 
             return;
         }
-
 
         /* ModelFormRenderer draws cubic BBS models and BOBJ/OBJ through BBS's own
          * immediate/VAO pipeline. It never queues their faces in Minecraft's shared
@@ -181,39 +184,35 @@ public final class ReplayOutlineContext
          * front-face culling: only the models' inside faces remained visible, even
          * with Iris shaders disabled. Keep the replay uniform scope, but leave the
          * shared batch untouched for this synchronous renderer. */
-        if (renderer instanceof ModelFormRenderer)
+        if (FormUtilsClient.getRenderer(form) instanceof ModelFormRenderer)
         {
+            ClientRuntime.get().replays().enterScope(SCOPE_TAGGED);
             set(id);
-
-            try
-            {
-                renderer.render(context);
-            }
-            finally
-            {
-                set(previous);
-            }
 
             return;
         }
 
+        /* Vanilla batches entity geometry: flush what earlier forms queued under the old tag */
         drawPreservingCull();
+        ClientRuntime.get().replays().enterScope(SCOPE_FLUSHED);
         set(id);
+    }
+
+    /** After BBS drew {@code form}, even when its renderer threw: put back the tag it replaced. */
+    public static void afterRender(Form form, FormRenderingContext context)
+    {
+        ReplayFrameState<IEntity, Form> replays = ClientRuntime.get().replays();
 
         try
         {
-            renderer.render(context);
-        }
-        finally
-        {
-            try
+            if (replays.scopeMode() == SCOPE_FLUSHED)
             {
                 drawPreservingCull();
             }
-            finally
-            {
-                set(previous);
-            }
+        }
+        finally
+        {
+            replays.exitScope();
         }
     }
 
