@@ -22,10 +22,12 @@ import mchorse.bbs_mod.resources.Link;
 
 public class IrlightsClientAddon implements BBSAddonMod
 {
+    /* CML 3.0-beta-12 renumbered BBSApi.VERSION back to 1; asking for 3 makes AddonLoader reject this addon,
+     * so no renderer or editor is registered and forms of this addon crash CML with a null renderer */
     @Override
     public int requiredApiVersion()
     {
-        return 3;
+        return 1;
     }
 
     @Override
