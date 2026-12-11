@@ -43,16 +43,16 @@ def select = { String id, String override ->
     entry
 }
 def cml = select('bbs', 'cmlJar')
-/* cml_version is the oldest CML accepted: 3.0-beta-10 accepts beta-10, later betas and any later release. */
+/* cml_version is the oldest CML accepted: 3.0-beta-12 accepts beta-12, later betas and any later release. */
 def hostRank = { String version ->
     def match = (version =~ /^(\d+)\.(\d+)(?:\.(\d+))?(?:-beta-(\d+))?/)
     if (!match.find()) {
-        throw new GradleException("Cannot read the CML version '${version}'; expected something like 3.0-beta-10.")
+        throw new GradleException("Cannot read the CML version '${version}'; expected something like 3.0-beta-12.")
     }
     /* A release ranks above every beta of the same number */
     [match.group(1) as int, match.group(2) as int, (match.group(3) ?: '0') as int, match.group(4) == null ? 1 : 0, (match.group(4) ?: '0') as int]
 }
-def requiredHost = providers.gradleProperty('cml_version').getOrElse('3.0-beta-10')
+def requiredHost = providers.gradleProperty('cml_version').getOrElse('3.0-beta-12')
 def requiredRank = hostRank(requiredHost)
 def foundRank = hostRank(cml.version.toString())
 def tooOld = false

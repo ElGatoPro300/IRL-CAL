@@ -50,6 +50,6 @@
         "fabric-api": "*"
     },
     "suggests": {
-        "bbs": ">=3.0-beta-10"
+        "bbs": ">=3.0-beta-12"
     }
 }
