@@ -92,6 +92,15 @@ public final class BlockShadowCache
     public static List<BlockShadowEntry> getOrCompute(long id, ClientWorld world,
                                                       float lx, float ly, float lz, float radius)
     {
+        return getOrCompute(id, world, lx, ly, lz, radius, false, 0F, 0F, 0F, 0F, 0F, 0F);
+    }
+
+    public static List<BlockShadowEntry> getOrCompute(long id, ClientWorld world,
+                                                      float lx, float ly, float lz, float radius,
+                                                      boolean clipPlane,
+                                                      float planeX, float planeY, float planeZ,
+                                                      float planeDx, float planeDy, float planeDz)
+    {
         float cx = Math.round(lx);
         float cy = Math.round(ly);
         float cz = Math.round(lz);
@@ -103,7 +112,9 @@ public final class BlockShadowCache
         int hostY = (int) Math.floor(ly);
         int hostZ = (int) Math.floor(lz);
 
-        long h = hash(cx, cy, cz, cr);
+        long h = clipPlane
+            ? hashPlane(cx, cy, cz, cr, planeX, planeY, planeZ, planeDx, planeDy, planeDz)
+            : hash(cx, cy, cz, cr);
         CacheEntry e = byId.get(id);
         // round(position) can stay unchanged across a floor(position) boundary.
         if (e != null && e.hash == h && e.list != null
@@ -112,7 +123,10 @@ public final class BlockShadowCache
             return e.list;
         }
 
-        List<BlockShadowEntry> fresh = BlockShadowCollector.collectForLight(world, cx, cy, cz, cr, hostX, hostY, hostZ);
+        List<BlockShadowEntry> fresh = BlockShadowCollector.collectForLight(
+            world, cx, cy, cz, cr, hostX, hostY, hostZ,
+            clipPlane, planeX, planeY, planeZ, planeDx, planeDy, planeDz
+        );
         if (e == null)
         {
             e = new CacheEntry();
@@ -240,6 +254,21 @@ public final class BlockShadowCache
         h = (h ^ Float.floatToRawIntBits(y)) * 1099511628211L;
         h = (h ^ Float.floatToRawIntBits(z)) * 1099511628211L;
         h = (h ^ Float.floatToRawIntBits(r)) * 1099511628211L;
+        return h == EMPTY ? 1L : h;
+    }
+
+    private static long hashPlane(float x, float y, float z, float r,
+                                  float px, float py, float pz,
+                                  float dx, float dy, float dz)
+    {
+        long h = hash(x, y, z, r);
+        h = (h ^ 1L) * 1099511628211L;
+        h = (h ^ Math.round(px * 4F)) * 1099511628211L;
+        h = (h ^ Math.round(py * 4F)) * 1099511628211L;
+        h = (h ^ Math.round(pz * 4F)) * 1099511628211L;
+        h = (h ^ Math.round(dx * 16F)) * 1099511628211L;
+        h = (h ^ Math.round(dy * 16F)) * 1099511628211L;
+        h = (h ^ Math.round(dz * 16F)) * 1099511628211L;
         return h == EMPTY ? 1L : h;
     }
 

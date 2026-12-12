@@ -39,6 +39,17 @@ public final class BlockShadowCollector
                                                          float radius,
                                                          int hostX, int hostY, int hostZ)
     {
+        return collectForLight(world, lx, ly, lz, radius, hostX, hostY, hostZ, false, 0F, 0F, 0F, 0F, 0F, 0F);
+    }
+
+    public static List<BlockShadowEntry> collectForLight(ClientWorld world,
+                                                         float lx, float ly, float lz,
+                                                         float radius,
+                                                         int hostX, int hostY, int hostZ,
+                                                         boolean clipPlane,
+                                                         float planeX, float planeY, float planeZ,
+                                                         float planeDx, float planeDy, float planeDz)
+    {
         List<BlockShadowEntry> out = new ArrayList<>();
         if (world == null || radius < 1e-3f)
         {
@@ -53,6 +64,7 @@ public final class BlockShadowCollector
         int maxZ = (int) Math.floor(lz + radius);
 
         float r2 = radius * radius;
+        float cubeHalfExtent = clipPlane ? 0.5F * (Math.abs(planeDx) + Math.abs(planeDy) + Math.abs(planeDz)) : 0F;
         BlockPos.Mutable mut = new BlockPos.Mutable();
 
         for (int x = minX; x <= maxX; x++)
@@ -71,6 +83,18 @@ public final class BlockShadowCollector
                 {
                     float dy = (y + 0.5f) - ly;
                     if (dxz2 + dy * dy > r2) continue;
+
+                    if (clipPlane)
+                    {
+                        float signedDist = ((x + 0.5F) - planeX) * planeDx
+                            + ((y + 0.5F) - planeY) * planeDy
+                            + ((z + 0.5F) - planeZ) * planeDz;
+
+                        if (signedDist + cubeHalfExtent <= 1e-3F)
+                        {
+                            continue;
+                        }
+                    }
 
                     mut.set(x, y, z);
                     BlockState state = world.getBlockState(mut);

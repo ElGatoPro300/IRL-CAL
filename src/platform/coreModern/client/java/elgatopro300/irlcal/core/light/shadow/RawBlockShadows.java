@@ -15,6 +15,7 @@ import org.lwjgl.system.MemoryUtil;
 
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -47,6 +48,7 @@ final class RawBlockShadows
     private final Long2ObjectOpenHashMap<List<BlockShadowEntry>> vboList = new Long2ObjectOpenHashMap<>();
     private final Long2IntOpenHashMap vboId = new Long2IntOpenHashMap();
     private final Long2IntOpenHashMap vboVertCount = new Long2IntOpenHashMap();
+    private final Long2LongOpenHashMap vboOrigin = new Long2LongOpenHashMap();
 
     // --- Cutout (textured, alpha-tested) block depth program + per-light cache ---
     // Cutout blocks (leaves / glass panes / iron bars / doors / foliage; shape ==
@@ -61,6 +63,7 @@ final class RawBlockShadows
     private final Long2ObjectOpenHashMap<List<BlockShadowEntry>> cutoutList = new Long2ObjectOpenHashMap<>();
     private final Long2IntOpenHashMap cutoutVboId = new Long2IntOpenHashMap();
     private final Long2IntOpenHashMap cutoutVertCount = new Long2IntOpenHashMap();
+    private final Long2LongOpenHashMap cutoutOrigin = new Long2LongOpenHashMap();
     private final Random cutoutRandom = Random.create();
     private boolean cutoutErrorLogged = false;
 
@@ -118,9 +121,11 @@ final class RawBlockShadows
         // instance even when there is no shaped geometry (a cutout-only lamp), so
         // gating on vbo would re-tessellate that empty lamp every frame.
         int verts;
-        if (this.vboList.get(id) != blocks)
+        long originHash = this.originHash();
+        if (this.vboList.get(id) != blocks || !this.vboOrigin.containsKey(id) || this.vboOrigin.get(id) != originHash)
         {
             verts = this.buildVbo(id, blocks);
+            this.vboOrigin.put(id, originHash);
         }
         else
         {
@@ -311,9 +316,11 @@ final class RawBlockShadows
         // stores the instance even with zero quads, so this won't re-tessellate an
         // empty lamp every frame.
         int verts;
-        if (this.cutoutList.get(id) != blocks)
+        long originHash = this.originHash();
+        if (this.cutoutList.get(id) != blocks || !this.cutoutOrigin.containsKey(id) || this.cutoutOrigin.get(id) != originHash)
         {
             verts = this.buildCutoutVbo(id, blocks);
+            this.cutoutOrigin.put(id, originHash);
         }
         else
         {
@@ -500,6 +507,7 @@ final class RawBlockShadows
         }
         this.cutoutList.remove(id);
         this.cutoutVertCount.remove(id);
+        this.cutoutOrigin.remove(id);
     }
 
     /** Free one lamp's cached block VBO. */
@@ -512,6 +520,7 @@ final class RawBlockShadows
         }
         this.vboList.remove(id);
         this.vboVertCount.remove(id);
+        this.vboOrigin.remove(id);
     }
 
     /** Free block VBOs (opaque + cutout) for lamps not in {@code liveIds} (gone,
@@ -534,6 +543,7 @@ final class RawBlockShadows
                         GL15.glDeleteBuffers(vbo);
                     }
                     this.vboVertCount.remove(key);
+                    this.vboOrigin.remove(key);
                     it.remove();
                 }
             }
@@ -553,10 +563,20 @@ final class RawBlockShadows
                         GL15.glDeleteBuffers(vbo);
                     }
                     this.cutoutVertCount.remove(key);
+                    this.cutoutOrigin.remove(key);
                     it.remove();
                 }
             }
         }
+    }
+
+    private long originHash()
+    {
+        long h = 1469598103934665603L;
+        h = (h ^ Double.doubleToRawLongBits(this.originX.getAsDouble())) * 1099511628211L;
+        h = (h ^ Double.doubleToRawLongBits(this.originY.getAsDouble())) * 1099511628211L;
+        h = (h ^ Double.doubleToRawLongBits(this.originZ.getAsDouble())) * 1099511628211L;
+        return h;
     }
 
 }

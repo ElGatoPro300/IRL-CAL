@@ -75,9 +75,9 @@ public class LightGizmoRenderer
             Matrix4fStack stack = new Matrix4fStack(12);
             stack.set(state.capturedModelView);
 
-            this.drawBillboards(state, stack, camPos, camRot, LightManager.INSTANCE.getPointLights(), false);
-            this.drawBillboards(state, stack, camPos, camRot, LightManager.INSTANCE.getSpotLights(), true);
-            this.drawBillboards(state, stack, camPos, camRot, LightManager.INSTANCE.getLights(LightKind.AREA), true);
+            this.drawBillboards(state, stack, camPos, camRot, LightManager.INSTANCE.getPointLights(), Icons.POINT_LIGHT);
+            this.drawBillboards(state, stack, camPos, camRot, LightManager.INSTANCE.getSpotLights(), Icons.SPOT_LIGHT);
+            this.drawBillboards(state, stack, camPos, camRot, LightManager.INSTANCE.getLights(LightKind.AREA), Icons.AREA_LIGHT);
 
             if (state.selectedLight != null)
             {
@@ -103,11 +103,9 @@ public class LightGizmoRenderer
         Vec3d camPos,
         Quaternionf camRot,
         Collection<LightInstance> lights,
-        boolean isSpot
+        Icon icon
     )
     {
-        Icon icon = isSpot ? Icons.SPOT_LIGHT : Icons.POINT_LIGHT;
-
         if (icon == null)
         {
             return;

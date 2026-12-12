@@ -4,8 +4,7 @@ import elgatopro300.irlcal.bbs.client.adapter.cml.CmlFilmAccess;
 import elgatopro300.irlcal.bbs.client.light.BbsModelSilhouette;
 import elgatopro300.irlcal.bbs.client.light.LightCollector;
 import elgatopro300.irlcal.bbs.client.light.ModelBlockScan;
-import elgatopro300.irlcal.bbs.forms.PointLightForm;
-import elgatopro300.irlcal.bbs.forms.SpotlightForm;
+import elgatopro300.irlcal.bbs.forms.LightForm;
 
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.blocks.entities.ModelBlockEntity;
@@ -248,7 +247,7 @@ final class CasterCollector
         {
             return false;
         }
-        if (!(form instanceof PointLightForm) && !(form instanceof SpotlightForm))
+        if (!(form instanceof LightForm))
         {
             return true;
         }

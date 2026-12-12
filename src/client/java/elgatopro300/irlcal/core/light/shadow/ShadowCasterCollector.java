@@ -160,6 +160,28 @@ final class ShadowCasterCollector
         return BlockShadowCache.getOrCompute(id, world, lx, ly, lz, Math.min(range, (float) ShadowEngine.config().shadowBlockRadius()));
     }
 
+    static List<BlockShadowEntry> collectBlocksArea(
+        long id,
+        ClientWorld world,
+        float rectX,
+        float rectY,
+        float rectZ,
+        float dx,
+        float dy,
+        float dz,
+        float reach
+    )
+    {
+        if (!ShadowEngine.config().shadowBlocks() || world == null)
+        {
+            return Collections.emptyList();
+        }
+
+        float radius = Math.min(reach, (float) ShadowEngine.config().shadowBlockRadius());
+
+        return BlockShadowCache.getOrCompute(id, world, rectX, rectY, rectZ, radius, true, rectX, rectY, rectZ, dx, dy, dz);
+    }
+
     static long lightGeomSig(float lx, float ly, float lz, float dx, float dy, float dz, float range, float cosOuter, boolean shadows)
     {
         long h = FNV_OFFSET;
@@ -198,6 +220,22 @@ final class ShadowCasterCollector
         boolean cone
     )
     {
+        return scanInRange(lx, ly, lz, reachBase, dirX, dirY, dirZ, coneTheta, cone, 0F);
+    }
+
+    static int scanInRange(
+        float lx,
+        float ly,
+        float lz,
+        float reachBase,
+        float dirX,
+        float dirY,
+        float dirZ,
+        float coneTheta,
+        boolean cone,
+        float minAxial
+    )
+    {
         overlayMembers.clear(!ShadowTilePool.NO_OVERLAY_REUSE && ShadowEngine.config().shadowCache());
 
         int sc = 0;
@@ -227,6 +265,16 @@ final class ShadowCasterCollector
                 }
 
                 continue;
+            }
+
+            if (cone && minAxial > 0F)
+            {
+                float axial = ddx * dirX + ddy * dirY + ddz * dirZ;
+
+                if (axial + orad[k] <= minAxial)
+                {
+                    continue;
+                }
             }
 
             if (cone && !insideCone(dirX, dirY, dirZ, coneTheta, ddx, ddy, ddz, orad[k]))

@@ -338,6 +338,7 @@ public final class LightRegistry
     public static float getDirZ(int i) { return dz[i]; }
     public static float getRange(int i) { return radius[i]; }
     public static float getCosOuter(int i) { return cosOuter[i]; }
+    public static float getAreaApexDist(int i) { return areaApexDist[i]; }
     public static boolean getShadows(int i) { return shadows[i]; }
 
     /** Stable per-light identity (System.identityHashCode of the form). Used as

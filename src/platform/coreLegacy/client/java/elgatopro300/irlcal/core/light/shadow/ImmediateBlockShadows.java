@@ -19,6 +19,7 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -54,6 +55,7 @@ final class ImmediateBlockShadows
     private final Long2ObjectOpenHashMap<VertexBuffer> blockVboById = new Long2ObjectOpenHashMap<>();
     // A matching list with a null VBO caches "no shaped entries" as well.
     private final Long2ObjectOpenHashMap<List<BlockShadowEntry>> blockVboListById = new Long2ObjectOpenHashMap<>();
+    private final Long2LongOpenHashMap blockVboOriginById = new Long2LongOpenHashMap();
 
     // --- Per-light cutout block VBO cache (T2.3), keyed by LightRegistry.id ---
     // Cutout blocks (doors, leaves, glass panes, iron bars) were re-tessellated
@@ -81,6 +83,7 @@ final class ImmediateBlockShadows
     private final Long2ObjectOpenHashMap<CutoutVbos> cutoutVboById = new Long2ObjectOpenHashMap<>();
     // A matching list with null VBOs caches "no cutout entries" as well.
     private final Long2ObjectOpenHashMap<List<BlockShadowEntry>> cutoutVboListById = new Long2ObjectOpenHashMap<>();
+    private final Long2LongOpenHashMap cutoutVboOriginById = new Long2LongOpenHashMap();
 
     ImmediateBlockShadows(Matrix4f view, Matrix4f projection,
         DoubleSupplier originX, DoubleSupplier originY,
@@ -113,7 +116,10 @@ final class ImmediateBlockShadows
         this.renderBlocksDepthCutout(id, blocks);
 
         VertexBuffer vb = this.blockVboById.get(id);
-        boolean sameBlocks = this.blockVboListById.get(id) == blocks;
+        long originHash = this.originHash();
+        boolean sameBlocks = this.blockVboListById.get(id) == blocks
+            && this.blockVboOriginById.containsKey(id)
+            && this.blockVboOriginById.get(id) == originHash;
         if (!sameBlocks)
         {
             boolean anyShape = false;
@@ -133,6 +139,7 @@ final class ImmediateBlockShadows
                 this.releaseBlockVbo(id);
                 this.blockVboById.put(id, null);
                 this.blockVboListById.put(id, blocks);
+                this.blockVboOriginById.put(id, originHash);
                 return;
             }
         }
@@ -166,6 +173,7 @@ final class ImmediateBlockShadows
                 vb = this.buildBlockVbo(blocks);
                 this.blockVboById.put(id, vb);
                 this.blockVboListById.put(id, blocks);
+                this.blockVboOriginById.put(id, originHash);
             }
 
             if (vb != null)
@@ -243,6 +251,7 @@ final class ImmediateBlockShadows
             try { vb.close(); } catch (Throwable ignored) {}
         }
         this.blockVboListById.remove(id);
+        this.blockVboOriginById.remove(id);
     }
 
     /** Free block VBOs for lamps not in {@code liveIds} (gone, or feature off
@@ -263,6 +272,7 @@ final class ImmediateBlockShadows
                         try { vb.close(); } catch (Throwable ignored) {}
                     }
                     this.blockVboListById.remove(me.getLongKey());
+                    this.blockVboOriginById.remove(me.getLongKey());
                     it.remove();
                 }
             }
@@ -284,6 +294,7 @@ final class ImmediateBlockShadows
                         v.close();
                     }
                     this.cutoutVboListById.remove(me.getLongKey());
+                    this.cutoutVboOriginById.remove(me.getLongKey());
                     it.remove();
                 }
             }
@@ -314,7 +325,10 @@ final class ImmediateBlockShadows
         }
 
         CutoutVbos vbos = this.cutoutVboById.get(id);
-        boolean sameBlocks = this.cutoutVboListById.get(id) == blocks;
+        long originHash = this.originHash();
+        boolean sameBlocks = this.cutoutVboListById.get(id) == blocks
+            && this.cutoutVboOriginById.containsKey(id)
+            && this.cutoutVboOriginById.get(id) == originHash;
         if (!sameBlocks)
         {
             boolean any = false;
@@ -332,6 +346,7 @@ final class ImmediateBlockShadows
                 this.releaseCutoutVbos(id);
                 this.cutoutVboById.put(id, null);
                 this.cutoutVboListById.put(id, blocks);
+                this.cutoutVboOriginById.put(id, originHash);
                 return;
             }
         }
@@ -372,6 +387,7 @@ final class ImmediateBlockShadows
             }
             this.cutoutVboById.put(id, vbos);
             this.cutoutVboListById.put(id, blocks);
+            this.cutoutVboOriginById.put(id, originHash);
         }
 
         // Redraw the cached VBOs. vb.draw is handed the LIGHT's own view/proj
@@ -497,6 +513,7 @@ final class ImmediateBlockShadows
             v.close();
         }
         this.cutoutVboListById.remove(id);
+        this.cutoutVboOriginById.remove(id);
     }
 
     /**
@@ -561,6 +578,15 @@ final class ImmediateBlockShadows
             NativeLegacyRender.vertex(buf, x2, y2, z2);
             NativeLegacyRender.vertex(buf, x1, y2, z2);
         }
+    }
+
+    private long originHash()
+    {
+        long h = 1469598103934665603L;
+        h = (h ^ Double.doubleToRawLongBits(this.originX.getAsDouble())) * 1099511628211L;
+        h = (h ^ Double.doubleToRawLongBits(this.originY.getAsDouble())) * 1099511628211L;
+        h = (h ^ Double.doubleToRawLongBits(this.originZ.getAsDouble())) * 1099511628211L;
+        return h;
     }
 
     private void resetScratch()

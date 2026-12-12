@@ -79,9 +79,31 @@ final class SpotShadowBakePass
                 ShadowClipTelemetry.beginScan(id, true);
             }
 
-            int entInRange = castsShadows ? ShadowCasterCollector.scanInRange(lx, ly, lz, range, ndx, ndy, ndz, coneTheta, cone) : 0;
-            List<BlockShadowEntry> blocks = castsShadows && (!behind || entInRange == 0)
-                ? ShadowCasterCollector.collectBlocks(id, world, lx, ly, lz, range) : Collections.emptyList();
+            float apexDist = LightRegistry.getAreaApexDist(i);
+            boolean isArea = apexDist > 0F && cone;
+
+            int entInRange = castsShadows
+                ? ShadowCasterCollector.scanInRange(lx, ly, lz, range, ndx, ndy, ndz, coneTheta, cone, isArea ? apexDist : 0F)
+                : 0;
+            List<BlockShadowEntry> blocks;
+
+            if (!castsShadows || (behind && entInRange > 0))
+            {
+                blocks = Collections.emptyList();
+            }
+            else if (isArea)
+            {
+                float rectX = lx + ndx * apexDist;
+                float rectY = ly + ndy * apexDist;
+                float rectZ = lz + ndz * apexDist;
+                float reach = Math.max(range - apexDist, 0.1F);
+
+                blocks = ShadowCasterCollector.collectBlocksArea(id, world, rectX, rectY, rectZ, ndx, ndy, ndz, reach);
+            }
+            else
+            {
+                blocks = ShadowCasterCollector.collectBlocks(id, world, lx, ly, lz, range);
+            }
 
             if (entInRange == 0 && blocks.isEmpty())
             {
