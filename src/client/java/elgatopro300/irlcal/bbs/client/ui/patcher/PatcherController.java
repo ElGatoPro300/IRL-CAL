@@ -123,7 +123,7 @@ public final class PatcherController
         patchList.h(80);
         for (Path patch : patches)
         {
-            patchList.add(IKey.constant(patch.getFileName().toString()), patch);
+            patchList.add(IKey.constant(PatchLibrary.listLabel(patch)), patch);
         }
         if (this.selectedPatch != null)
         {
@@ -196,21 +196,22 @@ public final class PatcherController
         // whether the selected pack matches. Colour carries the signal (green = matches,
         // amber = different pack, red = unreadable) — no jargon, no op counts.
         boolean hasTarget = !parsed.target.isEmpty();
+        String displayTarget = parsed.targetDisplay();
 
         if (this.selectedPack == null)
         {
             // A patch is chosen but no shaderpack yet — point the user at the right one.
             setMeta(hasTarget
-                ? IRLightsUIKeys.TARGET_CHOOSE.format(parsed.target)
+                ? IRLightsUIKeys.TARGET_CHOOSE.format(displayTarget)
                 : IRLightsUIKeys.CHOOSE_PACK, META_COLOR);
         }
         else if (hasTarget && !Shaderpacks.packMatchesTarget(this.selectedPack, parsed.target))
         {
-            setMeta(IRLightsUIKeys.TARGET_MISMATCH.format(parsed.target), WARN_COLOR);
+            setMeta(IRLightsUIKeys.TARGET_MISMATCH.format(displayTarget), WARN_COLOR);
         }
         else
         {
-            setMeta(IRLightsUIKeys.TARGET_MATCH.format(hasTarget ? parsed.target : this.selectedPack), OK_COLOR);
+            setMeta(IRLightsUIKeys.TARGET_MATCH.format(hasTarget ? displayTarget : this.selectedPack), OK_COLOR);
         }
     }
 

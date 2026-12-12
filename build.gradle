@@ -112,8 +112,9 @@ dependencies {
     }
     add(implementationScope, "maven.modrinth:sodium:${target.sodium}")
     add(implementationScope, "maven.modrinth:iris:${target.iris}")
+    add(implementationScope, "maven.modrinth:euphoria-patches:${target.euphoriaPatches}")
     add(implementationScope, 'org.anarres:jcpp:1.4.14')
-    add(implementationScope, "io.github.douira:glsl-transformer:${target.glslTransformer ?: '2.0.0-pre13'}")
+    add(implementationScope, "io.github.douira:glsl-transformer:${target.glslTransformer}")
     implementation 'io.github.java-diff-utils:java-diff-utils:4.15'
 }
 

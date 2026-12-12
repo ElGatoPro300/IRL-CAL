@@ -3,8 +3,10 @@ package elgatopro300.irlcal.core.patcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -59,6 +61,47 @@ public final class PatchLibrary
     public static void openFolder()
     {
         Patcher.host().openFolder(dir());
+    }
+
+    /** Formats a patch entry for list UIs, appending its {@code @packversion} when present. */
+    public static String listLabel(Path patch)
+    {
+        String fileName = patch.getFileName().toString();
+        String version = readPackVersion(patch);
+
+        return version.isEmpty() ? fileName : fileName + " (" + version + ")";
+    }
+
+    private static String readPackVersion(Path patch)
+    {
+        try (BufferedReader reader = Files.newBufferedReader(patch, StandardCharsets.UTF_8))
+        {
+            for (int i = 0; i < 24; i++)
+            {
+                String raw = reader.readLine();
+
+                if (raw == null)
+                {
+                    break;
+                }
+
+                String line = raw.trim();
+
+                if (line.startsWith("@packversion "))
+                {
+                    return line.substring(13).trim();
+                }
+
+                if (line.startsWith("@file ") || line.startsWith("+file "))
+                {
+                    break;
+                }
+            }
+        }
+        catch (IOException ignored)
+        {}
+
+        return "";
     }
 
     /** Syncs the bundled patches (from the host) into {@code dir} so they track the mod jar.

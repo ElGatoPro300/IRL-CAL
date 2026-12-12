@@ -32,6 +32,7 @@ public class UIShaderPatcherPanel extends UIElement {
     private int parsedPatch = -1;
     private boolean patchBroken;
     private String patchTarget = "";
+    private String patchTargetDisplay = "";
 
     private static final int ST_GUARD = 0;
     private static final int ST_OK = 1;
@@ -60,7 +61,7 @@ public class UIShaderPatcherPanel extends UIElement {
 
         List<String> labels = new ArrayList<>(patches.size());
         for (Path p : patches) {
-            labels.add(p.getFileName().toString());
+            labels.add(PatchLibrary.listLabel(p));
         }
         patchLabels = labels;
 
@@ -73,6 +74,7 @@ public class UIShaderPatcherPanel extends UIElement {
         parsedPatch = selPatch;
         patchBroken = false;
         patchTarget = "";
+        patchTargetDisplay = "";
 
         if (selPatch < 0 || selPatch >= patches.size()) {
             return;
@@ -88,6 +90,7 @@ public class UIShaderPatcherPanel extends UIElement {
         }
 
         patchTarget = parsed.target;
+        patchTargetDisplay = parsed.targetDisplay();
 
         if (selPack < 0 && patchTarget != null && !patchTarget.isEmpty()) {
             int match = -1;
@@ -338,17 +341,18 @@ public class UIShaderPatcherPanel extends UIElement {
 
         String pack = (selPack >= 0 && selPack < packs.size()) ? packs.get(selPack) : null;
         boolean hasTarget = !patchTarget.isEmpty();
+        String displayTarget = patchTargetDisplay.isEmpty() ? patchTarget : patchTargetDisplay;
 
         if (pack == null) {
             String msg = hasTarget
-                ? String.format(L10n.get("cal.ui.patcher_meta_pickpack"), patchTarget)
+                ? String.format(L10n.get("cal.ui.patcher_meta_pickpack"), displayTarget)
                 : L10n.get("cal.ui.patcher_meta_pickpack_notarget");
             ctx.batcher.text(msg, sx, sy, 0xFF888899);
         } else if (hasTarget && !packMatchesTarget(pack, patchTarget)) {
-            String msg = String.format(L10n.get("cal.ui.patcher_meta_mismatch"), patchTarget);
+            String msg = String.format(L10n.get("cal.ui.patcher_meta_mismatch"), displayTarget);
             ctx.batcher.text(msg, sx, sy, 0xFFFFAA00);
         } else {
-            String msg = String.format(L10n.get("cal.ui.patcher_meta_match"), hasTarget ? patchTarget : pack);
+            String msg = String.format(L10n.get("cal.ui.patcher_meta_match"), hasTarget ? displayTarget : pack);
             ctx.batcher.text(msg, sx, sy, 0xFF55FF55);
         }
     }

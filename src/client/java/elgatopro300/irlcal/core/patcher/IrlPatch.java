@@ -50,4 +50,20 @@ public final class IrlPatch
     public int irliteVersion = 0;       // 0 = patch does not pin a contract version
     public boolean dof = false;         // combined lights+DOF combo: host appends "+DOF" to the patched pack name
     public final List<Op> ops = new ArrayList<>();
+
+    /** Human-readable target label including the required shaderpack version when pinned. */
+    public String targetDisplay()
+    {
+        if (this.target == null || this.target.isEmpty())
+        {
+            return "";
+        }
+
+        if (this.packVersion == null || this.packVersion.isEmpty())
+        {
+            return this.target;
+        }
+
+        return this.target + " " + this.packVersion;
+    }
 }
