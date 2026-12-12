@@ -10,21 +10,21 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--mc", action="append")
 args = parser.parse_args()
 targets = json.loads((root / "gradle/minecraft-targets.json").read_text())
-version = next(line.split("=", 1)[1].strip() for line in (root / "gradle.properties").read_text().splitlines() if line.startswith("mod_version="))
+props = (root / "gradle.properties").read_text().splitlines()
+version = next(line.split("=", 1)[1].strip() for line in props if line.startswith("mod_version="))
+archives_base = next(line.split("=", 1)[1].strip() for line in props if line.startswith("archives_base_name="))
 reports = []
 for mc in args.mc or [mc for mc, spec in targets.items() if spec["status"] == "available"]:
     spec = targets[mc]
-    jar = root / "build/targets" / mc / "libs" / ("irl-cal-editor-" + version + "-" + mc + ".jar")
+    jar = root / "build/targets" / mc / "libs" / (archives_base + "-" + version + "-" + mc + ".jar")
     with zipfile.ZipFile(jar) as archive:
         metadata = json.loads(archive.read("fabric.mod.json"))
-        assert metadata["id"] == "irlcal_editor", metadata["id"]
+        assert metadata["id"] == "irlcal", metadata["id"]
         assert metadata["version"] == version + "-" + mc
         assert metadata["depends"]["minecraft"] == "=" + mc
         assert not any(name.startswith("META-INF/jars/bbs-") for name in archive.namelist())
         assert not any(name.startswith("META-INF/jars/irl-core") for name in archive.namelist())
-        assert "LICENSE_" + archive.filename.split("/")[-1].rsplit("-", 2)[0] + ".md" in archive.namelist() or any(
-            name.startswith("LICENSE_irl-cal-editor") for name in archive.namelist()
-        ), "Missing root license in JAR"
+        assert ("LICENSE_" + archives_base + ".md") in archive.namelist(), "Missing root license in JAR"
         for lic in ["licenses/cal-editor.md", "licenses/icons.md", "licenses/irlite-core.md"]:
             assert lic in archive.namelist(), f"Missing {lic}"
         assert "assets/cal/blue_noise_128.raw" in archive.namelist(), "Missing bundled blue_noise_128.raw"

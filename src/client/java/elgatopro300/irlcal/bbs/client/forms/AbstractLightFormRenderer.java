@@ -280,7 +280,7 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
             return;
         }
 
-        Matrix4f matrix = context.batcher.getContext().getMatrices().peek().getPositionMatrix();
+        Matrix4f matrix = BbsPickApi.uiMatrix(context);
 
         RenderApi.enableBlend();
         RenderApi.defaultBlendFunc();

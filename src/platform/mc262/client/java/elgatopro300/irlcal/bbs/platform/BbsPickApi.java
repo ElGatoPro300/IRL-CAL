@@ -8,11 +8,13 @@ import mchorse.bbs_mod.graphics.Draw;
 import mchorse.bbs_mod.graphics.Framebuffer;
 import mchorse.bbs_mod.graphics.ImmediateDraw;
 import mchorse.bbs_mod.graphics.ShaderDrawScope;
+import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.utils.colors.Color;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 
+import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.ProjectionType;
@@ -66,6 +68,18 @@ public final class BbsPickApi
     public static void drawTextured(BufferBuilder builder)
     {
         ImmediateDraw.draw(builder.buildOrThrow(), RenderPipelines.GUI_TEXTURED);
+    }
+
+    public static Matrix4f uiMatrix(UIContext context)
+    {
+        Matrix3x2f m = context.batcher.getContext().pose();
+
+        return new Matrix4f(
+            m.m00, m.m01, 0F, 0F,
+            m.m10, m.m11, 0F, 0F,
+            0F, 0F, 1F, 0F,
+            m.m20, m.m21, 0F, 1F
+        );
     }
 
     public static final class ColorState implements AutoCloseable

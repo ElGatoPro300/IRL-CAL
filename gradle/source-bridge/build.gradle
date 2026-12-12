@@ -5,7 +5,7 @@ import org.cadixdev.mercury.mixin.MixinRemapper
 import org.cadixdev.mercury.remapper.MercuryRemapper
 
 plugins {
-    id 'fabric-loom' version '1.17-SNAPSHOT'
+    id 'fabric-loom' version '1.19-SNAPSHOT'
 }
 
 def addon = file('../..')

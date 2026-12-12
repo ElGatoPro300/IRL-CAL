@@ -4,6 +4,7 @@ import mchorse.bbs_mod.client.BBSShaders;
 import mchorse.bbs_mod.forms.CustomVertexConsumerProvider;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
 import mchorse.bbs_mod.graphics.Draw;
+import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.utils.colors.Color;
 
 import net.minecraft.client.MinecraftClient;
@@ -85,6 +86,11 @@ public final class BbsPickApi
     {
         textureShader();
         BufferRenderer.drawWithGlobalProgram(builder.end());
+    }
+
+    public static Matrix4f uiMatrix(UIContext context)
+    {
+        return context.batcher.getContext().getMatrices().peek().getPositionMatrix();
     }
 
     public static final class ColorState implements AutoCloseable
