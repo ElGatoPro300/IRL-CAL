@@ -2,6 +2,7 @@ package elgatopro300.irlcal.bbs.client.ui.forms.editors.panels;
 
 import elgatopro300.irlcal.bbs.IrliteConfig;
 import elgatopro300.irlcal.bbs.client.light.LightEffectsRegistration;
+import elgatopro300.irlcal.bbs.client.ui.IRLightsUIKeys;
 import elgatopro300.irlcal.bbs.forms.LightEffects;
 import elgatopro300.irlcal.bbs.forms.LightForm;
 
@@ -49,64 +50,67 @@ public final class UILightEffectsPanel<T extends LightForm> extends UIFormPanel<
             this.outlineReplays = null;
 
             UIElement[] beam = {
-                UI.label(IKey.constant("Off: global settings. Keyframes activate own settings.")),
-                this.toggle("Own volumetric settings", (e) -> e.customVl),
-                new UIButton(IKey.constant("Copy global settings"), (b) ->
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_VL_HINT),
+                this.toggle(IRLightsUIKeys.FORM_EFFECTS_OWN_VL, (e) -> e.customVl),
+                new UIButton(IRLightsUIKeys.FORM_EFFECTS_COPY_GLOBALS, (b) ->
                 {
                     LightEffectsRegistration.copyGlobals(this.form.effects, true);
                     this.refreshAll();
                 }),
-                this.toggle("Beam", (e) -> e.vlEnabled),
-                UI.label(IKey.constant("Beam intensity")), this.trackpad((e) -> e.vlIntensity, 0, 5),
-                UI.label(IKey.constant("Max distance")), this.trackpad((e) -> e.vlMaxDist, 1, 256),
-                this.toggle("Beam shadows", (e) -> e.vlShadows),
-                UI.label(IKey.constant("Tip glow")), this.trackpad((e) -> e.vlTipBoost, 0, 4),
-                UI.label(IKey.constant("Tip radius")), this.trackpad((e) -> e.vlTipRadius, 0.01, 4)
+                this.toggle(IRLightsUIKeys.FORM_EFFECTS_BEAM, (e) -> e.vlEnabled),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_BEAM_INTENSITY), this.trackpad((e) -> e.vlIntensity, 0, 5),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_MAX_DISTANCE), this.trackpad((e) -> e.vlMaxDist, 1, 256),
+                this.toggle(IRLightsUIKeys.FORM_EFFECTS_BEAM_SHADOWS, (e) -> e.vlShadows),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_TIP_GLOW), this.trackpad((e) -> e.vlTipBoost, 0, 4),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_TIP_RADIUS), this.trackpad((e) -> e.vlTipRadius, 0.01, 4)
             };
             UIElement[] noise = {
-                this.toggle("Beam noise", (e) -> e.vlNoise),
-                UI.label(IKey.constant("Noise amount")), this.trackpad((e) -> e.vlNoiseAmount, 0, 1),
-                UI.label(IKey.constant("Noise scale")), this.trackpad((e) -> e.vlNoiseScale, 0.01, 6),
-                UI.label(IKey.constant("Drift speed")), this.trackpad((e) -> e.vlNoiseSpeed, 0, 3),
-                UI.label(IKey.constant("Noise morph")), this.trackpad((e) -> e.vlNoiseMorph, 0, 3)
+                this.toggle(IRLightsUIKeys.FORM_EFFECTS_BEAM_NOISE, (e) -> e.vlNoise),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_NOISE_AMOUNT), this.trackpad((e) -> e.vlNoiseAmount, 0, 1),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_NOISE_SCALE), this.trackpad((e) -> e.vlNoiseScale, 0.01, 6),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_DRIFT_SPEED), this.trackpad((e) -> e.vlNoiseSpeed, 0, 3),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_NOISE_MORPH), this.trackpad((e) -> e.vlNoiseMorph, 0, 3)
             };
 
-            this.layout("Volumetric (this light)", beam, "Beam noise", noise, null, null);
+            this.layout(IRLightsUIKeys.FORM_VOLUMETRIC_THIS, beam, IRLightsUIKeys.FORM_SECTION_BEAM_NOISE, noise, null, null);
         }
         else
         {
             UICirculate target = new UICirculate((c) -> this.form.effects.outlineTarget.set(c.getValue()));
 
-            target.addLabel(IKey.constant("Draw on: all"));
-            target.addLabel(IKey.constant("Draw on: entities"));
-            target.addLabel(IKey.constant("Draw on: blocks"));
+            target.addLabel(IRLightsUIKeys.FORM_EFFECTS_DRAW_ON_ALL);
+            target.addLabel(IRLightsUIKeys.FORM_EFFECTS_DRAW_ON_ENTITIES);
+            target.addLabel(IRLightsUIKeys.FORM_EFFECTS_DRAW_ON_BLOCKS);
             this.refresh.add(() -> target.setValue(this.form.effects.outlineTarget.get()));
 
             this.outlineReplays = new LightReplayWidgets(this,
-                "Outline: selected replays only", "Choose outlined replays...",
+                IRLightsUIKeys.FORM_REPLAYS_OUTLINE_ONLY, IRLightsUIKeys.FORM_REPLAYS_CHOOSE_OUTLINED,
                 () -> this.form.effects.selectedReplays, () -> this.form.effects.outlineReplays);
 
             UIElement[] rim = {
-                UI.label(() -> this.form.effects.customOutline.get() ? "Own outline settings are active."
-                    : "Global outline: " + (IrliteConfig.outline() ? "ON" : "OFF") + ". Keyframes activate own settings."),
-                this.toggle("Own outline settings", (e) -> e.customOutline),
-                new UIButton(IKey.constant("Copy global settings"), (b) ->
+                UI.label(() -> this.form.effects.customOutline.get()
+                    ? IRLightsUIKeys.FORM_EFFECTS_OWN_OUTLINE_ACTIVE.get()
+                    : (IrliteConfig.outline()
+                        ? IRLightsUIKeys.FORM_EFFECTS_GLOBAL_OUTLINE_ON.get()
+                        : IRLightsUIKeys.FORM_EFFECTS_GLOBAL_OUTLINE_OFF.get())),
+                this.toggle(IRLightsUIKeys.FORM_EFFECTS_OWN_OUTLINE, (e) -> e.customOutline),
+                new UIButton(IRLightsUIKeys.FORM_EFFECTS_COPY_GLOBALS, (b) ->
                 {
                     LightEffectsRegistration.copyGlobals(this.form.effects, false);
                     this.refreshAll();
                 }),
-                this.toggle("Outline", (e) -> e.outline),
+                this.toggle(IRLightsUIKeys.FORM_EFFECTS_OUTLINE, (e) -> e.outline),
                 target,
-                UI.label(IKey.constant("Strength")), this.trackpad((e) -> e.outlineStrength, 0, 3),
-                UI.label(IKey.constant("Thickness (px, 0 = global)")), this.trackpad((e) -> e.outlinePixelSize, 0, 6),
-                UI.label(IKey.constant("Fresnel falloff")), this.trackpad((e) -> e.outlineFresnel, 1, 4),
-                UI.label(IKey.constant("Backlight rim")), this.trackpad((e) -> e.outlineBack, 0, 2)
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_STRENGTH), this.trackpad((e) -> e.outlineStrength, 0, 3),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_THICKNESS), this.trackpad((e) -> e.outlinePixelSize, 0, 6),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_FRESNEL_FALLOFF), this.trackpad((e) -> e.outlineFresnel, 1, 4),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_BACKLIGHT_RIM), this.trackpad((e) -> e.outlineBack, 0, 2)
             };
             UIElement[] extras = {
-                this.toggle("Front catch-light", (e) -> e.outlineFront),
-                UI.label(IKey.constant("Front strength")), this.trackpad((e) -> e.outlineFrontStrength, 0, 1.5),
-                this.toggle("Inner glow", (e) -> e.outlineGlow),
-                UI.label(IKey.constant("Glow strength")), this.trackpad((e) -> e.outlineGlowStrength, 0, 0.75)
+                this.toggle(IRLightsUIKeys.FORM_EFFECTS_FRONT_CATCH_LIGHT, (e) -> e.outlineFront),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_FRONT_STRENGTH), this.trackpad((e) -> e.outlineFrontStrength, 0, 1.5),
+                this.toggle(IRLightsUIKeys.FORM_EFFECTS_INNER_GLOW, (e) -> e.outlineGlow),
+                UI.label(IRLightsUIKeys.FORM_EFFECTS_GLOW_STRENGTH), this.trackpad((e) -> e.outlineGlowStrength, 0, 0.75)
             };
 
             /* Inherited values are inactive: don't present local controls as working overrides. */
@@ -119,7 +123,7 @@ public final class UILightEffectsPanel<T extends LightForm> extends UIFormPanel<
                 this.ownOutlineOnly(element);
             }
 
-            this.layout("Outline (this light)", rim, "Front rim & glow", extras, "Replays", this.outlineReplays.elements());
+            this.layout(IRLightsUIKeys.FORM_OUTLINE_THIS, rim, IRLightsUIKeys.FORM_SECTION_FRONT_RIM_GLOW, extras, IRLightsUIKeys.FORM_SECTION_REPLAYS, this.outlineReplays.elements());
         }
     }
 
@@ -128,7 +132,7 @@ public final class UILightEffectsPanel<T extends LightForm> extends UIFormPanel<
         this.outlineControls.add(element);
     }
 
-    private void layout(String first, UIElement[] a, String second, UIElement[] b, String third, UIElement[] c)
+    private void layout(IKey first, UIElement[] a, IKey second, UIElement[] b, IKey third, UIElement[] c)
     {
         // Collapsible sections need BBS's UISection (newer builds only); see IrliteBbsCompat.
         if (IrliteBbsCompat.SECTIONS)
@@ -152,9 +156,9 @@ public final class UILightEffectsPanel<T extends LightForm> extends UIFormPanel<
         }
     }
 
-    private UIToggle toggle(String label, Function<LightEffects, ValueBoolean> value)
+    private UIToggle toggle(IKey label, Function<LightEffects, ValueBoolean> value)
     {
-        UIToggle toggle = new UIToggle(IKey.constant(label), (b) -> value.apply(this.form.effects).set(b.getValue()));
+        UIToggle toggle = new UIToggle(label, (b) -> value.apply(this.form.effects).set(b.getValue()));
 
         this.refresh.add(() -> toggle.setValue(value.apply(this.form.effects).get()));
 

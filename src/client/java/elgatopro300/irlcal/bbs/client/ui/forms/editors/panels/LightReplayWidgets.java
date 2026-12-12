@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.bbs.client.ui.forms.editors.panels;
 
 import elgatopro300.irlcal.bbs.client.light.ReplaySelection;
+import elgatopro300.irlcal.bbs.client.ui.IRLightsUIKeys;
 import elgatopro300.irlcal.bbs.client.ui.replays.LightReplayPicker;
 import elgatopro300.irlcal.bbs.client.ui.replays.ReplayFilmContext;
 import elgatopro300.irlcal.bbs.domain.replay.ReplaySelections;
@@ -33,12 +34,12 @@ public final class LightReplayWidgets
     private final UIElement summary;
     private final UIElement status;
 
-    public LightReplayWidgets(UIElement owner, String toggleLabel, String buttonLabel, Supplier<ValueBoolean> flag, Supplier<ValueReplaySelection> list)
+    public LightReplayWidgets(UIElement owner, IKey toggleLabel, IKey buttonLabel, Supplier<ValueBoolean> flag, Supplier<ValueReplaySelection> list)
     {
         this.owner = owner;
         this.flag = flag;
         this.list = list;
-        this.toggle = new UIToggle(IKey.constant(toggleLabel), (b) -> flag.get().set(b.getValue()))
+        this.toggle = new UIToggle(toggleLabel, (b) -> flag.get().set(b.getValue()))
         {
             @Override
             public void render(UIContext context)
@@ -47,11 +48,12 @@ public final class LightReplayWidgets
                 super.render(context);
             }
         };
-        this.choose = new UIButton(IKey.constant(buttonLabel), (b) -> this.pick());
-        this.choose.tooltip(IKey.constant("Click a replay to add or remove it. None clears the list. Changes apply immediately."));
-        this.summary = UI.label(() -> "Default list: " + this.describe());
+        this.choose = new UIButton(buttonLabel, (b) -> this.pick());
+        this.choose.tooltip(IRLightsUIKeys.FORM_REPLAYS_CHOOSE_TOOLTIP);
+        this.summary = UI.label(() -> IRLightsUIKeys.FORM_REPLAYS_DEFAULT_LIST.format(this.describe()).get());
         this.status = UI.label(() -> this.flag.get().get()
-            ? "Filter ON: empty list = nobody." : "Filter OFF: list ignored.");
+            ? IRLightsUIKeys.FORM_REPLAYS_FILTER_ON.get()
+            : IRLightsUIKeys.FORM_REPLAYS_FILTER_OFF.get());
     }
 
     public UIElement[] elements()

@@ -1,8 +1,8 @@
 package elgatopro300.irlcal.bbs.client.ui.forms.editors.panels;
 
+import elgatopro300.irlcal.bbs.client.ui.IRLightsUIKeys;
 import elgatopro300.irlcal.bbs.forms.PointLightForm;
 
-import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.ui.forms.editors.forms.UIForm;
 import mchorse.bbs_mod.ui.forms.editors.panels.UIFormPanel;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIToggle;
@@ -37,7 +37,7 @@ public class UIPointLightFormPanel extends UIFormPanel<PointLightForm>
         this.vlDensity = IrliteTrackpads.create((v) -> this.form.vlDensity.set(v.floatValue()), 0.005, 0.5);
         this.bulbSize = IrliteTrackpads.create((v) -> this.form.bulbSize.set(v.floatValue()), 0, 2);
         // "Entities only" and "Blocks only" are mutually exclusive (both on = light lights nothing).
-        this.entitiesOnly = new UIToggle(IKey.constant("Entities only"), (b) -> {
+        this.entitiesOnly = new UIToggle(IRLightsUIKeys.FORM_ENTITIES_ONLY, (b) -> {
             this.form.entitiesOnly.set(b.getValue());
             if (b.getValue())
             {
@@ -45,7 +45,7 @@ public class UIPointLightFormPanel extends UIFormPanel<PointLightForm>
                 this.blocksOnly.setValue(false);
             }
         });
-        this.blocksOnly = new UIToggle(IKey.constant("Blocks only"), (b) -> {
+        this.blocksOnly = new UIToggle(IRLightsUIKeys.FORM_BLOCKS_ONLY, (b) -> {
             this.form.blocksOnly.set(b.getValue());
             if (b.getValue())
             {
@@ -53,9 +53,9 @@ public class UIPointLightFormPanel extends UIFormPanel<PointLightForm>
                 this.entitiesOnly.setValue(false);
             }
         });
-        this.shadows = new UIToggle(IKey.constant("Shadows"), (b) -> this.form.shadows.set(b.getValue()));
+        this.shadows = new UIToggle(IRLightsUIKeys.FORM_SHADOWS, (b) -> this.form.shadows.set(b.getValue()));
         // Light linking restricts diffuse and specular; Outline has its own independent list.
-        this.lightReplays = new LightReplayWidgets(this, "Light: selected replays only", "Choose lit replays...",
+        this.lightReplays = new LightReplayWidgets(this, IRLightsUIKeys.FORM_REPLAYS_LIGHT_ONLY, IRLightsUIKeys.FORM_REPLAYS_CHOOSE_LIT,
             () -> this.form.effects.selectedLightReplays, () -> this.form.effects.lightReplays);
 
         // Collapsible sections need BBS's UISection (newer 2.3.x builds only). On older
@@ -63,33 +63,33 @@ public class UIPointLightFormPanel extends UIFormPanel<PointLightForm>
         if (IrliteBbsCompat.SECTIONS)
         {
             this.options.add(
-                IrliteFormSections.section("Light",
-                    UI.label(IKey.constant("Color")), this.color,
-                    UI.label(IKey.constant("Intensity")), this.intensity,
-                    UI.label(IKey.constant("Radius")), this.radius
+                IrliteFormSections.section(IRLightsUIKeys.FORM_SECTION_LIGHT,
+                    UI.label(IRLightsUIKeys.FORM_COLOR), this.color,
+                    UI.label(IRLightsUIKeys.FORM_INTENSITY), this.intensity,
+                    UI.label(IRLightsUIKeys.FORM_RADIUS), this.radius
                 ),
-                IrliteFormSections.spaced("Volumetric beam",
-                    UI.label(IKey.constant("Beam strength")), this.beamStrength,
-                    UI.label(IKey.constant("Anisotropy")), this.anisotropy,
-                    UI.label(IKey.constant("VL density")), this.vlDensity
+                IrliteFormSections.spaced(IRLightsUIKeys.FORM_SECTION_VOLUMETRIC,
+                    UI.label(IRLightsUIKeys.FORM_BEAM_STRENGTH), this.beamStrength,
+                    UI.label(IRLightsUIKeys.FORM_ANISOTROPY), this.anisotropy,
+                    UI.label(IRLightsUIKeys.FORM_VL_DENSITY), this.vlDensity
                 ),
-                IrliteFormSections.spaced("Shadows",
+                IrliteFormSections.spaced(IRLightsUIKeys.FORM_SECTION_SHADOWS,
                     this.shadows,
-                    UI.label(IKey.constant("Bulb size (shadow softness)")), this.bulbSize
+                    UI.label(IRLightsUIKeys.FORM_BULB_SIZE), this.bulbSize
                 ),
-                IrliteFormSections.spaced("Affects", this.entitiesOnly, this.blocksOnly,
+                IrliteFormSections.spaced(IRLightsUIKeys.FORM_SECTION_AFFECTS, this.entitiesOnly, this.blocksOnly,
                     this.lightReplays.elements()[0], this.lightReplays.elements()[1], this.lightReplays.elements()[2])
             );
         }
         else
         {
-            this.options.add(UI.label(IKey.constant("Color")), this.color);
-            this.options.add(UI.label(IKey.constant("Intensity")), this.intensity);
-            this.options.add(UI.label(IKey.constant("Radius")), this.radius);
-            this.options.add(UI.label(IKey.constant("Beam strength")), this.beamStrength);
-            this.options.add(UI.label(IKey.constant("Anisotropy")), this.anisotropy);
-            this.options.add(UI.label(IKey.constant("VL density")), this.vlDensity);
-            this.options.add(UI.label(IKey.constant("Bulb size (shadow softness)")), this.bulbSize);
+            this.options.add(UI.label(IRLightsUIKeys.FORM_COLOR), this.color);
+            this.options.add(UI.label(IRLightsUIKeys.FORM_INTENSITY), this.intensity);
+            this.options.add(UI.label(IRLightsUIKeys.FORM_RADIUS), this.radius);
+            this.options.add(UI.label(IRLightsUIKeys.FORM_BEAM_STRENGTH), this.beamStrength);
+            this.options.add(UI.label(IRLightsUIKeys.FORM_ANISOTROPY), this.anisotropy);
+            this.options.add(UI.label(IRLightsUIKeys.FORM_VL_DENSITY), this.vlDensity);
+            this.options.add(UI.label(IRLightsUIKeys.FORM_BULB_SIZE), this.bulbSize);
             this.options.add(this.entitiesOnly);
             this.options.add(this.blocksOnly);
             this.options.add(this.shadows);

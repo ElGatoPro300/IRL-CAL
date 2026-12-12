@@ -1,10 +1,10 @@
 package elgatopro300.irlcal.bbs.client.ui.replays;
 
 import elgatopro300.irlcal.bbs.client.light.ReplaySelection;
+import elgatopro300.irlcal.bbs.client.ui.IRLightsUIKeys;
 import elgatopro300.irlcal.bbs.domain.replay.ReplaySelections;
 import elgatopro300.irlcal.bbs.forms.ValueReplaySelection;
 
-import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIButton;
 import mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet;
@@ -25,7 +25,7 @@ public final class UIReplaySelectionKeyframeFactory extends UIKeyframeFactory<St
 
         this.interp.removeFromParent();
 
-        UIButton choose = new UIButton(IKey.constant("Choose replays..."), (b) -> this.pick());
+        UIButton choose = new UIButton(IRLightsUIKeys.FORM_REPLAYS_CHOOSE, (b) -> this.pick());
 
         this.scroll.add(choose);
     }

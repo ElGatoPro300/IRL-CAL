@@ -22,15 +22,15 @@ public final class IrliteFormSections
     private static final int SECTION_GAP = 3;
 
     /** A collapsible section titled {@code title} containing {@code fields}. */
-    public static UIElement section(String title, UIElement... fields)
+    public static UIElement section(IKey title, UIElement... fields)
     {
-        UISection section = new UISection(IKey.constant(title));
+        UISection section = new UISection(title);
         section.fields.add(fields);
         return section;
     }
 
     /** Like {@link #section} but with a top margin, for the 2nd+ section in a stack. */
-    public static UIElement spaced(String title, UIElement... fields)
+    public static UIElement spaced(IKey title, UIElement... fields)
     {
         return section(title, fields).marginTop(SECTION_GAP);
     }

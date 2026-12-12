@@ -54,6 +54,79 @@ public final class IRLightsUIKeys
     public static final IKey ENTITIES = L10n.lang("irlights.ui.entities");
     public static final IKey BLOCKS = L10n.lang("irlights.ui.blocks");
 
+    /* Form editors */
+    public static final IKey FORM_POINT_LIGHT = L10n.lang("irlights.form.point_light");
+    public static final IKey FORM_SPOTLIGHT = L10n.lang("irlights.form.spotlight");
+    public static final IKey FORM_VOLUMETRIC_THIS = L10n.lang("irlights.form.volumetric_this");
+    public static final IKey FORM_OUTLINE_THIS = L10n.lang("irlights.form.outline_this");
+
+    public static final IKey FORM_SECTION_LIGHT = L10n.lang("irlights.form.section.light");
+    public static final IKey FORM_SECTION_VOLUMETRIC = L10n.lang("irlights.form.section.volumetric");
+    public static final IKey FORM_SECTION_SHADOWS = L10n.lang("irlights.form.section.shadows");
+    public static final IKey FORM_SECTION_AFFECTS = L10n.lang("irlights.form.section.affects");
+    public static final IKey FORM_SECTION_COOKIE = L10n.lang("irlights.form.section.cookie");
+    public static final IKey FORM_SECTION_BEAM_NOISE = L10n.lang("irlights.form.section.beam_noise");
+    public static final IKey FORM_SECTION_FRONT_RIM_GLOW = L10n.lang("irlights.form.section.front_rim_glow");
+    public static final IKey FORM_SECTION_REPLAYS = L10n.lang("irlights.form.section.replays");
+
+    public static final IKey FORM_COLOR = L10n.lang("irlights.form.color");
+    public static final IKey FORM_INTENSITY = L10n.lang("irlights.form.intensity");
+    public static final IKey FORM_RANGE = L10n.lang("irlights.form.range");
+    public static final IKey FORM_RADIUS = L10n.lang("irlights.form.radius");
+    public static final IKey FORM_INNER_RADIUS = L10n.lang("irlights.form.inner_radius");
+    public static final IKey FORM_BEAM_STRENGTH = L10n.lang("irlights.form.beam_strength");
+    public static final IKey FORM_ANISOTROPY = L10n.lang("irlights.form.anisotropy");
+    public static final IKey FORM_VL_DENSITY = L10n.lang("irlights.form.vl_density");
+    public static final IKey FORM_BULB_SIZE = L10n.lang("irlights.form.bulb_size");
+    public static final IKey FORM_ENTITIES_ONLY = L10n.lang("irlights.form.entities_only");
+    public static final IKey FORM_BLOCKS_ONLY = L10n.lang("irlights.form.blocks_only");
+    public static final IKey FORM_SHADOWS = L10n.lang("irlights.form.shadows");
+    public static final IKey FORM_COOKIE_TEXTURE = L10n.lang("irlights.form.cookie_texture");
+    public static final IKey FORM_COOKIE_ROTATION = L10n.lang("irlights.form.cookie_rotation");
+    public static final IKey FORM_COOKIE_SCALE = L10n.lang("irlights.form.cookie_scale");
+    public static final IKey FORM_COOKIE_INVERT = L10n.lang("irlights.form.cookie_invert");
+
+    public static final IKey FORM_EFFECTS_VL_HINT = L10n.lang("irlights.form.effects.vl_hint");
+    public static final IKey FORM_EFFECTS_OWN_VL = L10n.lang("irlights.form.effects.own_vl");
+    public static final IKey FORM_EFFECTS_COPY_GLOBALS = L10n.lang("irlights.form.effects.copy_globals");
+    public static final IKey FORM_EFFECTS_BEAM = L10n.lang("irlights.form.effects.beam");
+    public static final IKey FORM_EFFECTS_BEAM_INTENSITY = L10n.lang("irlights.form.effects.beam_intensity");
+    public static final IKey FORM_EFFECTS_MAX_DISTANCE = L10n.lang("irlights.form.effects.max_distance");
+    public static final IKey FORM_EFFECTS_BEAM_SHADOWS = L10n.lang("irlights.form.effects.beam_shadows");
+    public static final IKey FORM_EFFECTS_TIP_GLOW = L10n.lang("irlights.form.effects.tip_glow");
+    public static final IKey FORM_EFFECTS_TIP_RADIUS = L10n.lang("irlights.form.effects.tip_radius");
+    public static final IKey FORM_EFFECTS_BEAM_NOISE = L10n.lang("irlights.form.effects.beam_noise");
+    public static final IKey FORM_EFFECTS_NOISE_AMOUNT = L10n.lang("irlights.form.effects.noise_amount");
+    public static final IKey FORM_EFFECTS_NOISE_SCALE = L10n.lang("irlights.form.effects.noise_scale");
+    public static final IKey FORM_EFFECTS_DRIFT_SPEED = L10n.lang("irlights.form.effects.drift_speed");
+    public static final IKey FORM_EFFECTS_NOISE_MORPH = L10n.lang("irlights.form.effects.noise_morph");
+    public static final IKey FORM_EFFECTS_DRAW_ON_ALL = L10n.lang("irlights.form.effects.draw_on_all");
+    public static final IKey FORM_EFFECTS_DRAW_ON_ENTITIES = L10n.lang("irlights.form.effects.draw_on_entities");
+    public static final IKey FORM_EFFECTS_DRAW_ON_BLOCKS = L10n.lang("irlights.form.effects.draw_on_blocks");
+    public static final IKey FORM_EFFECTS_OWN_OUTLINE_ACTIVE = L10n.lang("irlights.form.effects.own_outline_active");
+    public static final IKey FORM_EFFECTS_GLOBAL_OUTLINE_ON = L10n.lang("irlights.form.effects.global_outline_on");
+    public static final IKey FORM_EFFECTS_GLOBAL_OUTLINE_OFF = L10n.lang("irlights.form.effects.global_outline_off");
+    public static final IKey FORM_EFFECTS_OWN_OUTLINE = L10n.lang("irlights.form.effects.own_outline");
+    public static final IKey FORM_EFFECTS_OUTLINE = L10n.lang("irlights.form.effects.outline");
+    public static final IKey FORM_EFFECTS_STRENGTH = L10n.lang("irlights.form.effects.strength");
+    public static final IKey FORM_EFFECTS_THICKNESS = L10n.lang("irlights.form.effects.thickness");
+    public static final IKey FORM_EFFECTS_FRESNEL_FALLOFF = L10n.lang("irlights.form.effects.fresnel_falloff");
+    public static final IKey FORM_EFFECTS_BACKLIGHT_RIM = L10n.lang("irlights.form.effects.backlight_rim");
+    public static final IKey FORM_EFFECTS_FRONT_CATCH_LIGHT = L10n.lang("irlights.form.effects.front_catch_light");
+    public static final IKey FORM_EFFECTS_FRONT_STRENGTH = L10n.lang("irlights.form.effects.front_strength");
+    public static final IKey FORM_EFFECTS_INNER_GLOW = L10n.lang("irlights.form.effects.inner_glow");
+    public static final IKey FORM_EFFECTS_GLOW_STRENGTH = L10n.lang("irlights.form.effects.glow_strength");
+
+    public static final IKey FORM_REPLAYS_LIGHT_ONLY = L10n.lang("irlights.form.replays.light_only");
+    public static final IKey FORM_REPLAYS_CHOOSE_LIT = L10n.lang("irlights.form.replays.choose_lit");
+    public static final IKey FORM_REPLAYS_OUTLINE_ONLY = L10n.lang("irlights.form.replays.outline_only");
+    public static final IKey FORM_REPLAYS_CHOOSE_OUTLINED = L10n.lang("irlights.form.replays.choose_outlined");
+    public static final IKey FORM_REPLAYS_CHOOSE = L10n.lang("irlights.form.replays.choose");
+    public static final IKey FORM_REPLAYS_CHOOSE_TOOLTIP = L10n.lang("irlights.form.replays.choose_tooltip");
+    public static final IKey FORM_REPLAYS_DEFAULT_LIST = L10n.lang("irlights.form.replays.default_list");
+    public static final IKey FORM_REPLAYS_FILTER_ON = L10n.lang("irlights.form.replays.filter_on");
+    public static final IKey FORM_REPLAYS_FILTER_OFF = L10n.lang("irlights.form.replays.filter_off");
+
     public static final List<IKey> QUALITY_LABELS = List.of(PERFORMANCE, BALANCED, QUALITY, ULTRA, CUSTOM);
     public static final List<IKey> STYLE_LABELS = List.of(CLEAN, DUSTY, SMOKY, CUSTOM);
 
