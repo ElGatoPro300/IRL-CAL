@@ -103,7 +103,7 @@ public final class Shaderpacks
         return lower.replaceAll("[^a-z0-9]", "");
     }
 
-    /** The output pack name for a patch run: base name + "_IRLights" (+ "+DOF" for DoF-combo
+    /** The output pack name for a patch run: base name + "_IRLCAL" (+ "+DOF" for DoF-combo
      *  patches), with an optional "_2", "_3", ... suffix when {@code createNew} is set and the
      *  base name is already taken. */
     public static String outputName(IrlPatch patch, String packName, boolean createNew)
@@ -113,7 +113,7 @@ public final class Shaderpacks
         {
             base = base.substring(0, base.length() - 4);
         }
-        base = base + "_IRLights" + (patch.dof ? "+DOF" : "");
+        base = base + "_IRLCAL" + (patch.dof ? "+DOF" : "");
 
         if (!createNew)
         {

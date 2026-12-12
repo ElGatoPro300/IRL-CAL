@@ -17,6 +17,7 @@ import elgatopro300.irlcal.light.cookie.CookieArray;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.manager.LightSaveManager;
+import elgatopro300.irlcal.patcher.BundledShaderpackInstaller;
 import elgatopro300.irlcal.patcher.ShaderPatcherHost;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
@@ -58,6 +59,7 @@ public class CALLightsClient implements ClientModInitializer
         boolean bbsPresent = FabricLoader.getInstance().isModLoaded("bbs");
 
         Patcher.install(new ShaderPatcherHost());
+        BundledShaderpackInstaller.ensureInstalled();
         IrlSamplers.register("irl_cookieArray", CookieArray::getGlTextureId, GL30.GL_TEXTURE_2D_ARRAY);
         RenderApi.registerProfilerHud();
         ShadowEngine.installBakeProbe(new ShadowBakeProbe()
