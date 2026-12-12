@@ -7,11 +7,11 @@ import elgatopro300.irlcal.bbs.client.runtime.ClientRuntime;
 import elgatopro300.irlcal.bbs.forms.SpotlightForm;
 import elgatopro300.irlcal.core.light.LightMath;
 import elgatopro300.irlcal.core.light.LightRegistry;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
 
 import mchorse.bbs_mod.forms.renderers.FormRenderType;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
-import mchorse.bbs_mod.ui.utils.icons.Icon;
-import mchorse.bbs_mod.ui.utils.icons.Icons;
 import mchorse.bbs_mod.utils.colors.Color;
 
 import org.joml.Matrix4f;
@@ -32,9 +32,9 @@ public class SpotlightFormRenderer extends AbstractLightFormRenderer<SpotlightFo
     }
 
     @Override
-    protected Icon icon()
+    protected Icon calIcon()
     {
-        return Icons.FRUSTUM;
+        return Icons.SPOT_LIGHT;
     }
 
     @Override

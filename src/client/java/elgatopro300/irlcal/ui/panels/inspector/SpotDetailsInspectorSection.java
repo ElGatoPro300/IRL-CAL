@@ -116,7 +116,7 @@ public class SpotDetailsInspectorSection
             currentY,
             w,
             this.expanded,
-            this.light.isDirectional() ? Icons.SPOT_LIGHT : Icons.POINT_LIGHT,
+            this.light.isArea() ? Icons.AREA_LIGHT : (this.light.isSpot() ? Icons.SPOT_LIGHT : Icons.POINT_LIGHT),
             lightCol,
             specTitle,
             0xFFEF6C00,

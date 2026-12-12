@@ -3,6 +3,7 @@ package elgatopro300.irlcal.bbs.client.forms;
 import elgatopro300.irlcal.bbs.domain.guide.SpotGuideMath;
 import elgatopro300.irlcal.bbs.platform.BbsPickApi;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
+import elgatopro300.irlcal.math.AreaLightMath;
 
 import mchorse.bbs_mod.graphics.Draw;
 import mchorse.bbs_mod.utils.Axis;
@@ -70,6 +71,53 @@ final class LightGuideRenderer
             {
                 float innerR = coneRadius(r, inner);
                 ringAtZ(builder, stack, r, innerR, t, color, AXIS_ALPHA * 0.7F);
+            }
+        });
+    }
+
+    public static void renderAreaLight(MatrixStack stack, Color color, float range, float width, float height, float spreadDeg, float rollDeg)
+    {
+        float r = spotRingZ(range);
+        float hw = Math.max(width, 0.1F) * 0.5F;
+        float hh = Math.max(height, 0.1F) * 0.5F;
+        float apexDist = AreaLightMath.apexDistance(width, height, spreadDeg);
+        float farScale = (apexDist + Math.abs(r)) / Math.max(apexDist, 0.01F);
+        float fhw = hw * farScale;
+        float fhh = hh * farScale;
+        float t = clamp(Math.abs(r) * 0.0020F, 0.002F, 0.009F);
+        float rad = (float) Math.toRadians(rollDeg);
+        float cr = (float) Math.cos(rad);
+        float sr = (float) Math.sin(rad);
+
+        float[][] signs = {{-1F, -1F}, {1F, -1F}, {1F, 1F}, {-1F, 1F}};
+        float[] nx = new float[4];
+        float[] ny = new float[4];
+        float[] fx = new float[4];
+        float[] fy = new float[4];
+
+        for (int i = 0; i < 4; i++)
+        {
+            float lx = signs[i][0] * hw;
+            float ly = signs[i][1] * hh;
+            nx[i] = lx * cr - ly * sr;
+            ny[i] = lx * sr + ly * cr;
+
+            float flx = signs[i][0] * fhw;
+            float fly = signs[i][1] * fhh;
+            fx[i] = flx * cr - fly * sr;
+            fy[i] = flx * sr + fly * cr;
+        }
+
+        renderTriangles((builder) ->
+        {
+            line(builder, stack, 0, 0, 0, 0, 0, -r, t, color, AXIS_ALPHA);
+
+            for (int i = 0; i < 4; i++)
+            {
+                int next = (i + 1) & 3;
+                line(builder, stack, nx[i], ny[i], 0, nx[next], ny[next], 0, t * 1.25F, color, WIRE_ALPHA);
+                line(builder, stack, fx[i], fy[i], -r, fx[next], fy[next], -r, t, color, AXIS_ALPHA * 0.85F);
+                line(builder, stack, nx[i], ny[i], 0, fx[i], fy[i], -r, t, color, AXIS_ALPHA * 0.75F);
             }
         });
     }

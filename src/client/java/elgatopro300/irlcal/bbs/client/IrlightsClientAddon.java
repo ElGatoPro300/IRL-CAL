@@ -1,12 +1,16 @@
 package elgatopro300.irlcal.bbs.client;
 
+import elgatopro300.irlcal.bbs.client.forms.AreaLightFormRenderer;
 import elgatopro300.irlcal.bbs.client.forms.PointLightFormRenderer;
 import elgatopro300.irlcal.bbs.client.forms.SpotlightFormRenderer;
+import elgatopro300.irlcal.bbs.client.ui.forms.editors.forms.UIAreaLightForm;
 import elgatopro300.irlcal.bbs.client.ui.forms.editors.forms.UIPointLightForm;
 import elgatopro300.irlcal.bbs.client.ui.forms.editors.forms.UISpotlightForm;
 import elgatopro300.irlcal.bbs.client.ui.replays.LightKeyframeRanges;
+import elgatopro300.irlcal.bbs.client.ui.replays.LightTrackLayout;
 import elgatopro300.irlcal.bbs.client.ui.replays.UILightFloatKeyframeFactory;
 import elgatopro300.irlcal.bbs.client.ui.replays.UIReplaySelectionKeyframeFactory;
+import elgatopro300.irlcal.bbs.forms.AreaLightForm;
 import elgatopro300.irlcal.bbs.forms.PointLightForm;
 import elgatopro300.irlcal.bbs.forms.SpotlightForm;
 
@@ -18,6 +22,7 @@ import mchorse.bbs_mod.api.client.events.RegisterFormRenderersEvent;
 import mchorse.bbs_mod.api.client.events.RegisterFormSectionsEvent;
 import mchorse.bbs_mod.api.client.events.RegisterKeyframeEditorsEvent;
 import mchorse.bbs_mod.api.client.events.RegisterL10nEvent;
+import mchorse.bbs_mod.api.client.events.RegisterTrackPresentationEvent;
 import mchorse.bbs_mod.resources.Link;
 
 public class IrlightsClientAddon implements BBSAddonMod
@@ -41,12 +46,19 @@ public class IrlightsClientAddon implements BBSAddonMod
     {
         event.registerExtraForm(PointLightForm::new);
         event.registerExtraForm(SpotlightForm::new);
+        event.registerExtraForm(AreaLightForm::new);
     }
 
     @Subscribe
     public void registerLanguages(RegisterL10nEvent event)
     {
         event.l10n.registerOne(language -> new Link("irlite", "strings/" + language + ".json"));
+    }
+
+    @Subscribe
+    public void registerTrackPresentations(RegisterTrackPresentationEvent event)
+    {
+        LightTrackLayout.registerPresentations(event);
     }
 
     @Subscribe
@@ -66,6 +78,7 @@ public class IrlightsClientAddon implements BBSAddonMod
     {
         event.register(PointLightForm.class, PointLightFormRenderer::new);
         event.register(SpotlightForm.class, SpotlightFormRenderer::new);
+        event.register(AreaLightForm.class, AreaLightFormRenderer::new);
     }
 
     @Subscribe
@@ -73,5 +86,6 @@ public class IrlightsClientAddon implements BBSAddonMod
     {
         event.register(PointLightForm.class, UIPointLightForm::new);
         event.register(SpotlightForm.class, UISpotlightForm::new);
+        event.register(AreaLightForm.class, UIAreaLightForm::new);
     }
 }

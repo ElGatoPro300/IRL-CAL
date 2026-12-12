@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.bbs;
 
+import elgatopro300.irlcal.bbs.forms.AreaLightForm;
 import elgatopro300.irlcal.bbs.forms.PointLightForm;
 import elgatopro300.irlcal.bbs.forms.SpotlightForm;
 
@@ -47,6 +48,7 @@ public class IrlightsAddon implements BBSAddonMod
     {
         event.register(PointLightForm.FORM_ID, PointLightForm.class);
         event.register(SpotlightForm.FORM_ID, SpotlightForm.class);
+        event.register(AreaLightForm.FORM_ID, AreaLightForm.class);
     }
 
     @Subscribe

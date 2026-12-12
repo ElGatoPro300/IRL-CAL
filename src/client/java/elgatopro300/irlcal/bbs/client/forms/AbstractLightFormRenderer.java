@@ -6,8 +6,9 @@ import elgatopro300.irlcal.bbs.client.runtime.ClientRuntime;
 import elgatopro300.irlcal.bbs.platform.BbsPickApi;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.core.light.shadow.ShadowBakeState;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Texture;
 
-import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.client.BBSShaders;
 import mchorse.bbs_mod.forms.forms.BodyPart;
@@ -15,9 +16,7 @@ import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.forms.renderers.FormRenderType;
 import mchorse.bbs_mod.forms.renderers.FormRenderer;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
-import mchorse.bbs_mod.graphics.texture.Texture;
 import mchorse.bbs_mod.ui.framework.UIContext;
-import mchorse.bbs_mod.ui.utils.icons.Icon;
 import mchorse.bbs_mod.utils.colors.Color;
 import mchorse.bbs_mod.utils.colors.Colors;
 
@@ -35,7 +34,7 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
 
     protected abstract Color lightColor();
 
-    protected abstract Icon icon();
+    protected abstract Icon calIcon();
 
     protected abstract void renderGuide(FormRenderingContext context, Color color, boolean world);
 
@@ -157,34 +156,26 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
      */
     private void renderItemIcon(FormRenderingContext context)
     {
-        Icon icon = this.icon();
+        Icon icon = this.calIcon();
 
-        if (icon == null || icon.texture == null)
+        if (icon == null)
         {
             return;
         }
 
         Color c = this.lightColor();
 
-        float u1 = icon.x / (float) icon.textureW;
-        float v1 = icon.y / (float) icon.textureH;
-        float u2 = (icon.x + icon.w) / (float) icon.textureW;
-        float v2 = (icon.y + icon.h) / (float) icon.textureH;
-
         /* Quad centred on the block footprint (origin is block-centre XZ at
          * y=0 after the item renderer's translate(0.5, 0, 0.5)), facing +Z. */
-        float x1 = -0.45F, x2 = 0.45F;
-        float y1 = 0.1F, y2 = 0.9F;
+        float x1 = -0.45F;
+        float x2 = 0.45F;
+        float y1 = 0.1F;
+        float y2 = 0.9F;
         float z = 0F;
 
         context.stack.push();
 
-        /* FormRenderer.render() has already baked the light form's OWN transform
-         * (its position/rotation/scale within the model block) onto the stack.
-         * Undo it so the inventory icon stays pinned to the block/slot instead of
-         * drifting by however far the light was moved inside the block. The form
-         * transform is right-multiplied as createTransform().createMatrix(), so
-         * multiplying by its inverse cancels it exactly. */
+        /* Undo the light form's own transform so the inventory icon stays pinned to the slot. */
         Matrix4f formMatrix = new Matrix4f(this.createTransform().createMatrix());
         context.stack.peek().getPositionMatrix().mul(formMatrix.invert());
 
@@ -196,26 +187,51 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
         RenderApi.disableCull();
         BbsPickApi.setShaderColor(1F, 1F, 1F, 1F);
 
-        /* icons.png is loaded by BBS as a bare GL texture; bind its id to unit 0. */
-        BBSModClient.getTextures().bindTexture(icon.texture);
-
-
-        BufferBuilder builder = RenderApi.begin(VertexFormats.POSITION_TEXTURE_COLOR);
-
-        /* Alpha forced to 1 — a light with a translucent colour must still show
-         * a solid icon rather than a faint/invisible one. */
-        RenderApi.textureVertex(builder, matrix, x1, y1, z, u1, v2, c.r, c.g, c.b);
-        RenderApi.textureVertex(builder, matrix, x2, y1, z, u2, v2, c.r, c.g, c.b);
-        RenderApi.textureVertex(builder, matrix, x2, y2, z, u2, v1, c.r, c.g, c.b);
-        RenderApi.textureVertex(builder, matrix, x1, y1, z, u1, v2, c.r, c.g, c.b);
-        RenderApi.textureVertex(builder, matrix, x2, y2, z, u2, v1, c.r, c.g, c.b);
-        RenderApi.textureVertex(builder, matrix, x1, y2, z, u1, v1, c.r, c.g, c.b);
-
-        BbsPickApi.drawTextured(builder);
+        if (icon.tintTexture != null && icon.staticTexture != null)
+        {
+            this.drawQuad3D(matrix, icon.tintTexture, x1, y1, x2, y2, z, c.r, c.g, c.b);
+            this.drawQuad3D(matrix, icon.staticTexture, x1, y1, x2, y2, z, 1F, 1F, 1F);
+        }
+        else if (icon.texture != null)
+        {
+            this.drawQuad3D(matrix, icon.texture, x1, y1, x2, y2, z, c.r, c.g, c.b);
+        }
 
         RenderApi.enableCull();
 
         context.stack.pop();
+    }
+
+    private void drawQuad3D(Matrix4f matrix, Texture texture, float x1, float y1, float x2, float y2, float z, float r, float g, float b)
+    {
+        texture.bind();
+
+        BufferBuilder builder = RenderApi.begin(VertexFormats.POSITION_TEXTURE_COLOR);
+
+        RenderApi.textureVertex(builder, matrix, x1, y1, z, 0F, 1F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x2, y1, z, 1F, 1F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x2, y2, z, 1F, 0F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x1, y1, z, 0F, 1F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x2, y2, z, 1F, 0F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x1, y2, z, 0F, 0F, r, g, b);
+
+        BbsPickApi.drawTextured(builder);
+    }
+
+    private void drawQuad2D(Matrix4f matrix, Texture texture, float x1, float y1, float x2, float y2, float r, float g, float b)
+    {
+        texture.bind();
+
+        BufferBuilder builder = RenderApi.begin(VertexFormats.POSITION_TEXTURE_COLOR);
+
+        RenderApi.textureVertex(builder, matrix, x1, y2, 0F, 0F, 1F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x2, y2, 0F, 1F, 1F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x2, y1, 0F, 1F, 0F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x1, y2, 0F, 0F, 1F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x2, y1, 0F, 1F, 0F, r, g, b);
+        RenderApi.textureVertex(builder, matrix, x1, y1, 0F, 0F, 0F, r, g, b);
+
+        BbsPickApi.drawTextured(builder);
     }
 
     private Color tintedColor(FormRenderingContext context)
@@ -241,7 +257,7 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
     @Override
     protected void renderInUI(UIContext context, int x1, int y1, int x2, int y2)
     {
-        int tint = this.lightColor().getARGBColor();
+        Color c = this.lightColor();
         int cw = x2 - x1;
         int ch = y2 - y1;
         int pad = 6;
@@ -257,12 +273,27 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
 
         context.batcher.box(ix, iy, ix + size, iy + size, Colors.A50 | 0x1a1a1e);
 
-        Icon icon = this.icon();
-        Texture atlas = BBSModClient.getTextures().getTexture(icon.texture);
-        context.batcher.texturedBox(
-            atlas, tint, ix, iy, size, size,
-            icon.x, icon.y, icon.x + icon.w, icon.y + icon.h,
-            icon.textureW, icon.textureH
-        );
+        Icon icon = this.calIcon();
+
+        if (icon == null)
+        {
+            return;
+        }
+
+        Matrix4f matrix = context.batcher.getContext().getMatrices().peek().getPositionMatrix();
+
+        RenderApi.enableBlend();
+        RenderApi.defaultBlendFunc();
+        BbsPickApi.setShaderColor(1F, 1F, 1F, 1F);
+
+        if (icon.tintTexture != null && icon.staticTexture != null)
+        {
+            this.drawQuad2D(matrix, icon.tintTexture, ix, iy, ix + size, iy + size, c.r, c.g, c.b);
+            this.drawQuad2D(matrix, icon.staticTexture, ix, iy, ix + size, iy + size, 1F, 1F, 1F);
+        }
+        else if (icon.texture != null)
+        {
+            this.drawQuad2D(matrix, icon.texture, ix, iy, ix + size, iy + size, c.r, c.g, c.b);
+        }
     }
 }

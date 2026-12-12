@@ -57,6 +57,7 @@ public final class IRLightsUIKeys
     /* Form editors */
     public static final IKey FORM_POINT_LIGHT = L10n.lang("irlights.form.point_light");
     public static final IKey FORM_SPOTLIGHT = L10n.lang("irlights.form.spotlight");
+    public static final IKey FORM_AREA_LIGHT = L10n.lang("irlights.form.area_light");
     public static final IKey FORM_VOLUMETRIC_THIS = L10n.lang("irlights.form.volumetric_this");
     public static final IKey FORM_OUTLINE_THIS = L10n.lang("irlights.form.outline_this");
 
@@ -74,6 +75,11 @@ public final class IRLightsUIKeys
     public static final IKey FORM_RANGE = L10n.lang("irlights.form.range");
     public static final IKey FORM_RADIUS = L10n.lang("irlights.form.radius");
     public static final IKey FORM_INNER_RADIUS = L10n.lang("irlights.form.inner_radius");
+    public static final IKey FORM_WIDTH = L10n.lang("irlights.form.width");
+    public static final IKey FORM_HEIGHT = L10n.lang("irlights.form.height");
+    public static final IKey FORM_SPREAD = L10n.lang("irlights.form.spread");
+    public static final IKey FORM_SOFTNESS = L10n.lang("irlights.form.softness");
+    public static final IKey FORM_ROLL = L10n.lang("irlights.form.roll");
     public static final IKey FORM_BEAM_STRENGTH = L10n.lang("irlights.form.beam_strength");
     public static final IKey FORM_ANISOTROPY = L10n.lang("irlights.form.anisotropy");
     public static final IKey FORM_VL_DENSITY = L10n.lang("irlights.form.vl_density");

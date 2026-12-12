@@ -2,6 +2,7 @@ package elgatopro300.irlcal.bbs.client.light;
 
 import elgatopro300.irlcal.bbs.client.light.LightCollector.ScratchFrame;
 import elgatopro300.irlcal.bbs.client.light.LightCollector.TraversalScratch;
+import elgatopro300.irlcal.bbs.forms.AreaLightForm;
 import elgatopro300.irlcal.bbs.forms.PointLightForm;
 import elgatopro300.irlcal.bbs.forms.SpotlightForm;
 
@@ -63,6 +64,10 @@ final class LightFormTraversal
             else if (form instanceof SpotlightForm spot)
             {
                 LightSubmission.emitSpot(spot, local, baseX, baseY, baseZ, frame.origin, frame.forward);
+            }
+            else if (form instanceof AreaLightForm area)
+            {
+                LightSubmission.emitArea(area, local, baseX, baseY, baseZ, frame.origin, frame.forward);
             }
 
             if (form.parts == null)

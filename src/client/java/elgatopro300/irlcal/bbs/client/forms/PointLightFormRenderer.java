@@ -5,10 +5,10 @@ import elgatopro300.irlcal.bbs.client.light.LightEffectsRegistration;
 import elgatopro300.irlcal.bbs.client.runtime.ClientRuntime;
 import elgatopro300.irlcal.bbs.forms.PointLightForm;
 import elgatopro300.irlcal.core.light.LightRegistry;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
 
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
-import mchorse.bbs_mod.ui.utils.icons.Icon;
-import mchorse.bbs_mod.ui.utils.icons.Icons;
 import mchorse.bbs_mod.utils.colors.Color;
 
 import org.joml.Vector3d;
@@ -27,9 +27,9 @@ public class PointLightFormRenderer extends AbstractLightFormRenderer<PointLight
     }
 
     @Override
-    protected Icon icon()
+    protected Icon calIcon()
     {
-        return Icons.LIGHT;
+        return Icons.POINT_LIGHT;
     }
 
     @Override

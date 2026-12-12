@@ -25,6 +25,9 @@ public final class LightKeyframeRanges
      * Thickness additionally reserves zero for inheritance from the global setting. */
     private static final Map<String, Range> RANGES = Map.ofEntries(
         Map.entry("anisotropy", new Range(-.95, .95)),
+        Map.entry("spread", new Range(5, 140)),
+        Map.entry("softness", new Range(.01, 1)),
+        Map.entry("roll", new Range(-180, 180)),
         Map.entry("vl_intensity", new Range(0, 5)),
         Map.entry("vl_max_dist", new Range(1, 256)),
         Map.entry("vl_tip_boost", new Range(0, 4)),

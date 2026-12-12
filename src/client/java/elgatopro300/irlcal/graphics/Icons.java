@@ -22,10 +22,13 @@ public class Icons
     public static Texture POINT_LIGHT_TINT_TEXTURE;
     public static Texture SPOT_LIGHT_STATIC_TEXTURE;
     public static Texture SPOT_LIGHT_TINT_TEXTURE;
+    public static Texture AREA_LIGHT_STATIC_TEXTURE;
+    public static Texture AREA_LIGHT_TINT_TEXTURE;
 
     /* CAL custom light & gizmo icons */
     public static Icon POINT_LIGHT;
     public static Icon SPOT_LIGHT;
+    public static Icon AREA_LIGHT;
     public static Icon GIZMO;
 
     /* Row y=0 */
@@ -326,6 +329,8 @@ public class Icons
         POINT_LIGHT_TINT_TEXTURE = loadTexture("point_texture_tint.png", true, true);
         SPOT_LIGHT_STATIC_TEXTURE = loadTexture("spot_texture_static.png", true, true);
         SPOT_LIGHT_TINT_TEXTURE = loadTexture("spot_texture_tint.png", true, true);
+        AREA_LIGHT_STATIC_TEXTURE = loadTexture("area_texture_static.png", true, true);
+        AREA_LIGHT_TINT_TEXTURE = loadTexture("area_texture_tint.png", true, true);
     }
 
     private static Texture loadTexture(String fileName, boolean nearest, boolean required)
@@ -354,6 +359,7 @@ public class Icons
     {
         POINT_LIGHT = register("point_light", new Icon(POINT_LIGHT_STATIC_TEXTURE, POINT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
         SPOT_LIGHT = register("spot_light", new Icon(SPOT_LIGHT_STATIC_TEXTURE, SPOT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
+        AREA_LIGHT = register("area_light", new Icon(AREA_LIGHT_STATIC_TEXTURE, AREA_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
         GIZMO = register("gizmo", new Icon(ICONS_TEXTURE, "gizmo", 0, 32));
     }
 
