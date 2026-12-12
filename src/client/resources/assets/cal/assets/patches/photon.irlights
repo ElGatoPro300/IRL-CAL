@@ -1,7 +1,7 @@
 # IRLights: surface, per-light profiles, independent Lit/Outline Replays.
 @name    Photon lights
 @target  Photon
-@packversion v1.3b
+@packversion v1.4
 @irlite  2
 @marker  IRLITE
 
@@ -2427,14 +2427,14 @@ replace "    if (base_color.a < dither_pattern) {\n        discard;\n        ret
 #endif
 
 >>>
-replace "    if (base_color.a < 0.1 && material_mask != MATERIAL_BOAT) {\n        discard;\n        return;\n    } // Save transparent quad in boats, which masks out water\n#elif !defined PROGRAM_GBUFFERS_TERRAIN_SOLID\n    if (base_color.a < 0.1) {\n        discard;\n        return;\n    }\n#endif\n"
+replace "    if (base_color.a < alphaTestRef && material_mask != MATERIAL_BOAT) {\n        discard;\n        return;\n    } // Save transparent quad in boats, which masks out water\n#elif !defined PROGRAM_GBUFFERS_TERRAIN_SOLID\n    if (base_color.a < alphaTestRef) {\n        discard;\n        return;\n    }\n#endif\n"
 <<<
-    if (base_color.a < 0.1 && material_mask != MATERIAL_BOAT) {
+    if (base_color.a < alphaTestRef && material_mask != MATERIAL_BOAT) {
         discard;
         { irlite_replayData = vec4(0.0, float(irlite_replayId), gl_FragCoord.z, 0.0); return; }
     } // Save transparent quad in boats, which masks out water
 #elif !defined PROGRAM_GBUFFERS_TERRAIN_SOLID
-    if (base_color.a < 0.1) {
+    if (base_color.a < alphaTestRef) {
         discard;
         { irlite_replayData = vec4(0.0, float(irlite_replayId), gl_FragCoord.z, 0.0); return; }
     }
@@ -2524,9 +2524,9 @@ replace "#endif\n}"
     irlite_replayData = vec4(0.0, float(irlite_replayId), gl_FragCoord.z, 0.0);
 }
 >>>
-replace "#if MC_VERSION >= 260100\n/* RENDERTARGETS: 13 */\n#else\n/* RENDERTARGETS: 3 */\n#endif\n"
+replace "#if MC_VERSION > 12111\n/* RENDERTARGETS: 13 */\n#else\n/* RENDERTARGETS: 3 */\n#endif\n"
 <<<
-#if MC_VERSION >= 260100
+#if MC_VERSION > 12111
 /* RENDERTARGETS: 13,15 */
 layout(location = 1) out vec4 irlite_replayData;
 #else
@@ -2575,11 +2575,16 @@ replace "#endif\n}\n"
 }
 
 >>>
-replace "#ifdef USE_SEPARATE_ENTITY_DRAWS\n/* RENDERTARGETS: 0 */\n#else\n/* RENDERTARGETS: 3 */\n#endif\n"
+replace "#ifdef USE_SEPARATE_ENTITY_DRAWS\n#if MC_VERSION >= 260300\n/* RENDERTARGETS: 3 */\n#else\n/* RENDERTARGETS: 0 */\n#endif\n#else\n/* RENDERTARGETS: 3 */\n#endif\n"
 <<<
 #ifdef USE_SEPARATE_ENTITY_DRAWS
+#if MC_VERSION >= 260300
+/* RENDERTARGETS: 3,15 */
+layout(location = 1) out vec4 irlite_replayData;
+#else
 /* RENDERTARGETS: 0,15 */
 layout(location = 1) out vec4 irlite_replayData;
+#endif
 #else
 /* RENDERTARGETS: 3,15 */
 layout(location = 1) out vec4 irlite_replayData;
@@ -2687,18 +2692,15 @@ blend.gbuffers_water.colortex15=off
 blend.gbuffers_weather.colortex15=off
 
 >>>
-replace "#--------------------------------------------------------------------------------------------------#\n\niris.features.optional = CUSTOM_IMAGES ENTITY_TRANSLUCENT\n\nclouds              = off\n"
+replace "iris.features.optional = CUSTOM_IMAGES ENTITY_TRANSLUCENT\n\nclouds              = off\n"
 <<<
-#--------------------------------------------------------------------------------------------------#
-
 iris.features.optional = CUSTOM_IMAGES ENTITY_TRANSLUCENT SSBO
 
 clouds              = off
 
 >>>
-replace "screen.misc         = [distant_horizons]  [box] [distance_view] [developer] WHITE_WORLD FANCY_NETHER_PORTAL CUSTOM_SKY CUSTOM_SKY_BRIGHTNESS ENCHANTMENT_GLINT_BRIGHTNESS TONEMAP_COMPARISON tonemap_left tonemap_right DITHERED_TRANSLUCENCY_FALLBACK\nscreen.box          = BOX_MODE BOX_LINE_WIDTH BOX_COLOR_R BOX_COLOR_G BOX_COLOR_B BOX_EMISSION\n\n# World submenus\n"
+replace "screen.box          = BOX_MODE BOX_LINE_WIDTH BOX_COLOR_R BOX_COLOR_G BOX_COLOR_B BOX_EMISSION\n\n# World submenus\n"
 <<<
-screen.misc         = [distant_horizons]  [box] [distance_view] [developer] WHITE_WORLD FANCY_NETHER_PORTAL CUSTOM_SKY CUSTOM_SKY_BRIGHTNESS ENCHANTMENT_GLINT_BRIGHTNESS TONEMAP_COMPARISON tonemap_left tonemap_right DITHERED_TRANSLUCENCY_FALLBACK
 screen.box          = BOX_MODE BOX_LINE_WIDTH BOX_COLOR_R BOX_COLOR_G BOX_COLOR_B BOX_EMISSION
 
 # IRLights (point/spot lights addon)
@@ -2707,10 +2709,10 @@ screen.IRLIGHTS            = <empty> <empty> IRLITE_VOLUMETRIC <empty> <empty> <
 # World submenus
 
 >>>
-replace "\nscreen              = INFO <profile> <empty> <empty> [world] [lighting] [sky] [fog] [materials] [water] [post] [misc]\n\nscreen.world        = [weather] <empty> WAVING_PLANTS WAVING_LEAVES EDGE_HIGHLIGHT EDGE_HIGHLIGHT_SCALE SLANTED_RAIN RAIN_OPACITY MOON_PHASE_AFFECTS_BRIGHTNESS SEA_LEVEL DESERT_SANDSTORM END_GLOW\n"
+replace "\nscreen              = INFO <profile> <empty> <empty> [world] [lighting] [sky] [fog] [materials] [water] [post] <empty> <empty> <empty> [misc] [mods]\n\nscreen.world        = [weather] <empty> WAVING_PLANTS WAVING_LEAVES EDGE_HIGHLIGHT EDGE_HIGHLIGHT_SCALE SLANTED_RAIN RAIN_OPACITY MOON_PHASE_AFFECTS_BRIGHTNESS SEA_LEVEL DESERT_SANDSTORM END_GLOW\n"
 <<<
 
-screen              = INFO <profile> <empty> <empty> [world] [lighting] [sky] [fog] [materials] [water] [post] [misc] [IRLIGHTS]
+screen              = INFO <profile> <empty> <empty> [world] [lighting] [sky] [fog] [materials] [water] [post] <empty> <empty> <empty> [misc] [mods] [IRLIGHTS]
 
 screen.world        = [weather] <empty> WAVING_PLANTS WAVING_LEAVES EDGE_HIGHLIGHT EDGE_HIGHLIGHT_SCALE SLANTED_RAIN RAIN_OPACITY MOON_PHASE_AFFECTS_BRIGHTNESS SEA_LEVEL DESERT_SANDSTORM END_GLOW
 

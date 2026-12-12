@@ -19,8 +19,9 @@ import java.util.Arrays;
  */
 public final class BundledShaderpackInstaller
 {
-    public static final String PACK_NAME = "vanilla_IRLCAL.zip";
+    public static final String PACK_NAME = "vanilla_v1.0_IRLCAL.zip";
 
+    private static final String[] LEGACY_PACK_NAMES = {"vanilla_IRLCAL.zip"};
     private static final String RESOURCE_PATH = "/assets/cal/assets/shaderpacks/" + PACK_NAME;
     private static final Logger LOG = LoggerFactory.getLogger("IRL CAL");
 
@@ -44,6 +45,11 @@ public final class BundledShaderpackInstaller
         {
             Path dir = Shaderpacks.dir();
             Files.createDirectories(dir);
+
+            for (String legacy : LEGACY_PACK_NAMES)
+            {
+                Files.deleteIfExists(dir.resolve(legacy));
+            }
 
             Path target = dir.resolve(PACK_NAME);
             boolean existed = Files.isRegularFile(target);

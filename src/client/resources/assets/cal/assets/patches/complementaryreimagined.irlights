@@ -1,7 +1,7 @@
 # IRLite point + spot lights for Complementary (Reimagined/Unbound, by EminGT).
 @name    Complementary lights
 @target  ComplementaryReimagined
-@packversion r5.9.3
+@packversion r5.10.1
 @irlite  2
 @marker  IRLITE
 
