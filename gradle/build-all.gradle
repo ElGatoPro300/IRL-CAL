@@ -37,6 +37,26 @@ tasks.register('buildAll') {
         def verify = ['python', file('tools/verify-target-bundles.py').absolutePath]
         versions.each { version -> verify.addAll(['--mc', version]) }
         logger.lifecycle(execute(verify))
-        logger.lifecycle("Built and verified ${versions.size()} Minecraft targets. Installable JARs: build/targets/<mc>/libs/")
+
+        def props = new Properties()
+        file('gradle.properties').withInputStream { props.load(it) }
+        def baseName = props.getProperty('archives_base_name')
+        def modVersion = props.getProperty('mod_version')
+        def distDir = file('build/libs')
+        distDir.mkdirs()
+        distDir.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
+        versions.each { version ->
+            def jarName = "${baseName}-${modVersion}-${version}.jar"
+            def srcJar = file("build/targets/${version}/libs/${jarName}")
+            if (!srcJar.isFile()) {
+                throw new GradleException("Expected target JAR not found: ${srcJar}")
+            }
+            java.nio.file.Files.copy(
+                srcJar.toPath(),
+                new File(distDir, jarName).toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+        logger.lifecycle("Built and verified ${versions.size()} Minecraft targets. All installable JARs collected in: build/libs/")
     }
 }
