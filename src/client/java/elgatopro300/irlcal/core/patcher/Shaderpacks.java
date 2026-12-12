@@ -95,7 +95,7 @@ public final class Shaderpacks
 
     public static String norm(String s)
     {
-        String lower = s.toLowerCase();
+        String lower = s.replaceAll("\u00A7.", "").toLowerCase();
         if (lower.endsWith(".zip"))
         {
             lower = lower.substring(0, lower.length() - 4);

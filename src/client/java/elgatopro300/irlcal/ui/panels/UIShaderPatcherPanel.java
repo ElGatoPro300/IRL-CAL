@@ -110,17 +110,7 @@ public class UIShaderPatcherPanel extends UIElement {
     }
 
     private static boolean packMatchesTarget(String pack, String target) {
-        String p = norm(pack);
-        String t = norm(target);
-        return t.isEmpty() || p.contains(t);
-    }
-
-    private static String norm(String s) {
-        String lower = s.toLowerCase();
-        if (lower.endsWith(".zip")) {
-            lower = lower.substring(0, lower.length() - 4);
-        }
-        return lower.replaceAll("[^a-z0-9]", "");
+        return Shaderpacks.packMatchesTarget(pack, target);
     }
 
     private void onAction(boolean validate) {

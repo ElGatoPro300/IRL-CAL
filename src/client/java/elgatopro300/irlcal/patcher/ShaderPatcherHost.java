@@ -18,6 +18,7 @@ public final class ShaderPatcherHost implements PatcherHost {
     private static final Logger LOG = LoggerFactory.getLogger("IRL CAL Patcher");
 
     private static final List<String> BUNDLED = List.of(
+        "astralex.irlights",
         "bliss.irlights",
         "bsl.irlights",
         "complementaryreimagined.irlights",
