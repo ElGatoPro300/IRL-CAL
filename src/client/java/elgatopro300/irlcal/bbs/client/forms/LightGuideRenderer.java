@@ -77,14 +77,14 @@ final class LightGuideRenderer
 
     public static void renderAreaLight(MatrixStack stack, Color color, float range, float width, float height, float spreadDeg, float rollDeg)
     {
-        float r = spotRingZ(range);
+        float farZ = Math.abs(spotRingZ(range));
         float hw = Math.max(width, 0.1F) * 0.5F;
         float hh = Math.max(height, 0.1F) * 0.5F;
         float apexDist = AreaLightMath.apexDistance(width, height, spreadDeg);
-        float farScale = (apexDist + Math.abs(r)) / Math.max(apexDist, 0.01F);
+        float farScale = (apexDist + farZ) / Math.max(apexDist, 0.01F);
         float fhw = hw * farScale;
         float fhh = hh * farScale;
-        float t = clamp(Math.abs(r) * 0.0020F, 0.002F, 0.009F);
+        float t = clamp(farZ * 0.0020F, 0.002F, 0.009F);
         float rad = (float) Math.toRadians(rollDeg);
         float cr = (float) Math.cos(rad);
         float sr = (float) Math.sin(rad);
@@ -108,16 +108,18 @@ final class LightGuideRenderer
             fy[i] = flx * sr + fly * cr;
         }
 
+        Matrix4f m = stack.peek().getPositionMatrix();
+
         renderTriangles((builder) ->
         {
-            line(builder, stack, 0, 0, 0, 0, 0, -r, t, color, AXIS_ALPHA);
+            segment(builder, m, 0F, 0F, 0F, 0F, 0F, farZ, t, color, AXIS_ALPHA);
 
             for (int i = 0; i < 4; i++)
             {
                 int next = (i + 1) & 3;
-                line(builder, stack, nx[i], ny[i], 0, nx[next], ny[next], 0, t * 1.25F, color, WIRE_ALPHA);
-                line(builder, stack, fx[i], fy[i], -r, fx[next], fy[next], -r, t, color, AXIS_ALPHA * 0.85F);
-                line(builder, stack, nx[i], ny[i], 0, fx[i], fy[i], -r, t, color, AXIS_ALPHA * 0.75F);
+                segment(builder, m, nx[i], ny[i], 0F, nx[next], ny[next], 0F, t * 1.25F, color, WIRE_ALPHA);
+                segment(builder, m, fx[i], fy[i], farZ, fx[next], fy[next], farZ, t, color, AXIS_ALPHA * 0.85F);
+                segment(builder, m, nx[i], ny[i], 0F, fx[i], fy[i], farZ, t, color, AXIS_ALPHA * 0.75F);
             }
         });
     }
@@ -221,6 +223,59 @@ final class LightGuideRenderer
     private static void line(BufferBuilder builder, MatrixStack stack, float x1, float y1, float z1, float x2, float y2, float z2, float t, Color color, float alpha)
     {
         Draw.fillBoxTo(builder, stack, x1, y1, z1, x2, y2, z2, t, color.r, color.g, color.b, alpha);
+    }
+
+    /** Exact 3D line segment rendered as two orthogonal crossed quads from (x1,y1,z1) to (x2,y2,z2). */
+    private static void segment(BufferBuilder builder, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, float thickness, Color color, float alpha)
+    {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float dz = z2 - z1;
+        float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        if (len < 1e-5F)
+        {
+            return;
+        }
+
+        dx /= len;
+        dy /= len;
+        dz /= len;
+
+        /* Pick an axis not parallel to d, build orthonormal (u, v) perpendicular to d. */
+        float ax = Math.abs(dy) < 0.9F ? 0F : 1F;
+        float ay = Math.abs(dy) < 0.9F ? 1F : 0F;
+        float ux = dy * 0F - dz * ay;
+        float uy = dz * ax - dx * 0F;
+        float uz = dx * ay - dy * ax;
+        float uLen = (float) Math.sqrt(ux * ux + uy * uy + uz * uz);
+        float halfT = thickness * 0.5F;
+
+        ux = ux / uLen * halfT;
+        uy = uy / uLen * halfT;
+        uz = uz / uLen * halfT;
+
+        float vx = (dy * uz - dz * uy);
+        float vy = (dz * ux - dx * uz);
+        float vz = (dx * uy - dy * ux);
+
+        emitQuad(builder, m, x1, y1, z1, x2, y2, z2, ux, uy, uz, color, alpha);
+        emitQuad(builder, m, x1, y1, z1, x2, y2, z2, vx, vy, vz, color, alpha);
+    }
+
+    private static void emitQuad(BufferBuilder builder, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, float ox, float oy, float oz, Color color, float alpha)
+    {
+        float r = color.r;
+        float g = color.g;
+        float b = color.b;
+
+        vertex(builder, m, x1 - ox, y1 - oy, z1 - oz, r, g, b, alpha);
+        vertex(builder, m, x1 + ox, y1 + oy, z1 + oz, r, g, b, alpha);
+        vertex(builder, m, x2 + ox, y2 + oy, z2 + oz, r, g, b, alpha);
+
+        vertex(builder, m, x1 - ox, y1 - oy, z1 - oz, r, g, b, alpha);
+        vertex(builder, m, x2 + ox, y2 + oy, z2 + oz, r, g, b, alpha);
+        vertex(builder, m, x2 - ox, y2 - oy, z2 - oz, r, g, b, alpha);
     }
 
     private static float coneRadius(float range, float angle)
