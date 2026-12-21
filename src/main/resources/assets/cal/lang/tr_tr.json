@@ -5,5 +5,6 @@
     "key.cal.editor": "IRL CAL'ı Aç",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Nokta Işık oluşturuldu: %s",
-    "message.cal.created_spot": "Spot Işık oluşturuldu: %s"
+    "message.cal.created_spot": "Spot Işık oluşturuldu: %s",
+    "message.cal.opengl_required": "IRL CAL aydınlatması OpenGL gerektirir: Görüntü Ayarları › Grafik API › OpenGL Tercih Et, ardından oyunu yeniden başlatın"
 }

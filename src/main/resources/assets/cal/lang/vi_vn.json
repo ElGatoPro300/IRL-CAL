@@ -5,5 +5,6 @@
     "key.cal.editor": "Mở IRL CAL",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Đã tạo đèn điểm: %s",
-    "message.cal.created_spot": "Đã tạo đèn chiếu: %s"
+    "message.cal.created_spot": "Đã tạo đèn chiếu: %s",
+    "message.cal.opengl_required": "Ánh sáng IRL CAL cần OpenGL: Cài đặt hình ảnh › API đồ họa › Ưu tiên OpenGL, sau đó khởi động lại trò chơi"
 }

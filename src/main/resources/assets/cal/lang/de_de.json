@@ -5,5 +5,6 @@
     "key.cal.editor": "IRL CAL öffnen",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Punktlicht erstellt: %s",
-    "message.cal.created_spot": "Spotlicht erstellt: %s"
+    "message.cal.created_spot": "Spotlicht erstellt: %s",
+    "message.cal.opengl_required": "Die Beleuchtung von IRL CAL benötigt OpenGL: Grafikeinstellungen › Grafikschnittstelle › OpenGL bevorzugen, dann das Spiel neu starten"
 }

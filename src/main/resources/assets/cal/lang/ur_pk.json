@@ -5,5 +5,6 @@
     "key.cal.editor": "IRL CAL کھولیں",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "پوائنٹ لائٹ بن گئی: %s",
-    "message.cal.created_spot": "اسپاٹ لائٹ بن گئی: %s"
+    "message.cal.created_spot": "اسپاٹ لائٹ بن گئی: %s",
+    "message.cal.opengl_required": "IRL CAL کی روشنی کے لیے OpenGL درکار ہے: ویڈیو کی ترتیبات › گرافکس API › OpenGL، پھر گیم دوبارہ شروع کریں"
 }

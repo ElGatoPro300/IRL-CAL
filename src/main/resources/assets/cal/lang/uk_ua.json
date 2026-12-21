@@ -5,5 +5,6 @@
     "key.cal.editor": "Відкрити IRL CAL",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Створено точкове світло: %s",
-    "message.cal.created_spot": "Створено прожектор: %s"
+    "message.cal.created_spot": "Створено прожектор: %s",
+    "message.cal.opengl_required": "Для освітлення IRL CAL потрібен OpenGL: Налаштування відео › Графічний API › OpenGL, потім перезапустіть гру"
 }

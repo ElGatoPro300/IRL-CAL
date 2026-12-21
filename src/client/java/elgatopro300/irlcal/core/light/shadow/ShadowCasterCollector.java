@@ -2,7 +2,6 @@ package elgatopro300.irlcal.core.light.shadow;
 
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 import org.joml.Matrix4f;
@@ -726,8 +725,8 @@ final class ShadowCasterCollector
 
         float dist = (float) Math.sqrt(d2);
         float cosPhi = (vx * dirX + vy * dirY + vz * dirZ) / dist;
-        float phi = (float) Math.acos(MathHelper.clamp(cosPhi, -1F, 1F));
-        float alpha = (float) Math.asin(MathHelper.clamp(r / dist, 0F, 1F));
+        float phi = (float) Math.acos(Math.max(-1F, Math.min(1F, cosPhi)));
+        float alpha = (float) Math.asin(Math.max(0F, Math.min(1F, r / dist)));
 
         return phi - alpha <= coneTheta + CONE_ANGLE_MARGIN;
     }

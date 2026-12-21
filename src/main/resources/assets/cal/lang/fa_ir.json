@@ -5,5 +5,6 @@
     "key.cal.editor": "باز کردن IRL CAL",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "نور نقطه‌ای ایجاد شد: %s",
-    "message.cal.created_spot": "نور متمرکز ایجاد شد: %s"
+    "message.cal.created_spot": "نور متمرکز ایجاد شد: %s",
+    "message.cal.opengl_required": "نورپردازی IRL CAL به OpenGL نیاز دارد: تنظیمات ویدیو › API گرافیک › ترجیح OpenGL، سپس بازی را دوباره اجرا کنید"
 }

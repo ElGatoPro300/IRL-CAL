@@ -5,5 +5,6 @@
     "key.cal.editor": "IRL CAL megnyitása",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Pontfény létrehozva: %s",
-    "message.cal.created_spot": "Spotfény létrehozva: %s"
+    "message.cal.created_spot": "Spotfény létrehozva: %s",
+    "message.cal.opengl_required": "Az IRL CAL megvilágításához OpenGL szükséges: Videobeállítások › Grafikai API › Inkább OpenGL, majd indítsd újra a játékot"
 }

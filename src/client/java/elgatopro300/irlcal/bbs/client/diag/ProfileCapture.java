@@ -2,6 +2,7 @@ package elgatopro300.irlcal.bbs.client.diag;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.core.light.shadow.ShadowBaker;
+import elgatopro300.irlcal.light.LightBackendGate;
 import elgatopro300.irlcal.light.LightConfig;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -49,8 +50,9 @@ public final class ProfileCapture
         metadata.put("profilerClassSha256", classHash(ProfileSession.class));
         metadata.put("coreClassResource", String.valueOf(ShadowBaker.class.getResource("ShadowBaker.class")));
         metadata.put("java", System.getProperty("java.version"));
-        metadata.put("gpu", GL11.glGetString(GL11.GL_RENDERER));
-        metadata.put("glVersion", GL11.glGetString(GL11.GL_VERSION));
+        boolean gl = LightBackendGate.openGl();
+        metadata.put("gpu", gl ? GL11.glGetString(GL11.GL_RENDERER) : "non-OpenGL backend");
+        metadata.put("glVersion", gl ? GL11.glGetString(GL11.GL_VERSION) : "none");
         metadata.put("width", mc.getWindow().getFramebufferWidth());
         metadata.put("height", mc.getWindow().getFramebufferHeight());
         metadata.put("shadowQuality", LightConfig.shadowQuality());

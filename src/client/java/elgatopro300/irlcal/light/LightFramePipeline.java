@@ -31,7 +31,7 @@ public final class LightFramePipeline
         irisCapturedThisFrame = false;
         frameTickDelta = tickDelta;
 
-        if (IrisShadersState.backendUnsupported())
+        if (!LightBackendGate.openGl())
         {
             return;
         }
@@ -69,6 +69,11 @@ public final class LightFramePipeline
     /** Uploads pending SSBO light state after the current frame camera updates. */
     public static void upload()
     {
+        if (!LightBackendGate.openGl())
+        {
+            return;
+        }
+
         long started = System.nanoTime();
         FramePipeline.uploadIfPending();
         VlProfiler.cpuSample("upload", System.nanoTime() - started);
@@ -77,6 +82,11 @@ public final class LightFramePipeline
     /** Captures Iris gbuffer matrices for cluster culling and the 3D editor gizmo/guides. */
     public static void captureMatrices(Matrix4f modelView, Matrix4f projection)
     {
+        if (!LightBackendGate.openGl())
+        {
+            return;
+        }
+
         FramePipeline.onGbufferMatricesCaptured(modelView, projection);
         LightGizmo.INSTANCE.captureMatrices(modelView, projection);
         irisCapturedThisFrame = true;
@@ -85,7 +95,7 @@ public final class LightFramePipeline
     /** Captures fallback camera matrices when Iris gbuffer capture did not run (shaders off). */
     public static void captureFallback(Matrix4f modelView, Matrix4f projection)
     {
-        if (!irisCapturedThisFrame)
+        if (!irisCapturedThisFrame && LightBackendGate.openGl())
         {
             LightGizmo.INSTANCE.captureMatrices(modelView, projection);
         }
@@ -98,6 +108,11 @@ public final class LightFramePipeline
      */
     public static void afterWorld()
     {
+        if (!LightBackendGate.openGl())
+        {
+            return;
+        }
+
         FlareRenderer.INSTANCE.render(frameTickDelta);
         LightGuideRenderer.renderIfOutsideEditor();
 

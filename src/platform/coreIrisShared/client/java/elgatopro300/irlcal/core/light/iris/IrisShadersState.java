@@ -1,11 +1,10 @@
 package elgatopro300.irlcal.core.light.iris;
 
+import elgatopro300.irlcal.light.LightBackendGate;
+
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.pipeline.VanillaRenderingPipeline;
 import net.irisshaders.iris.pipeline.WorldRenderingPipeline;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Answers "are Iris shaders definitely OFF this frame?" for the light pipeline
@@ -22,39 +21,16 @@ import org.slf4j.LoggerFactory;
  */
 public final class IrisShadersState
 {
-    private static final Logger LOG = LoggerFactory.getLogger("IRL CAL");
-
     private static boolean broken;
-    private static boolean backendWarned;
 
     private IrisShadersState()
     {
     }
 
-    /**
-     * True when Iris renders through a backend the OpenGL light pipeline cannot run on
-     * (Vulkan on Iris 1.12+). Nothing may touch GL then; warns once.
-     */
-    public static boolean backendUnsupported()
-    {
-        if (!IrisBackend.unsupported())
-        {
-            return false;
-        }
-
-        if (!backendWarned)
-        {
-            backendWarned = true;
-            LOG.warn("Iris is rendering with Vulkan; IRL CAL lights only support the OpenGL backend and stay disabled");
-        }
-
-        return true;
-    }
-
-    /** True only when Iris positively reports the vanilla (no shaderpack) pipeline, or an unsupported backend. */
+    /** True only when Iris positively reports the vanilla (no shaderpack) pipeline, or Minecraft is not on OpenGL. */
     public static boolean shadersDisabled()
     {
-        if (backendUnsupported())
+        if (!LightBackendGate.openGl())
         {
             return true;
         }

@@ -5,5 +5,6 @@
     "key.cal.editor": "Open IRL CAL",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Created Point Light: %s",
-    "message.cal.created_spot": "Created Spot Light: %s"
+    "message.cal.created_spot": "Created Spot Light: %s",
+    "message.cal.opengl_required": "IRL CAL lighting needs OpenGL: Video Settings › Graphics API › Prefer OpenGL, then restart the game"
 }

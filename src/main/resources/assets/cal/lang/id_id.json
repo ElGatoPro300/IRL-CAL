@@ -5,5 +5,6 @@
     "key.cal.editor": "Buka IRL CAL",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Lampu Titik dibuat: %s",
-    "message.cal.created_spot": "Lampu Sorot dibuat: %s"
+    "message.cal.created_spot": "Lampu Sorot dibuat: %s",
+    "message.cal.opengl_required": "Pencahayaan IRL CAL memerlukan OpenGL: Pengaturan Video › API Grafik › Utamakan OpenGL, lalu mulai ulang permainan"
 }

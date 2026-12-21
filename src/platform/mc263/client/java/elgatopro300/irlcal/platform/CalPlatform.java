@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.platform;
 
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
+
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 
 import net.minecraft.client.CameraType;
@@ -211,7 +213,7 @@ public final class CalPlatform
             DynamicTexture tex = new DynamicTexture(() -> "cal_dynamic", image);
             Identifier id = Identifier.fromNamespaceAndPath("cal", "dyn_" + TEXTURE_SEQ.incrementAndGet());
             Minecraft.getInstance().getTextureManager().register(id, tex);
-            int glId = ((GlTexture) tex.getTexture()).glId();
+            int glId = tex.getTexture() instanceof GlTexture gl ? gl.glId() : 0;
             return new Object[] { tex, glId, w, h, id };
         }
         catch (IOException e)
@@ -222,6 +224,11 @@ public final class CalPlatform
 
     public static void bindTextureId(int id, boolean nearest)
     {
+        if (!CalRenderBackend.isOpenGl())
+        {
+            return;
+        }
+
         GlStateManager._activeTexture(GL13.GL_TEXTURE0);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
         int filter = nearest ? GL11.GL_NEAREST : GL11.GL_LINEAR;

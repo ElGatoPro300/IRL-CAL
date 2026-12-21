@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.bbs.client.light;
 
+import elgatopro300.irlcal.light.LightBackendGate;
+
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.client.rendering.soft.SoftTransparency;
 
@@ -15,6 +17,11 @@ public final class BbsSoftTransparency
 
     public static void applySurfaceBlend()
     {
+        if (!LightBackendGate.openGl())
+        {
+            return;
+        }
+
         SoftTransparency soft = BBSModClient.getSoftTransparency();
 
         if (soft == null || (!soft.getQueue().isFlushing() && !soft.getPostComposite().isFlushing()))

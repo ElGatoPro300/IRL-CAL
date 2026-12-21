@@ -10,6 +10,7 @@ import elgatopro300.irlcal.core.light.shadow.ShadowEngine;
 import elgatopro300.irlcal.core.patcher.Patcher;
 import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.graphics.Icons;
+import elgatopro300.irlcal.light.LightBackendGate;
 import elgatopro300.irlcal.light.LightConfig;
 import elgatopro300.irlcal.light.LightGuideRenderer;
 import elgatopro300.irlcal.light.auto.AutoLightManager;
@@ -49,6 +50,7 @@ public class CALLightsClient implements ClientModInitializer
     public static KeyBinding createLightKeyBinding;
 
     private final EditorSessionState sessionState = new EditorSessionState();
+    private Object backendNoticeWorld;
 
     @Override
     public void onInitializeClient()
@@ -113,6 +115,13 @@ public class CALLightsClient implements ClientModInitializer
             LOGGER.info("Initializing IRL CAL Icons...");
             Icons.init();
 
+            if (!LightBackendGate.openGl())
+            {
+                LOGGER.info("Skipping the IRL CAL gizmo and cookie array: they need the OpenGL graphics API.");
+
+                return;
+            }
+
             LOGGER.info("Initializing IRL CAL 3D Gizmo...");
             LightGizmo.INSTANCE.init();
 
@@ -124,6 +133,7 @@ public class CALLightsClient implements ClientModInitializer
         {
             LightSaveManager.tick(client);
             LightManager.INSTANCE.tick();
+            this.noticeBackendOnJoin(client.world);
 
             if (client.world != null && client.player != null)
             {
@@ -140,6 +150,11 @@ public class CALLightsClient implements ClientModInitializer
                 if (client.player != null && RenderApi.screen() == null)
                 {
                     CalPlatform.setScreen(new EditorScreen(this.sessionState));
+
+                    if (!LightBackendGate.openGl())
+                    {
+                        LightBackendGate.notifyPlayer();
+                    }
                 }
             }
 
@@ -196,5 +211,29 @@ public class CALLightsClient implements ClientModInitializer
         });
 
         /* Light registration and shadow baking are handled by FramePipeline in GameRendererLightMixin. */
+    }
+
+    /** Shows the OpenGL notice once per joined world when lighting cannot run. */
+    private void noticeBackendOnJoin(Object world)
+    {
+        if (world == null)
+        {
+            /* Forget the last world on leave so it is not kept alive. */
+            this.backendNoticeWorld = null;
+
+            return;
+        }
+
+        if (world == this.backendNoticeWorld)
+        {
+            return;
+        }
+
+        this.backendNoticeWorld = world;
+
+        if (!LightBackendGate.openGl())
+        {
+            LightBackendGate.notifyPlayer();
+        }
     }
 }

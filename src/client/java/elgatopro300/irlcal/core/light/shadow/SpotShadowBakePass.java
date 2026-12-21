@@ -3,7 +3,6 @@ package elgatopro300.irlcal.core.light.shadow;
 import elgatopro300.irlcal.core.light.LightRegistry;
 
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.MathHelper;
 
 import java.util.Collections;
 import java.util.List;
@@ -67,7 +66,7 @@ final class SpotShadowBakePass
             float dy = LightRegistry.getDirY(i);
             float dz = LightRegistry.getDirZ(i);
             float cosOuter = LightRegistry.getCosOuter(i);
-            float coneTheta = (float) Math.acos(MathHelper.clamp(cosOuter, -1F, 1F));
+            float coneTheta = (float) Math.acos(Math.max(-1F, Math.min(1F, cosOuter)));
             float dlen = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
             boolean cone = dlen > 1e-4F;
             float ndx = cone ? dx / dlen : 0F;

@@ -5,5 +5,6 @@
     "key.cal.editor": "Ouvrir IRL CAL",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Lumière ponctuelle créée : %s",
-    "message.cal.created_spot": "Projecteur créé : %s"
+    "message.cal.created_spot": "Projecteur créé : %s",
+    "message.cal.opengl_required": "L'éclairage d'IRL CAL nécessite OpenGL : Options graphiques › API graphique › OpenGL, puis redémarrez le jeu"
 }

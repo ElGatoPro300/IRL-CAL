@@ -5,6 +5,7 @@ import elgatopro300.irlcal.bbs.domain.replay.ReplayFrameState;
 import elgatopro300.irlcal.bbs.platform.BbsPickApi;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.core.light.shadow.ShadowBakeState;
+import elgatopro300.irlcal.light.LightBackendGate;
 
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.client.BBSRendering;
@@ -220,6 +221,14 @@ public final class ReplayOutlineContext
      * culling phase become the input state of the BBS renderer that follows. */
     private static void drawPreservingCull()
     {
+        if (!LightBackendGate.openGl())
+        {
+            /* No GL cull state to preserve off OpenGL: the flush is all that matters. */
+            BbsPickApi.flushEntityBuffers();
+
+            return;
+        }
+
         boolean enabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         int face = GL11.glGetInteger(GL11.GL_CULL_FACE_MODE);
         int winding = GL11.glGetInteger(GL11.GL_FRONT_FACE);

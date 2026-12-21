@@ -5,5 +5,6 @@
     "key.cal.editor": "Abrir IRL CAL",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Luz Pontual criada: %s",
-    "message.cal.created_spot": "Luz Focal criada: %s"
+    "message.cal.created_spot": "Luz Focal criada: %s",
+    "message.cal.opengl_required": "A iluminação do IRL CAL requer OpenGL: Definições gráficas › API gráfica › Preferir OpenGL e reinicia o jogo"
 }

@@ -5,5 +5,6 @@
     "key.cal.editor": "開啟 IRL CAL",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "已建立點光源：%s",
-    "message.cal.created_spot": "已建立聚光燈：%s"
+    "message.cal.created_spot": "已建立聚光燈：%s",
+    "message.cal.opengl_required": "IRL CAL 光照需要 OpenGL：顯示設定 › 圖形 API › 偏好 OpenGL，然後重新啟動遊戲"
 }

@@ -184,5 +184,32 @@
     "glslTransformer": "3.0.0-pre3",
     "classicShadowDepth": true,
     "depthAdapter": "depth263"
+  },
+  "26.4": {
+    "status": "available",
+    "namespace": "official",
+    "java": 25,
+    "loader": "0.20.1",
+    "fabric": "0.169.4+26.4",
+    "sodium": "mc26.4-0.9.4-fabric",
+    "iris": "1.12.5+26.4.1-fabric",
+    "euphoriaPatches": "1.11.7-r5.10.1-fabric",
+    "cml": "3.0-beta-15-26.4",
+    "minecraftAdapter": "mc264",
+    "calUiAdapter": "calUi264",
+    "keyAdapter": "keySdl",
+    "casterAdapter": "casterModern",
+    "irisAdapter": "iris18",
+    "irisProfileAdapter": "iris263Profile",
+    "blendAdapter": "blendPipeline",
+    "shaderBlendMethod": "iris$setupState",
+    "coreBackend": "coreModern",
+    "coreNative": "coreOfficial",
+    "coreIris": "coreIris112",
+    "coreGl": "coreGl264",
+    "coreCamera": "coreCamera262",
+    "glslTransformer": "3.0.0-pre3",
+    "classicShadowDepth": true,
+    "depthAdapter": "depth264"
   }
 }

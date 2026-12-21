@@ -5,5 +5,6 @@
     "key.cal.editor": "เปิด IRL CAL",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "สร้าง Point Light แล้ว: %s",
-    "message.cal.created_spot": "สร้าง Spot Light แล้ว: %s"
+    "message.cal.created_spot": "สร้าง Spot Light แล้ว: %s",
+    "message.cal.opengl_required": "แสงของ IRL CAL ต้องใช้ OpenGL: การตั้งค่าการแสดงผล › Graphics API › เลือกใช้ OpenGL ก่อน แล้วเริ่มเกมใหม่"
 }

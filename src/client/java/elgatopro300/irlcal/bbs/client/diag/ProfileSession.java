@@ -2,6 +2,7 @@ package elgatopro300.irlcal.bbs.client.diag;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.core.light.LightRegistry;
+import elgatopro300.irlcal.light.LightBackendGate;
 
 import net.minecraft.client.MinecraftClient;
 
@@ -659,6 +660,10 @@ public final class ProfileSession
      *  passes slow down at constant work is residency thrash, caught red-handed. */
     private String vramLine()
     {
+        if (!LightBackendGate.openGl())
+        {
+            return null;
+        }
         if (nvxMemoryInfo == null)
         {
             nvxMemoryInfo = GL.getCapabilities().GL_NVX_gpu_memory_info;

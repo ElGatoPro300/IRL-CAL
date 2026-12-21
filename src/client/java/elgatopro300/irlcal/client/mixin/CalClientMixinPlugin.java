@@ -1,19 +1,21 @@
 package elgatopro300.irlcal.client.mixin;
 
 import elgatopro300.irlcal.core.light.iris.IrisMixinSet;
+import elgatopro300.irlcal.core.platform.GlMixinSet;
 
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import org.objectweb.asm.tree.ClassNode;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Appends the Iris-line specific client mixins chosen by the active {@code coreIris*}
- * adapter, so the shared {@code cal.client.mixins.json} never names a class that only
- * exists for some Iris versions.
+ * Appends the version-specific client mixins chosen by the active {@code coreIris*}
+ * and {@code coreGl*} adapters, so the shared {@code cal.client.mixins.json} never
+ * names a class that only exists for some Iris or Minecraft versions.
  */
 public final class CalClientMixinPlugin implements IMixinConfigPlugin
 {
@@ -40,7 +42,11 @@ public final class CalClientMixinPlugin implements IMixinConfigPlugin
     @Override
     public List<String> getMixins()
     {
-        return IrisMixinSet.CLIENT;
+        List<String> mixins = new ArrayList<>(IrisMixinSet.CLIENT);
+
+        mixins.addAll(GlMixinSet.CLIENT);
+
+        return mixins;
     }
 
     @Override

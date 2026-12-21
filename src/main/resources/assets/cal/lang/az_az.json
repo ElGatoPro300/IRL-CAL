@@ -5,5 +5,6 @@
     "key.cal.editor": "IRL CAL-ı Aç",
     "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Nöqtə İşıq yaradıldı: %s",
-    "message.cal.created_spot": "Spot İşıq yaradıldı: %s"
+    "message.cal.created_spot": "Spot İşıq yaradıldı: %s",
+    "message.cal.opengl_required": "IRL CAL işıqlandırması OpenGL tələb edir: Video Nizamları › Qrafik API › OpenGL, sonra oyunu yenidən başladın"
 }
