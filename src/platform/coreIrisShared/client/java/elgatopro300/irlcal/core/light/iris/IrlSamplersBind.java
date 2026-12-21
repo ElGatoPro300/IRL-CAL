@@ -3,33 +3,22 @@ package elgatopro300.irlcal.core.light.iris;
 import elgatopro300.irlcal.core.light.IrlSamplers;
 
 import net.irisshaders.iris.gl.IrisRenderSystem;
-import net.irisshaders.iris.gl.program.ProgramSamplers;
 
 import org.lwjgl.opengl.GL11;
 
 /**
- * Iris glue for {@link IrlSamplers}: adds every registered IRLite shadow texture
- * to an Iris program as a dynamic sampler, and rebinds the array-backed ones to
- * their real GL target on the same unit at bind time.
+ * Iris glue for {@link IrlSamplers} shared by every Iris line: rebinds the
+ * array-backed IRLite textures to their real GL target on a given unit.
  *
  * <p>Kept separate from the registry so {@code IrlSamplers} stays free of Iris
- * types. The per-mod {@code ProgramSamplersBuilderMixin} /
- * {@code SamplerBindingCubeArrayMixin} delegate here.</p>
+ * types. Sampler registration differs per Iris line and lives in each
+ * {@code coreIris*} adapter ({@code NativeSamplers} on Iris 1.7-1.11,
+ * {@code IrlProgramResources} on Iris 1.12+).</p>
  */
 public final class IrlSamplersBind
 {
     private IrlSamplersBind()
     {
-    }
-
-    /**
-     * Registers every IRLite sampler on the given Iris program builder.
-     * {@link ProgramSamplers.Builder#addDynamicSampler} is a no-op (returns false)
-     * for programs that don't declare the uniform, so no texture unit is wasted.
-     */
-    public static void bindAll(ProgramSamplers.Builder builder)
-    {
-        NativeSamplers.register(builder);
     }
 
     /**

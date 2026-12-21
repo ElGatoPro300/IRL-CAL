@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.bbs.mixin.client;
 
+import elgatopro300.irlcal.core.light.iris.IrisMixinSet;
+
 import net.fabricmc.loader.api.FabricLoader;
 
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -13,6 +15,8 @@ import java.util.Set;
 /**
  * Conditional mixin plugin gating BBS-dependent and replay mixins behind the presence of {@code bbs}.
  * Standalone-safe mixins (such as the Iris pass timer) remain active even when BBS is not installed.
+ * The active {@code coreIris*} adapter appends Iris-line specific mixins and vetoes shared ones its
+ * Iris version no longer has targets for.
  */
 public final class IrliteMixinPlugin implements IMixinConfigPlugin
 {
@@ -32,6 +36,11 @@ public final class IrliteMixinPlugin implements IMixinConfigPlugin
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName)
     {
+        if (IrisMixinSet.IRLITE_SKIPPED.contains(mixinClassName))
+        {
+            return false;
+        }
+
         if (BBS_LOADED)
         {
             return true;
@@ -47,7 +56,7 @@ public final class IrliteMixinPlugin implements IMixinConfigPlugin
     @Override
     public List<String> getMixins()
     {
-        return null;
+        return IrisMixinSet.IRLITE;
     }
 
     @Override

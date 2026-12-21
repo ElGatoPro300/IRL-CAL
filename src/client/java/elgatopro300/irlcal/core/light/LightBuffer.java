@@ -227,6 +227,12 @@ public final class LightBuffer
         upload();
     }
 
+    /** GL name of the light SSBO, or 0 before the first upload. */
+    public static int glId()
+    {
+        return ssbo;
+    }
+
     public static void delete()
     {
         if (ssbo != 0)

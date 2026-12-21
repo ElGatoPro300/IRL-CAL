@@ -122,6 +122,12 @@ public final class IrlSamplers
         }
     }
 
+    /** True when {@code name} is one of the registered IRLite sampler uniforms. */
+    public static boolean isRegistered(String name)
+    {
+        return SAMPLERS.containsKey(name);
+    }
+
     /**
      * GL target the named sampler is sampled with, or {@link GL11#GL_TEXTURE_2D}
      * if it isn't registered (the default 2D bind is then harmless).

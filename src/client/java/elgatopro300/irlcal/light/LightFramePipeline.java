@@ -30,6 +30,12 @@ public final class LightFramePipeline
     {
         irisCapturedThisFrame = false;
         frameTickDelta = tickDelta;
+
+        if (IrisShadersState.backendUnsupported())
+        {
+            return;
+        }
+
         VlProfiler.frameTick();
 
         if (BBS_LOADED)

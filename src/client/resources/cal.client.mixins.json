@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "elgatopro300.irlcal.client.mixin",
+  "plugin": "elgatopro300.irlcal.client.mixin.CalClientMixinPlugin",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
     "EntityMixin",
@@ -9,9 +10,7 @@
     "GameRendererLightMixin",
     "WorldBlockChangeMixin",
     "WorldBlockEntityTickersAccessor",
-    "iris.CapturedRenderingStateClusterMixin",
-    "iris.ProgramSamplersBuilderMixin",
-    "iris.SamplerBindingCubeArrayMixin"
+    "iris.CapturedRenderingStateClusterMixin"
   ],
   "injectors": {
     "defaultRequire": 1

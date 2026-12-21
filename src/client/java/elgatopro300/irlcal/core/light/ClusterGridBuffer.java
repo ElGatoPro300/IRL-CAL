@@ -455,6 +455,12 @@ public final class ClusterGridBuffer
         GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
     }
 
+    /** GL name of the cluster grid SSBO, or 0 before the first upload. */
+    public static int glId()
+    {
+        return ssbo;
+    }
+
     public static void delete()
     {
         begin();

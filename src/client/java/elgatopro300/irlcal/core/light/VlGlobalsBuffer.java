@@ -216,6 +216,12 @@ public final class VlGlobalsBuffer
         GL15.glBindBuffer(GL31.GL_UNIFORM_BUFFER, 0);
     }
 
+    /** GL name of the VL globals UBO, or 0 before the first upload. */
+    public static int glId()
+    {
+        return ubo;
+    }
+
     public static void delete()
     {
         if (ubo != 0)
