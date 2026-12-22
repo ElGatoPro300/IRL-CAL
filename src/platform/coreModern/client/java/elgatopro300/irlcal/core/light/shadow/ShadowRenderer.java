@@ -1,5 +1,9 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.core.gpu.NativeDepthAtlas;
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.gpu.NativeShadows;
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.core.platform.NativeGl;
 
 import org.joml.Matrix4f;
@@ -14,6 +18,7 @@ import org.lwjgl.opengl.GL45;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
+import it.unimi.dsi.fastutil.booleans.Boolean2IntFunction;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.longs.LongSet;
 
@@ -143,8 +148,6 @@ public final class ShadowRenderer
                                  float range, float outerDeg,
                                  boolean toStatic, boolean clear)
     {
-        savePassState();
-
         // Light-relative bake anchor A = round((float) lightPos) (== BlockShadowCache's
         // block snap), and the pass view eye at L - A carried in float (the sub-block
         // residual). ldx/ldy/ldz stay float — direction is translation-invariant.
@@ -155,19 +158,8 @@ public final class ShadowRenderer
         float ey = (float) (lpy - currentOriginY);
         float ez = (float) (lpz - currentOriginZ);
 
-        NativeGl._glBindFramebuffer(GL30.GL_FRAMEBUFFER, SpotlightDepthAtlas.getFboId(toStatic));
-        int px = SpotlightDepthAtlas.tilePixelX(tile);
-        int py = SpotlightDepthAtlas.tilePixelY(tile);
-        int ts = SpotlightDepthAtlas.tileSizePx(tile);
-        GL11.glViewport(px, py, ts, ts);
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(px, py, ts, ts);
-        if (clear)
-        {
-            GL11.glDepthMask(true);
-            GL11.glClearDepth(1.0);
-            GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
-        }
+        openTile(SpotlightDepthAtlas.nativeLayers(), SpotlightDepthAtlas::getFboId, toStatic,
+            SpotlightDepthAtlas.tilePixelX(tile), SpotlightDepthAtlas.tilePixelY(tile), SpotlightDepthAtlas.tileSizePx(tile), clear);
 
         float fovDeg = Math.max(outerDeg, 1.0F);
         float far = Math.max(range, NEAR + 0.1F);
@@ -187,6 +179,40 @@ public final class ShadowRenderer
         );
     }
 
+    /** Shadow rendering on a backend other than OpenGL, or null with OpenGL. */
+    static NativeShadows nativeShadows()
+    {
+        NativeLightBackend backend = CalRenderBackend.nativeBackend();
+
+        return backend == null ? null : backend.shadows();
+    }
+
+    /** Targets one square tile of an atlas layer, optionally clearing it to the far plane. */
+    private static void openTile(NativeDepthAtlas nativeLayers, Boolean2IntFunction fbo, boolean toStatic, int x, int y, int size, boolean clear)
+    {
+        NativeShadows shadows = nativeShadows();
+
+        if (shadows != null)
+        {
+            inPass = true;
+            shadows.begin(nativeLayers, toStatic, x, y, size, clear);
+            return;
+        }
+
+        savePassState();
+        NativeGl._glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo.get(toStatic));
+        GL11.glViewport(x, y, size, size);
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(x, y, size, size);
+
+        if (clear)
+        {
+            GL11.glDepthMask(true);
+            GL11.glClearDepth(1D);
+            GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+        }
+    }
+
     /** Shrink the current spot tile's scissor to a partial sub-rect (the 1.1.3
      *  dyn-rect / partial-tile bake path). Call between {@link #beginSpot} (which
      *  set the full-tile scissor; the viewport/NDC mapping stays full-tile) and
@@ -195,6 +221,14 @@ public final class ShadowRenderer
     {
         int px = SpotlightDepthAtlas.tilePixelX(tile);
         int py = SpotlightDepthAtlas.tilePixelY(tile);
+        NativeShadows shadows = nativeShadows();
+
+        if (shadows != null)
+        {
+            shadows.scissor(px + localX, py + localY, w, h);
+            return;
+        }
+
         GL11.glScissor(px + localX, py + localY, w, h);
     }
 
@@ -204,6 +238,11 @@ public final class ShadowRenderer
      *  {@link #restrictScissorSpot}. */
     public static void debugFillScissoredDepth()
     {
+        if (nativeShadows() != null)
+        {
+            return;
+        }
+
         GL11.glClearDepth(0.0);
         GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
         GL11.glClearDepth(1.0);
@@ -222,8 +261,6 @@ public final class ShadowRenderer
                                       float radius,
                                       boolean toStatic, boolean clear)
     {
-        savePassState();
-
         // Light-relative bake anchor A = round((float) lightPos) (== BlockShadowCache's
         // block snap), and the pass view eye at L - A carried in float (the sub-block
         // residual). The face dx/dy/dz below stay unit floats — translation-invariant.
@@ -234,19 +271,8 @@ public final class ShadowRenderer
         float ey = (float) (lpy - currentOriginY);
         float ez = (float) (lpz - currentOriginZ);
 
-        NativeGl._glBindFramebuffer(GL30.GL_FRAMEBUFFER, PointDepthAtlas.getFboId(toStatic));
-        int px = PointDepthAtlas.facePixelX(block, face);
-        int py = PointDepthAtlas.facePixelY(block, face);
-        int fs = PointDepthAtlas.faceSizePx(block);
-        GL11.glViewport(px, py, fs, fs);
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(px, py, fs, fs);
-        if (clear)
-        {
-            GL11.glDepthMask(true);
-            GL11.glClearDepth(1.0);
-            GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
-        }
+        openTile(PointDepthAtlas.nativeLayers(), PointDepthAtlas::getFboId, toStatic,
+            PointDepthAtlas.facePixelX(block, face), PointDepthAtlas.facePixelY(block, face), PointDepthAtlas.faceSizePx(block), clear);
 
         float far = Math.max(radius, NEAR + 0.1F);
         if (far != pointProjFar)
@@ -320,15 +346,7 @@ public final class ShadowRenderer
      *  backend). See {@code docs/shadow-caster-seam-spec.md} INV-1 EXEMPTION. */
     public static void emitCaster(ShadowCasterSource source, Object caster, int casterType, float tickDelta)
     {
-        if (source == null || caster == null || !inPass || programs.glBroken)
-        {
-            return;
-        }
-        if (!programs.glInit)
-        {
-            programs.initGl();
-        }
-        if (programs.glBroken || programs.program == 0)
+        if (source == null || caster == null || !inPass || !programs.ready())
         {
             return;
         }
@@ -363,7 +381,7 @@ public final class ShadowRenderer
      *  every global bit the draw mutates and restore it exactly. */
     private static void flushCasters()
     {
-        if (casterAccum.isEmpty() || programs.glBroken || programs.program == 0)
+        if (casterAccum.isEmpty() || !programs.ready())
         {
             return;
         }
@@ -449,6 +467,12 @@ public final class ShadowRenderer
      *  alongside the depth textures). Both lazily re-create on the next bake. */
     public static void releaseScratch()
     {
+        NativeShadows shadows = nativeShadows();
+
+        if (shadows != null)
+        {
+            shadows.releaseScratch();
+        }
         if (casterScratch != null)
         {
             MemoryUtil.memFree(casterScratch);
@@ -466,6 +490,29 @@ public final class ShadowRenderer
     {
         if (!inPass)
         {
+            return;
+        }
+
+        NativeShadows shadows = nativeShadows();
+
+        if (shadows != null)
+        {
+            inPass = false;
+
+            try
+            {
+                if (!casterAccum.isEmpty())
+                {
+                    shadows.drawTriangles(casterAccum.elements(), casterAccum.size(), currentProj.mul(currentView, viewProj));
+                }
+
+                shadows.end();
+            }
+            finally
+            {
+                casterAccum.clear();
+            }
+
             return;
         }
 

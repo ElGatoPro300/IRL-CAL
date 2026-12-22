@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import org.lwjgl.opengl.GL11;
+import elgatopro300.irlcal.core.gpu.NativeDepthAtlas;
 
 /**
  * 2D depth atlas of perspective shadow maps, one tile per spotlight — a
@@ -124,6 +124,12 @@ public final class SpotlightDepthAtlas
         return INSTANCE.getFboId(staticLayer);
     }
 
+    /** The atlas on a backend other than OpenGL, or null with OpenGL. */
+    public static NativeDepthAtlas nativeLayers()
+    {
+        return INSTANCE.nativeLayers();
+    }
+
     /** Number of addressable tiles in the quadtree layout (64 with the I3
      *  layout {8,6,2}). */
     public static int tileCount()
@@ -205,7 +211,7 @@ public final class SpotlightDepthAtlas
      *  set the shift BEFORE the tile size. */
     public static void setTileSize(int newSize)
     {
-        int maxTex = GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE);
+        int maxTex = DepthTileAtlas.maxTextureSize();
         int size = newSize;
         while (size > 256 && size * 4 > maxTex)
         {

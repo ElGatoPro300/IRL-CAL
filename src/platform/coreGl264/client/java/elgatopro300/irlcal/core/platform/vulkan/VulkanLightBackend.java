@@ -2,6 +2,8 @@ package elgatopro300.irlcal.core.platform.vulkan;
 
 import elgatopro300.irlcal.core.gpu.NativeLightBackend;
 import elgatopro300.irlcal.core.gpu.NativeMask;
+import elgatopro300.irlcal.core.gpu.NativeShadows;
+import elgatopro300.irlcal.core.platform.pearl.PearlShadows;
 
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -11,6 +13,8 @@ import java.nio.ByteBuffer;
 public final class VulkanLightBackend implements NativeLightBackend
 {
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
+
+    private final NativeShadows shadows = new PearlShadows();
 
     @Override
     public long blockCapacity(String block)
@@ -31,5 +35,11 @@ public final class VulkanLightBackend implements NativeLightBackend
     public NativeMask createMask(String sampler, int size, int layers, boolean tiled)
     {
         return new VulkanMask(sampler, size, layers, tiled);
+    }
+
+    @Override
+    public NativeShadows shadows()
+    {
+        return this.shadows;
     }
 }

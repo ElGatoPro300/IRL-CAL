@@ -1,6 +1,6 @@
 # Stage C — Native Vulkan lighting on Minecraft 26.4
 
-Status: **C0, C1 and C2 done (2026-12-22). C3–C5 pending**. Follows Stages A and B of
+Status: **C0–C3 done (2026-12-22). C4 and C5 pending**. Follows Stages A and B of
 [mc-26.4-port-plan.md](mc-26.4-port-plan.md).
 
 Everything below comes from reading Minecraft 26.4, Iris 1.12.5+26.4.1, BBS CML
@@ -171,17 +171,22 @@ an unshadowed point looks the same on Vulkan and OpenGL (cookie, clusters and
 volumetrics included), with and without BBS CML. Tested with Complementary
 Reimagined on one NVIDIA GPU, without validation layers.
 
-#### C3 — Shadows
+#### C3 — Shadows (done)
 
-- Spot and point depth atlases as RenderPearl depth textures.
-- Block and caster depth passes as `RenderPipeline`s; static-tile restore with
-  `copyTextureToTexture`.
-- Match the stored depth to what the GLSL decodes. CAL bakes with OpenGL's
-  -1..1 clip range through `glClipControl`; Vulkan uses 0..1, so the projection
-  has to be converted. Tile orientation also needs checking.
+- `NativeShadows` and `NativeDepthAtlas` (common) are the seam. `PearlShadows`
+  queues the draws of a tile and opens one depth-only pass when the tile ends,
+  because nothing can be uploaded while a pass is open.
+- The vertex shader turns OpenGL's -1..1 clip range into 0..1, so the atlas
+  stores the same depth the GLSL already decodes. Tiles keep their orientation.
+- BBS CML models bring their own pipelines, which need a color image and
+  Minecraft's reversed depth. They are drawn into a `CasterTarget` through CML's
+  `OffscreenTarget`, and a small pass merges its depth into the tile.
+- Without the filters of C4 the GLSL falls back to its slower sampling.
 
-**Result:** full shadows with PCSS/PCF filtering, at a higher GPU cost than the
-filtered OpenGL path **(unverified)**.
+**Result:** shadows of houses, crops and the player on Vulkan; houses and crops
+match OpenGL. On 26.4 with **OpenGL**, BBS CML models cast no shadow: CML no
+longer draws into the framebuffer CAL binds. Not fixed, since CML only supports
+Vulkan there.
 
 #### C4 — Shadow filters
 

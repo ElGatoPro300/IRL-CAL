@@ -33,6 +33,17 @@ public final class BbsPickApi
         BBSRendering.setProjectionMatrix(matrix, ProjectionType.PERSPECTIVE);
     }
 
+    /** Points CML's draws at the atlas tile the core pass has bound. */
+    public static void beginCasters(Matrix4f projection)
+    {
+        projection(projection);
+        RenderApi.classicDepth();
+    }
+
+    public static void endCasters()
+    {
+    }
+
     public static final class ProjectionState implements AutoCloseable
     {
         private final GpuBufferSlice slice = RenderSystem.getProjectionMatrixBuffer();

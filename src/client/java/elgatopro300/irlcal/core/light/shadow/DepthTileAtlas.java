@@ -1,5 +1,8 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.core.gpu.NativeDepthAtlas;
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.core.platform.NativeGl;
 
 import org.lwjgl.opengl.GL11;
@@ -85,6 +88,17 @@ final class DepthTileAtlas
     private int staticTextureId = 0;
     private int staticFboId = 0;
     private boolean staticInitialized = false;
+
+    /** Both layers on a backend other than OpenGL; the ids above stay 0 there. */
+    private NativeDepthAtlas nativeLayers;
+
+    /** Largest texture side the device supports. */
+    static int maxTextureSize()
+    {
+        NativeLightBackend backend = CalRenderBackend.nativeBackend();
+
+        return backend == null ? GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE) : backend.shadows().maxTextureSize();
+    }
 
     DepthTileAtlas(String debugName, int gridX, int gridY,
                    int cellAspectX, int cellAspectY,
@@ -180,6 +194,19 @@ final class DepthTileAtlas
         return this.glFboId;
     }
 
+    /** The atlas on a backend other than OpenGL, or null with OpenGL. */
+    public NativeDepthAtlas nativeLayers()
+    {
+        NativeLightBackend backend = CalRenderBackend.nativeBackend();
+
+        if (this.nativeLayers == null && backend != null)
+        {
+            this.nativeLayers = backend.shadows().createAtlas("irl_" + this.debugName + "ShadowAtlas", this.getAtlasWidth(), this.getAtlasHeight());
+        }
+
+        return this.nativeLayers;
+    }
+
     /** Number of addressable tiles in the quadtree layout. */
     public int tileCount()
     {
@@ -245,6 +272,11 @@ final class DepthTileAtlas
      *  not hit textureId 0. */
     public void copyStaticToLiveRect(int x, int y, int w, int h)
     {
+        if (this.nativeLayers() != null)
+        {
+            this.nativeLayers.copyStaticToLive(x, y, w, h);
+            return;
+        }
         if (!this.initialized)
         {
             this.init();
@@ -334,6 +366,10 @@ final class DepthTileAtlas
      *  accounting in {@link ShadowVramBudget}. */
     public long allocatedBytes()
     {
+        if (this.nativeLayers != null)
+        {
+            return this.nativeLayers.allocatedBytes();
+        }
         long layer = (long) this.getAtlasWidth() * this.getAtlasHeight() * 4L;
         long total = 0;
         if (this.glTextureId != 0)
@@ -351,6 +387,11 @@ final class DepthTileAtlas
      *  filter storage (pyramid/EVSM) is the owning facade's job. */
     public void delete()
     {
+        if (this.nativeLayers != null)
+        {
+            this.nativeLayers.close();
+            this.nativeLayers = null;
+        }
         // _deleteTexture (not raw glDeleteTextures): drops the id from GlStateManager's
         // per-unit binding cache — a raw delete leaves a stale entry that silently
         // skips a future bind when the driver reuses the name.

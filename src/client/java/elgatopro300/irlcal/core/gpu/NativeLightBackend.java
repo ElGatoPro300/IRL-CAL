@@ -23,4 +23,6 @@ public interface NativeLightBackend
      *               with black outside the image
      */
     NativeMask createMask(String sampler, int size, int layers, boolean tiled);
+
+    NativeShadows shadows();
 }

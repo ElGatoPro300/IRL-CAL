@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.core.gpu.NativeShadows;
+
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 
@@ -69,6 +71,40 @@ final class RawBlockShadows
 
     private boolean blockErrorLogged = false;
 
+    /** Fills the buffer, creating it when {@code vbo} is 0, and returns its id. */
+    private static int upload(int vbo, FloatBuffer data)
+    {
+        NativeShadows shadows = ShadowRenderer.nativeShadows();
+
+        if (shadows != null)
+        {
+            return shadows.uploadMesh(vbo, data);
+        }
+
+        int target = vbo == 0 ? GL15.glGenBuffers() : vbo;
+        int prevArrayBuf = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
+
+        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, target);
+        GL15.glBufferData(GL15.GL_ARRAY_BUFFER, data, GL15.GL_STATIC_DRAW);
+        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, prevArrayBuf);
+
+        return target;
+    }
+
+    private static void deleteBuffer(int vbo)
+    {
+        NativeShadows shadows = ShadowRenderer.nativeShadows();
+
+        if (shadows != null)
+        {
+            shadows.deleteMesh(vbo);
+        }
+        else
+        {
+            GL15.glDeleteBuffers(vbo);
+        }
+    }
+
     RawBlockShadows(Matrix4f view, Matrix4f projection,
         DoubleSupplier originX, DoubleSupplier originY,
         DoubleSupplier originZ, BooleanSupplier active, RawDepthPrograms programs)
@@ -92,15 +128,7 @@ final class RawBlockShadows
      */
     public void renderBlocksDepth(long id, List<BlockShadowEntry> blocks)
     {
-        if (blocks == null || blocks.isEmpty() || !this.active.getAsBoolean() || this.programs.glBroken)
-        {
-            return;
-        }
-        if (!this.programs.glInit)
-        {
-            this.programs.initGl();
-        }
-        if (this.programs.glBroken)
+        if (blocks == null || blocks.isEmpty() || !this.active.getAsBoolean() || !this.programs.ready())
         {
             return;
         }
@@ -111,11 +139,6 @@ final class RawBlockShadows
     /** Draw the opaque-shape (non-cutout) blocks of a light as triangle AABBs. */
     private void drawOpaqueBlocks(long id, List<BlockShadowEntry> blocks)
     {
-        if (this.programs.program == 0)
-        {
-            return;
-        }
-
         // (Re)build this light's VBO only when its block list instance changed.
         // Keyed on the list instance alone (not vbo != 0): buildVbo stores the
         // instance even when there is no shaped geometry (a cutout-only lamp), so
@@ -136,6 +159,13 @@ final class RawBlockShadows
             return;
         }
         int vbo = this.vboId.get(id);
+        NativeShadows shadows = ShadowRenderer.nativeShadows();
+
+        if (shadows != null)
+        {
+            shadows.drawMesh(vbo, verts, false, this.projection.mul(this.view, this.viewProj));
+            return;
+        }
 
         // Snapshot every global GL state the draw mutates, then restore it — MC's
         // GlStateManager doesn't cache program/VAO/buffer, and the FBO/viewport are
@@ -245,16 +275,7 @@ final class RawBlockShadows
             }
             fb.flip();
 
-            int vbo = this.vboId.get(id);
-            if (vbo == 0)
-            {
-                vbo = GL15.glGenBuffers();
-                this.vboId.put(id, vbo);
-            }
-            int prevArrayBuf = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
-            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vbo);
-            GL15.glBufferData(GL15.GL_ARRAY_BUFFER, fb, GL15.GL_STATIC_DRAW);
-            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, prevArrayBuf);
+            this.vboId.put(id, upload(this.vboId.get(id), fb));
 
             this.vboList.put(id, blocks);
             this.vboVertCount.put(id, vertCount);
@@ -307,11 +328,6 @@ final class RawBlockShadows
      */
     private void renderBlocksDepthCutout(long id, List<BlockShadowEntry> blocks)
     {
-        if (this.programs.cutoutProgram == 0)
-        {
-            return;
-        }
-
         // Keyed on the list instance alone (see drawOpaqueBlocks): buildCutoutVbo
         // stores the instance even with zero quads, so this won't re-tessellate an
         // empty lamp every frame.
@@ -331,6 +347,13 @@ final class RawBlockShadows
             return;
         }
         int vbo = this.cutoutVboId.get(id);
+        NativeShadows shadows = ShadowRenderer.nativeShadows();
+
+        if (shadows != null)
+        {
+            shadows.drawMesh(vbo, verts, true, this.projection.mul(this.view, this.viewProj));
+            return;
+        }
 
         int atlas = atlasGlId();
         if (atlas == 0)
@@ -470,16 +493,7 @@ final class RawBlockShadows
             fb.put(data.elements(), 0, floats);
             fb.flip();
 
-            int vbo = this.cutoutVboId.get(id);
-            if (vbo == 0)
-            {
-                vbo = GL15.glGenBuffers();
-                this.cutoutVboId.put(id, vbo);
-            }
-            int prevArrayBuf = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
-            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vbo);
-            GL15.glBufferData(GL15.GL_ARRAY_BUFFER, fb, GL15.GL_STATIC_DRAW);
-            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, prevArrayBuf);
+            this.cutoutVboId.put(id, upload(this.cutoutVboId.get(id), fb));
 
             this.cutoutList.put(id, blocks);
             this.cutoutVertCount.put(id, verts);
@@ -503,7 +517,7 @@ final class RawBlockShadows
         int vbo = this.cutoutVboId.remove(id);
         if (vbo != 0)
         {
-            GL15.glDeleteBuffers(vbo);
+            deleteBuffer(vbo);
         }
         this.cutoutList.remove(id);
         this.cutoutVertCount.remove(id);
@@ -516,7 +530,7 @@ final class RawBlockShadows
         int vbo = this.vboId.remove(id);
         if (vbo != 0)
         {
-            GL15.glDeleteBuffers(vbo);
+            deleteBuffer(vbo);
         }
         this.vboList.remove(id);
         this.vboVertCount.remove(id);
@@ -540,7 +554,7 @@ final class RawBlockShadows
                     int vbo = this.vboId.remove(key);
                     if (vbo != 0)
                     {
-                        GL15.glDeleteBuffers(vbo);
+                        deleteBuffer(vbo);
                     }
                     this.vboVertCount.remove(key);
                     this.vboOrigin.remove(key);
@@ -560,7 +574,7 @@ final class RawBlockShadows
                     int vbo = this.cutoutVboId.remove(key);
                     if (vbo != 0)
                     {
-                        GL15.glDeleteBuffers(vbo);
+                        deleteBuffer(vbo);
                     }
                     this.cutoutVertCount.remove(key);
                     this.cutoutOrigin.remove(key);

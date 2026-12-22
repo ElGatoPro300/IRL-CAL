@@ -142,10 +142,7 @@ public final class FramePipeline
             NativeFrame.prepare(mc, world, camera);
         }
 
-        if (backend == null)
-        {
-            ShadowBaker.bake(world, cameraPos, cameraForward, tickDelta);
-        }
+        ShadowBaker.bake(world, cameraPos, cameraForward, tickDelta);
 
         // The camera-relative SSBO upload is DEFERRED to uploadIfPending(), invoked by
         // the per-mod mixin just after this frame's Camera.update. Collect + bake stay

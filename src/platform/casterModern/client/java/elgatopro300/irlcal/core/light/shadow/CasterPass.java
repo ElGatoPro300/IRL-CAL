@@ -25,6 +25,7 @@ public final class CasterPass implements AutoCloseable
     private final RenderPassState state;
     private final BbsPickApi.ProjectionState projection;
     private final BbsPickApi.ColorState color;
+    private boolean open;
 
     public CasterPass(OccluderBatch batch)
     {
@@ -39,9 +40,9 @@ public final class CasterPass implements AutoCloseable
         try
         {
             RenderApi.modelView(ShadowRenderer.currentViewMatrix());
-            BbsPickApi.projection(ShadowRenderer.currentProjectionMatrix());
             BbsPickApi.setShaderColor(1F, 1F, 1F, 1F);
-            RenderApi.classicDepth();
+            BbsPickApi.beginCasters(ShadowRenderer.currentProjectionMatrix());
+            this.open = true;
         }
         catch (RuntimeException | Error failure)
         {
@@ -110,6 +111,11 @@ public final class CasterPass implements AutoCloseable
     @Override
     public void close()
     {
+        if (this.open)
+        {
+            BbsPickApi.endCasters();
+        }
+
         RenderApi.popModelView();
         this.color.close();
         this.state.close();

@@ -21,6 +21,22 @@ final class RawDepthPrograms
     {
     }
 
+    /** Builds the programs on first use. Other backends bring their own and are always ready. */
+    boolean ready()
+    {
+        if (ShadowRenderer.nativeShadows() != null)
+        {
+            return true;
+        }
+
+        if (!this.glInit)
+        {
+            this.initGl();
+        }
+
+        return !this.glBroken;
+    }
+
     void initGl()
     {
         this.glInit = true;

@@ -1,12 +1,20 @@
 package elgatopro300.irlcal.bbs.platform;
 
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
+import elgatopro300.irlcal.core.platform.pearl.CasterTarget;
+import elgatopro300.irlcal.core.platform.pearl.PearlShadows;
+
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.forms.CustomVertexConsumerProvider;
 import mchorse.bbs_mod.forms.FormUtilsClient;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
+import mchorse.bbs_mod.graphics.DepthConvention;
 import mchorse.bbs_mod.graphics.Draw;
 import mchorse.bbs_mod.graphics.Framebuffer;
+import mchorse.bbs_mod.graphics.GlState;
 import mchorse.bbs_mod.graphics.ImmediateDraw;
+import mchorse.bbs_mod.graphics.OffscreenTarget;
 import mchorse.bbs_mod.graphics.RenderPipelineUtils;
 import mchorse.bbs_mod.graphics.ShaderDrawScope;
 import mchorse.bbs_mod.ui.framework.UIContext;
@@ -32,6 +40,45 @@ public final class BbsPickApi
     public static void projection(Matrix4f matrix)
     {
         BBSRendering.setProjectionMatrix(matrix, ProjectionType.PERSPECTIVE);
+    }
+
+    /**
+     * Points CML's draws at the shadow tile that is open. Vulkan gives them a target
+     * of their own, with Minecraft's reversed depth, that is merged into the tile later.
+     */
+    public static void beginCasters(Matrix4f projection)
+    {
+        CasterTarget target = casterTarget();
+
+        if (target == null)
+        {
+            projection(projection);
+            RenderApi.classicDepth();
+
+            return;
+        }
+
+        Framebuffer.unbindCurrent();
+        GlState._disableScissorTest();
+        GlState.setDepthTestOverride(null);
+        GlState.setDepthFuncOverride(null);
+        OffscreenTarget.push(new OffscreenTarget(target.color().texture(), target.color(), target.depth().texture(), target.depth()));
+        projection(DepthConvention.fromClassic(projection));
+    }
+
+    public static void endCasters()
+    {
+        if (casterTarget() != null)
+        {
+            OffscreenTarget.pop();
+        }
+    }
+
+    private static CasterTarget casterTarget()
+    {
+        NativeLightBackend backend = CalRenderBackend.nativeBackend();
+
+        return backend != null && backend.shadows() instanceof PearlShadows shadows ? shadows.casters() : null;
     }
 
     public static final class ProjectionState implements AutoCloseable

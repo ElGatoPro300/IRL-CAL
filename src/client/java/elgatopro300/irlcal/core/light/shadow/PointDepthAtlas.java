@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import org.lwjgl.opengl.GL11;
+import elgatopro300.irlcal.core.gpu.NativeDepthAtlas;
 
 /**
  * 2D depth atlas of point-light shadow faces — a thin static facade over a
@@ -114,6 +114,12 @@ public final class PointDepthAtlas
         return INSTANCE.getFboId(staticLayer);
     }
 
+    /** The atlas on a backend other than OpenGL, or null with OpenGL. */
+    public static NativeDepthAtlas nativeLayers()
+    {
+        return INSTANCE.nativeLayers();
+    }
+
     /** Number of addressable blocks = shadowed point lights (30 with
      *  {2,3,1}). */
     public static int blockCount()
@@ -215,7 +221,7 @@ public final class PointDepthAtlas
      *  session. */
     public static void setTileSize(int newSize)
     {
-        int maxTex = GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE);
+        int maxTex = DepthTileAtlas.maxTextureSize();
         int size = newSize;
         while (size > 256 && size * (GRID_X * 3) > maxTex)
         {
