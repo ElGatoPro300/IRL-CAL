@@ -1,26 +1,28 @@
 package elgatopro300.irlcal.bbs.client.light;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
+import elgatopro300.irlcal.light.LightFramePipeline;
 
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
 
 import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.Vec3d;
 
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
 
 /**
  * Resolves a light form's absolute world position on the render path.
  *
- * <p>Legacy source was BBS's second, parallel matrix stack — {@code context.world} —
- * kept in ABSOLUTE world coordinates: based on the actor's interpolated world position
- * + body yaw, and pushed with the same bone / body-part / form transforms as
- * {@code context.stack}. So the form origin read straight out of it is the true world
- * position, with no camera / view-rotation reconstruction (1.21 removed
- * {@code RenderSystem.getInverseViewRotationMatrix()}, and a camera-rebuilt inverse
- * desyncs from rig sub-stacks — see port/1.21.1).</p>
+ * <p>The view of the camera is either in the stack of the form or in the model view of
+ * the game, depending on the Minecraft version and on who draws the form: on 1.21.1 a
+ * film drawn under a shader pack has it in the stack, while a model block and an actor
+ * have it in the model view. The product of both always has it exactly once, so the view
+ * is taken out of the product. It is the captured view of the pass and not
+ * {@code Camera.getRotation()}, as Iris also puts the roll and the bobbing in it.</p>
+ *
+ * <p>{@code context.world} cannot be used instead: it has no bone transforms, so a light
+ * attached to a bone would stay at the origin of its model.</p>
  */
 public final class IRLightPositionResolver
 {
@@ -39,9 +41,8 @@ public final class IRLightPositionResolver
     {
         Camera camera = RenderApi.camera();
 
-        // The rotation part still comes from the camera: callers transform directions
-        // with it (a translation-free use the view-rotation desync does not affect).
-        matrix.set(new Matrix3f().rotation(camera.getRotation()));
+        matrix.set(LightFramePipeline.worldView()).invert();
+        matrix.mul(RenderApi.modelViewMatrix());
         matrix.mul(context.stack.peek().getPositionMatrix());
 
         Vec3d cam = RenderApi.cameraPosition(camera);

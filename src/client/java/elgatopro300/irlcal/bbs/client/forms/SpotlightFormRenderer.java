@@ -86,7 +86,7 @@ public class SpotlightFormRenderer extends AbstractLightFormRenderer<SpotlightFo
         Matrix4f matrix = new Matrix4f();
         Vector3d p = IRLightPositionResolver.resolve(context, matrix);
 
-        // Direction: local +Z through inverseViewRot * stack.peek (strips view roll),
+        // Direction: local +Z through the camera-relative world matrix of the resolver,
         // matching the editor gizmo convention.
         Vector4f forward = new Vector4f(0F, 0F, 1F, 0F);
         matrix.transform(forward);

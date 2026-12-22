@@ -22,6 +22,8 @@ public final class LightFramePipeline
 {
     private static final boolean BBS_LOADED = FabricLoader.getInstance().isModLoaded("bbs");
     private static final MainTargetScope MAIN_TARGET = new MainTargetScope();
+    /** The view the shader pack draws the world of this frame with: the rotation of the camera plus its roll and bobbing. */
+    private static final Matrix4f worldView = new Matrix4f();
     private static boolean irisCapturedThisFrame;
     private static float frameTickDelta;
 
@@ -92,7 +94,14 @@ public final class LightFramePipeline
 
         FramePipeline.onGbufferMatricesCaptured(modelView, projection);
         LightGizmo.INSTANCE.captureMatrices(modelView, projection);
+        worldView.set(modelView);
         irisCapturedThisFrame = true;
+    }
+
+    /** A copy of the view of the world pass, see {@link #worldView}; only up to date while a shader pack is on, as the lights are. */
+    public static Matrix4f worldView()
+    {
+        return new Matrix4f(worldView);
     }
 
     /** Captures fallback camera matrices when Iris gbuffer capture did not run (shaders off). */
