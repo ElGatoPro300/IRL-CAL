@@ -64,6 +64,7 @@ final class ModelBlockLightSource
                 }
 
                 LightFormTraversal.walk(rootForm, root, pos.getX(), pos.getY(), pos.getZ(), tickDelta, scratch);
+                UndrawnBoneLights.collect(rootForm, mbe.getEntity(), root, pos.getX(), pos.getY(), pos.getZ(), tickDelta, scratch);
             }
             finally
             {

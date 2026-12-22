@@ -284,6 +284,24 @@ public final class LightRegistry
         return (int) k;
     }
 
+    /** Whether a source has registered since the last flush: during the collection, that it was drawn in the previous frame. */
+    public static boolean isRegistered(long identity)
+    {
+        int j = mix64(identity) & (HASH_CAP - 1);
+
+        for (int probe = 0; probe < HASH_CAP && stamp[j] == generation; probe++)
+        {
+            if (keys[j] == identity)
+            {
+                return true;
+            }
+
+            j = (j + 1) & (HASH_CAP - 1);
+        }
+
+        return false;
+    }
+
     /** Copies overrides into an already registered source, including deduplicated registrations. */
     public static void setProfile(long identity, LightProfile profile)
     {

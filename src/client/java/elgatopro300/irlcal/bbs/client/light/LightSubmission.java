@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.bbs.client.light;
 
+import elgatopro300.irlcal.bbs.client.light.LightCollector.ScratchFrame;
 import elgatopro300.irlcal.bbs.client.light.cookie.CookieArray;
 import elgatopro300.irlcal.bbs.forms.AreaLightForm;
 import elgatopro300.irlcal.bbs.forms.PointLightForm;
@@ -8,6 +9,7 @@ import elgatopro300.irlcal.core.light.LightMath;
 import elgatopro300.irlcal.core.light.LightRegistry;
 import elgatopro300.irlcal.math.AreaLightMath;
 
+import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.utils.colors.Color;
 
 import org.joml.Matrix4f;
@@ -18,6 +20,23 @@ final class LightSubmission
 {
     private LightSubmission()
     {}
+
+    /** Registers the form if it is a light; {@code matrix} is its place, measured from the double base. */
+    static void emit(Form form, Matrix4f matrix, double baseX, double baseY, double baseZ, ScratchFrame frame)
+    {
+        if (form instanceof PointLightForm point)
+        {
+            emitPoint(point, matrix, baseX, baseY, baseZ, frame.origin);
+        }
+        else if (form instanceof SpotlightForm spot)
+        {
+            emitSpot(spot, matrix, baseX, baseY, baseZ, frame.origin, frame.forward);
+        }
+        else if (form instanceof AreaLightForm area)
+        {
+            emitArea(area, matrix, baseX, baseY, baseZ, frame.origin, frame.forward);
+        }
+    }
 
     static void emitPoint(PointLightForm form, Matrix4f matrix, double baseX, double baseY, double baseZ,
                                   Vector4f origin)
