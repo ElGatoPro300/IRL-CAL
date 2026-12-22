@@ -27,6 +27,7 @@ The Core `main` sources support `build -Pmc=1.20.1` and `build -Pmc=1.20.4`, wit
 - Guide dragging uses the current picking controller and instant keyframe option.
 - Light track colors and icons are scoped to light forms, including body parts. Other forms with matching property IDs remain untouched.
 - The scanner has no pose, so a light on a bone, and one nested in a form on a bone, registers when it is drawn (`LightCollector.hangsFromBone`). Its place is the model view times the stack with the captured view of the pass taken out (`IRLightPositionResolver`): the host keeps the view in one or the other depending on the version and on what is drawn. When its model block was not drawn in the previous frame (off screen without the global option, up to 1.21.4), `UndrawnBoneLights` registers it from the scanner with the matrices of `FormUtilsClient.collectMatrices`.
+- A model block that looks at the camera is turned by CML while it is drawn. `ModelBlockPlacement` asks CML for that same transform once per frame (`ModelBlockLookAccess`), and the lights and the shadow of the block use it, on screen or not.
 - Form property channels use CML's native channels and undo notifications.
 - Shadow revisions conservatively return UNKNOWN so moving forms are rendered every frame. The legacy 1.21.1 revision bridge was unaudited; its obsolete pose scratch adapters have been removed.
 

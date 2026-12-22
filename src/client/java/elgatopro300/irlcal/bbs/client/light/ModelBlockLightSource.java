@@ -56,7 +56,7 @@ final class ModelBlockLightSource
                 ScratchFrame frame = scratch.push();
                 Matrix4f root = frame.local.identity();
                 root.translate(0.5F, 0F, 0.5F);
-                Transform propsT = props.getTransform();
+                Transform propsT = ModelBlockPlacement.of(mbe, tickDelta);
                 if (propsT != null)
                 {
                     propsT.setupMatrix(frame.transform.identity());

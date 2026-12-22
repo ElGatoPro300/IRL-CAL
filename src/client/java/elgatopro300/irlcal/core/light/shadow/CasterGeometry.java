@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.bbs.client.light.ModelBlockPlacement;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 
 import mchorse.bbs_mod.blocks.entities.ModelBlockEntity;
@@ -70,7 +71,7 @@ final class CasterGeometry
         {
             return;
         }
-        Transform t = mbe.getProperties().getTransform();
+        Transform t = ModelBlockPlacement.of(mbe, tickDelta);
 
         // Feet = block center at pos.getY() (no +0.5 in Y); t.translate is NOT
         // folded in — applyTransform below applies it ONCE, exactly like the

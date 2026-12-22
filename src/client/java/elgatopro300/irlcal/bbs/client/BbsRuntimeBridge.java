@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.bbs.client;
 
 import elgatopro300.irlcal.bbs.client.light.LightCollector;
+import elgatopro300.irlcal.bbs.client.light.ModelBlockPlacement;
 import elgatopro300.irlcal.bbs.client.light.ModelBlockScan;
 import elgatopro300.irlcal.bbs.client.light.ReplayOutlineContext;
 import elgatopro300.irlcal.bbs.client.light.ShadowResourceVersions;
@@ -66,6 +67,7 @@ public final class BbsRuntimeBridge
         ClientRuntime.get().beginFrame(MinecraftClient.getInstance().world);
         ClientRuntime.get().guides().beginFrame();
         ModelBlockScan.beginFrame();
+        ModelBlockPlacement.beginFrame();
         ReplayOutlineContext.beginFrame();
         IrliteConfigSync.sync();
     }
