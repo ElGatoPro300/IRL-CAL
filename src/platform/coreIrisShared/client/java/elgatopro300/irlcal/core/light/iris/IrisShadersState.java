@@ -27,10 +27,10 @@ public final class IrisShadersState
     {
     }
 
-    /** True only when Iris positively reports the vanilla (no shaderpack) pipeline, or Minecraft is not on OpenGL. */
+    /** True only when Iris positively reports the vanilla (no shaderpack) pipeline, or no lighting backend is available. */
     public static boolean shadersDisabled()
     {
-        if (!LightBackendGate.openGl())
+        if (!LightBackendGate.available())
         {
             return true;
         }

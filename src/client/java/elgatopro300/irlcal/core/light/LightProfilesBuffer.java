@@ -1,7 +1,7 @@
 package elgatopro300.irlcal.core.light;
 
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL43;
+import elgatopro300.irlcal.core.gpu.LightBlock;
+
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
@@ -38,19 +38,20 @@ final class LightProfilesBuffer
         for (int id : ids) targets.putInt(id);
     }
 
-    /** Called while SSBO7 is bound, before the legacy payload is uploaded. */
-    static void prepare(int lightCount)
+    /** Grows the light block when needed, before the legacy payload is uploaded. */
+    static void prepare(LightBlock block, int lightCount)
     {
         while (profiles.position() < lightCount * LightProfile.BYTES) add(null);
+        targets.position((int) Math.min(targets.position(), block.limit() - TARGET_OFFSET));
         int required = Math.addExact(TARGET_OFFSET, targets.position());
         if (gpuBytes < required)
         {
             gpuBytes = Math.max(required, TARGET_OFFSET + targets.capacity());
-            GL15.glBufferData(GL43.GL_SHADER_STORAGE_BUFFER, gpuBytes, GL15.GL_DYNAMIC_DRAW);
+            block.allocate(gpuBytes);
         }
         profiles.flip(); targets.flip();
-        if (profiles.hasRemaining()) GL15.glBufferSubData(GL43.GL_SHADER_STORAGE_BUFFER, OFFSET, profiles);
-        if (targets.hasRemaining()) GL15.glBufferSubData(GL43.GL_SHADER_STORAGE_BUFFER, TARGET_OFFSET, targets);
+        if (profiles.hasRemaining()) block.write(OFFSET, profiles);
+        if (targets.hasRemaining()) block.write(TARGET_OFFSET, targets);
     }
 
     static void delete()

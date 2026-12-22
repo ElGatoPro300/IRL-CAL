@@ -1,7 +1,7 @@
 package elgatopro300.irlcal.core.light;
 
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL30;
+import elgatopro300.irlcal.core.gpu.LightBlock;
+
 import org.lwjgl.opengl.GL43;
 import org.lwjgl.system.MemoryUtil;
 
@@ -46,7 +46,8 @@ public final class LightBuffer
     static final int LIGHT_BYTES = 112;     // 7 × vec4 (GLSL contract v2)
     private static final int CAPACITY = HEADER_BYTES + MAX_LIGHTS * LIGHT_BYTES;
 
-    private static int ssbo = 0;
+    private static final LightBlock BLOCK = new LightBlock("IrliteLights", GL43.GL_SHADER_STORAGE_BUFFER, BINDING);
+
     private static ByteBuffer scratch = null;
     private static boolean initialized = false;
     private static int count = 0;
@@ -64,10 +65,7 @@ public final class LightBuffer
             return;
         }
 
-        ssbo = GL15.glGenBuffers();
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, ssbo);
-        GL15.glBufferData(GL43.GL_SHADER_STORAGE_BUFFER, CAPACITY, GL15.GL_DYNAMIC_DRAW);
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
+        BLOCK.allocate(CAPACITY);
 
         scratch = MemoryUtil.memAlloc(CAPACITY);
 
@@ -175,9 +173,8 @@ public final class LightBuffer
         scratch.position(0);
         scratch.limit(used);
 
-        GL30.glBindBufferBase(GL43.GL_SHADER_STORAGE_BUFFER, BINDING, ssbo);
-        GL15.glBufferSubData(GL43.GL_SHADER_STORAGE_BUFFER, 0L, scratch);
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
+        BLOCK.bind();
+        BLOCK.write(0L, scratch);
 
         scratch.clear();
     }
@@ -198,11 +195,9 @@ public final class LightBuffer
         scratch.position(0);
         scratch.limit(used);
 
-        // BindBufferBase also sets the generic target used by BufferSubData.
-        GL30.glBindBufferBase(GL43.GL_SHADER_STORAGE_BUFFER, BINDING, ssbo);
-        LightProfilesBuffer.prepare(count);
-        GL15.glBufferSubData(GL43.GL_SHADER_STORAGE_BUFFER, 0L, scratch);
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
+        BLOCK.bind();
+        LightProfilesBuffer.prepare(BLOCK, count);
+        BLOCK.write(0L, scratch);
 
         uploadedLightCount = count;
         scratch.clear();
@@ -230,16 +225,12 @@ public final class LightBuffer
     /** GL name of the light SSBO, or 0 before the first upload. */
     public static int glId()
     {
-        return ssbo;
+        return BLOCK.glId();
     }
 
     public static void delete()
     {
-        if (ssbo != 0)
-        {
-            GL15.glDeleteBuffers(ssbo);
-            ssbo = 0;
-        }
+        BLOCK.delete();
 
         if (scratch != null)
         {

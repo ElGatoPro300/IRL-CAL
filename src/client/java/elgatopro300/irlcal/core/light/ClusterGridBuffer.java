@@ -1,10 +1,10 @@
 package elgatopro300.irlcal.core.light;
 
+import elgatopro300.irlcal.core.gpu.LightBlock;
+
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL43;
 import org.lwjgl.system.MemoryUtil;
 
@@ -84,7 +84,8 @@ public final class ClusterGridBuffer
     // grid's quantisation so a light never under-covers the tile a fragment lands in.
     private static final int TILE_SLACK = 1;
 
-    private static int ssbo = 0;
+    private static final LightBlock BLOCK = new LightBlock("IrliteCluster", GL43.GL_SHADER_STORAGE_BUFFER, BINDING);
+
     private static ByteBuffer scratch = null;
     /** Cached IntBuffer view over the wide region of {@link #scratch} (created
      *  once in init — a per-frame asIntBuffer() would allocate in the frame path). */
@@ -143,10 +144,7 @@ public final class ClusterGridBuffer
             return;
         }
 
-        ssbo = GL15.glGenBuffers();
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, ssbo);
-        GL15.glBufferData(GL43.GL_SHADER_STORAGE_BUFFER, CAPACITY, GL15.GL_DYNAMIC_DRAW);
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
+        BLOCK.allocate(CAPACITY);
 
         scratch = MemoryUtil.memAlloc(CAPACITY);
         scratch.position(HEADER_BYTES + MASK_BYTES);
@@ -408,9 +406,8 @@ public final class ClusterGridBuffer
         scratch.position(scratch.position() + wideInts * Integer.BYTES);
         scratch.flip();
 
-        GL30.glBindBufferBase(GL43.GL_SHADER_STORAGE_BUFFER, BINDING, ssbo);
-        GL15.glBufferSubData(GL43.GL_SHADER_STORAGE_BUFFER, 0L, scratch);
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
+        BLOCK.bind();
+        BLOCK.write(0L, scratch);
 
         scratch.clear();
     }
@@ -438,7 +435,7 @@ public final class ClusterGridBuffer
         begin();
         init();
 
-        GL30.glBindBufferBase(GL43.GL_SHADER_STORAGE_BUFFER, BINDING, ssbo);
+        BLOCK.bind();
 
         if (lastUploadState != STATE_EMPTY)
         {
@@ -446,29 +443,23 @@ public final class ClusterGridBuffer
             scratch.putInt(GRID_X).putInt(GRID_Y).putInt(0).putInt(0);
             scratch.flip();
 
-            GL15.glBufferSubData(GL43.GL_SHADER_STORAGE_BUFFER, 0L, scratch);
+            BLOCK.write(0L, scratch);
 
             scratch.clear();
             lastUploadState = STATE_EMPTY;
         }
-
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
     }
 
     /** GL name of the cluster grid SSBO, or 0 before the first upload. */
     public static int glId()
     {
-        return ssbo;
+        return BLOCK.glId();
     }
 
     public static void delete()
     {
         begin();
-        if (ssbo != 0)
-        {
-            GL15.glDeleteBuffers(ssbo);
-            ssbo = 0;
-        }
+        BLOCK.delete();
 
         if (scratch != null)
         {

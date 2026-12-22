@@ -31,7 +31,7 @@ public final class LightFramePipeline
         irisCapturedThisFrame = false;
         frameTickDelta = tickDelta;
 
-        if (!LightBackendGate.openGl())
+        if (!LightBackendGate.available())
         {
             return;
         }
@@ -69,7 +69,7 @@ public final class LightFramePipeline
     /** Uploads pending SSBO light state after the current frame camera updates. */
     public static void upload()
     {
-        if (!LightBackendGate.openGl())
+        if (!LightBackendGate.available())
         {
             return;
         }
@@ -82,7 +82,7 @@ public final class LightFramePipeline
     /** Captures Iris gbuffer matrices for cluster culling and the 3D editor gizmo/guides. */
     public static void captureMatrices(Matrix4f modelView, Matrix4f projection)
     {
-        if (!LightBackendGate.openGl())
+        if (!LightBackendGate.available())
         {
             return;
         }
@@ -95,7 +95,7 @@ public final class LightFramePipeline
     /** Captures fallback camera matrices when Iris gbuffer capture did not run (shaders off). */
     public static void captureFallback(Matrix4f modelView, Matrix4f projection)
     {
-        if (!irisCapturedThisFrame && LightBackendGate.openGl())
+        if (!irisCapturedThisFrame && LightBackendGate.available())
         {
             LightGizmo.INSTANCE.captureMatrices(modelView, projection);
         }

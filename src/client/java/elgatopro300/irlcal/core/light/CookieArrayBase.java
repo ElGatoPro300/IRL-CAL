@@ -1,5 +1,8 @@
 package elgatopro300.irlcal.core.light;
 
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.gpu.NativeMask;
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.core.platform.NativeImageResize;
 
 import org.lwjgl.opengl.GL11;
@@ -39,6 +42,7 @@ public abstract class CookieArrayBase
     /** Array depth: distinct cookie layers the texture is allocated with. */
     private final int layerCount;
 
+    private NativeMask nativeMask;
     private int glTextureId = 0;
     private boolean initialized = false;
 
@@ -128,6 +132,20 @@ public abstract class CookieArrayBase
      *  then restore the prior state.</p> */
     protected final void uploadLayer(ByteBuffer pixels, int layer)
     {
+        NativeLightBackend backend = CalRenderBackend.nativeBackend();
+
+        if (backend != null)
+        {
+            if (this.nativeMask == null)
+            {
+                this.nativeMask = backend.createMask("irl_cookieArray", RES, this.layerCount, false);
+            }
+
+            this.nativeMask.upload(layer, pixels);
+
+            return;
+        }
+
         int prevTex = GL11.glGetInteger(GL30.GL_TEXTURE_BINDING_2D_ARRAY);
         int prevPbo = GL11.glGetInteger(GL21.GL_PIXEL_UNPACK_BUFFER_BINDING);
         int prevAlign = GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT);
@@ -191,6 +209,12 @@ public abstract class CookieArrayBase
      *  Subclasses that keep a resolve cache should clear it around this. */
     protected final void deleteTexture()
     {
+        if (this.nativeMask != null)
+        {
+            this.nativeMask.close();
+            this.nativeMask = null;
+        }
+
         if (initialized)
         {
             GL11.glDeleteTextures(glTextureId);

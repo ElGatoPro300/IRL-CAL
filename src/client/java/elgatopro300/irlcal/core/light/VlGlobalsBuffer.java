@@ -1,7 +1,7 @@
 package elgatopro300.irlcal.core.light;
 
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL30;
+import elgatopro300.irlcal.core.gpu.LightBlock;
+
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.system.MemoryUtil;
 
@@ -45,7 +45,8 @@ public final class VlGlobalsBuffer
      *  no vlG at all, so the shader must not read the surface knobs off bit7. */
     private static final int FLAG_SURFACE_VALID = 1 << 14;
 
-    private static int ubo = 0;
+    private static final LightBlock BLOCK = new LightBlock("IrliteVlGlobals", GL31.GL_UNIFORM_BUFFER, BINDING);
+
     private static ByteBuffer scratch = null;
     private static boolean initialized = false;
 
@@ -112,10 +113,7 @@ public final class VlGlobalsBuffer
             return;
         }
 
-        ubo = GL15.glGenBuffers();
-        GL15.glBindBuffer(GL31.GL_UNIFORM_BUFFER, ubo);
-        GL15.glBufferData(GL31.GL_UNIFORM_BUFFER, CAPACITY, GL15.GL_DYNAMIC_DRAW);
-        GL15.glBindBuffer(GL31.GL_UNIFORM_BUFFER, 0);
+        BLOCK.allocate(CAPACITY);
 
         scratch = MemoryUtil.memAlloc(CAPACITY);
 
@@ -211,24 +209,19 @@ public final class VlGlobalsBuffer
 
         frameIndex = (frameIndex + 1) & 4095;   // one tick per upload = per frame
 
-        GL30.glBindBufferBase(GL31.GL_UNIFORM_BUFFER, BINDING, ubo);
-        GL15.glBufferSubData(GL31.GL_UNIFORM_BUFFER, 0L, scratch);
-        GL15.glBindBuffer(GL31.GL_UNIFORM_BUFFER, 0);
+        BLOCK.bind();
+        BLOCK.write(0L, scratch);
     }
 
     /** GL name of the VL globals UBO, or 0 before the first upload. */
     public static int glId()
     {
-        return ubo;
+        return BLOCK.glId();
     }
 
     public static void delete()
     {
-        if (ubo != 0)
-        {
-            GL15.glDeleteBuffers(ubo);
-            ubo = 0;
-        }
+        BLOCK.delete();
 
         if (scratch != null)
         {

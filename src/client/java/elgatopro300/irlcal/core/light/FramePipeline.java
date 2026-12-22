@@ -1,6 +1,8 @@
 package elgatopro300.irlcal.core.light;
 
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
 import elgatopro300.irlcal.core.light.shadow.ShadowBaker;
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.core.platform.NativeFrame;
 
 import net.minecraft.client.MinecraftClient;
@@ -110,6 +112,13 @@ public final class FramePipeline
 
         dormant = false;
 
+        NativeLightBackend backend = CalRenderBackend.nativeBackend();
+
+        if (backend != null)
+        {
+            BlueNoiseTexture.uploadNative(backend);
+        }
+
         MinecraftClient mc = MinecraftClient.getInstance();
         ClientWorld world = mc.world;
         Camera camera = NativeFrame.camera(mc);
@@ -132,7 +141,11 @@ public final class FramePipeline
         {
             NativeFrame.prepare(mc, world, camera);
         }
-        ShadowBaker.bake(world, cameraPos, cameraForward, tickDelta);
+
+        if (backend == null)
+        {
+            ShadowBaker.bake(world, cameraPos, cameraForward, tickDelta);
+        }
 
         // The camera-relative SSBO upload is DEFERRED to uploadIfPending(), invoked by
         // the per-mod mixin just after this frame's Camera.update. Collect + bake stay

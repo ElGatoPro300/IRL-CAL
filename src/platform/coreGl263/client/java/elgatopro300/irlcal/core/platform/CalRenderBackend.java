@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.core.platform;
 
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.device.GpuDevice;
 
@@ -21,5 +23,11 @@ public final class CalRenderBackend
         GpuDevice device = RenderSystem.tryGetDevice();
 
         return device != null && OPENGL.equalsIgnoreCase(device.getDeviceInfo().backendName());
+    }
+
+    /** This Minecraft line has no lighting backend other than OpenGL. */
+    public static NativeLightBackend nativeBackend()
+    {
+        return null;
     }
 }

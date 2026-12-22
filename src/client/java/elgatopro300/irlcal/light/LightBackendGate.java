@@ -7,9 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Single gate in front of every OpenGL entry point of IRL CAL. When Minecraft
- * renders with another backend (Vulkan, the 26.4 default) lighting, shadows,
- * gizmos and flares stay off; lights can still be created, edited and saved.
+ * Single gate in front of the rendering entry points of IRL CAL. Lights are
+ * drawn with OpenGL or with the native backend of the platform (Vulkan on
+ * 26.4); on any other backend they can still be created, edited and saved.
  */
 public final class LightBackendGate
 {
@@ -23,10 +23,16 @@ public final class LightBackendGate
     {
     }
 
-    /** True when IRL CAL may issue OpenGL work. Logs once when it may not. */
+    /** True when IRL CAL may issue OpenGL work of its own. */
     public static boolean openGl()
     {
-        if (CalRenderBackend.isOpenGl())
+        return CalRenderBackend.isOpenGl();
+    }
+
+    /** True when lights can be drawn, on OpenGL or on a native backend. Logs once when they can not. */
+    public static boolean available()
+    {
+        if (openGl() || CalRenderBackend.nativeBackend() != null)
         {
             return true;
         }
@@ -34,7 +40,7 @@ public final class LightBackendGate
         if (!warned)
         {
             warned = true;
-            LOG.warn("Minecraft is not rendering with OpenGL; IRL CAL lighting stays disabled (lights can still be edited)");
+            LOG.warn("IRL CAL can not draw with this graphics backend; lighting stays disabled (lights can still be edited)");
         }
 
         return false;

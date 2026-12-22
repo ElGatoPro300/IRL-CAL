@@ -1,5 +1,8 @@
 package elgatopro300.irlcal.core.platform;
 
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.platform.vulkan.VulkanLightBackend;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.device.GpuDevice;
 
@@ -11,6 +14,9 @@ public final class CalRenderBackend
 {
     private static final String OPENGL = "OpenGL";
 
+    private static GpuDevice probedDevice;
+    private static NativeLightBackend nativeBackend;
+
     private CalRenderBackend()
     {
     }
@@ -21,5 +27,19 @@ public final class CalRenderBackend
         GpuDevice device = RenderSystem.tryGetDevice();
 
         return device != null && OPENGL.equalsIgnoreCase(device.getDeviceInfo().backendName());
+    }
+
+    /** The Vulkan lighting backend, or null while Minecraft renders with OpenGL or has no device yet. */
+    public static NativeLightBackend nativeBackend()
+    {
+        GpuDevice device = RenderSystem.tryGetDevice();
+
+        if (device != probedDevice)
+        {
+            probedDevice = device;
+            nativeBackend = device == null || isOpenGl() ? null : new VulkanLightBackend();
+        }
+
+        return nativeBackend;
     }
 }

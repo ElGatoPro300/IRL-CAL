@@ -117,16 +117,19 @@ public class CALLightsClient implements ClientModInitializer
 
             if (!LightBackendGate.openGl())
             {
-                LOGGER.info("Skipping the IRL CAL gizmo and cookie array: they need the OpenGL graphics API.");
-
-                return;
+                LOGGER.info("Skipping the IRL CAL gizmo: it needs the OpenGL graphics API.");
+            }
+            else
+            {
+                LOGGER.info("Initializing IRL CAL 3D Gizmo...");
+                LightGizmo.INSTANCE.init();
             }
 
-            LOGGER.info("Initializing IRL CAL 3D Gizmo...");
-            LightGizmo.INSTANCE.init();
-
-            LOGGER.info("Initializing IRL CAL cookie array...");
-            CookieArray.init();
+            if (LightBackendGate.available())
+            {
+                LOGGER.info("Initializing IRL CAL cookie array...");
+                CookieArray.init();
+            }
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client ->
@@ -151,7 +154,7 @@ public class CALLightsClient implements ClientModInitializer
                 {
                     CalPlatform.setScreen(new EditorScreen(this.sessionState));
 
-                    if (!LightBackendGate.openGl())
+                    if (!LightBackendGate.available())
                     {
                         LightBackendGate.notifyPlayer();
                     }
@@ -231,7 +234,7 @@ public class CALLightsClient implements ClientModInitializer
 
         this.backendNoticeWorld = world;
 
-        if (!LightBackendGate.openGl())
+        if (!LightBackendGate.available())
         {
             LightBackendGate.notifyPlayer();
         }

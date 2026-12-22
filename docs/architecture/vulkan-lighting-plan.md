@@ -1,6 +1,6 @@
 # Stage C — Native Vulkan lighting on Minecraft 26.4
 
-Status: **C0 done (2026-12-22), result: go. C1–C5 not started**. Follows Stages A and B of
+Status: **C0 and C2 done (2026-12-22). C1 and C3–C5 pending**. Follows Stages A and B of
 [mc-26.4-port-plan.md](mc-26.4-port-plan.md).
 
 Everything below comes from reading Minecraft 26.4, Iris 1.12.5+26.4.1, BBS CML
@@ -146,17 +146,22 @@ Port `GlDraw`, the gizmo passes, light guides and flares to RenderPearl
 pipelines. Independent of Iris and of C0. **Result:** the editor is fully
 usable on Vulkan, and shaders off still shows guides and gizmo.
 
-#### C2 — Lights without shadows
+#### C2 — Lights without shadows (done)
 
-- Light, cluster and globals buffers with real data.
-- Blue noise as a normal 2D texture.
-- Cookies through our own array `IrisImage`; until it works, compile with
-  `IRLITE_COOKIE` off.
-- Split `LightBackendGate` into capabilities (overlays, lights, shadows), so
-  each stage enables only what works. Update the player notice in all 22
-  languages to say what is missing.
+- `NativeLightBackend` (common) is the seam; `core/platform/vulkan` in
+  `coreGl264` implements it. `LightBlock` hides OpenGL or native storage from
+  the light, cluster, globals and profile buffers.
+- Cookies use our own layered texture (`LayeredTexture`), blue noise a tiled
+  one-layer mask. Shadow samplers get cleared placeholders, and the
+  `imageCubeArray` device feature is enabled, so the patched pack loads
+  **unmodified**: no define had to be turned off.
+- `LightBackendGate.available()` means "lights can be drawn";
+  `LightBackendGate.openGl()` still guards what is not ported.
 
-**Result:** diffuse, specular, outline and volumetric light, no shadows.
+**Result:** a fixed scene with a point, a spot with cookie, an area light and
+an unshadowed point looks the same on Vulkan and OpenGL (cookie, clusters and
+volumetrics included), with and without BBS CML. Tested with Complementary
+Reimagined on one NVIDIA GPU, without validation layers.
 
 #### C3 — Shadows
 

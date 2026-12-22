@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.core.light;
 
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.gpu.NativeMask;
 import elgatopro300.irlcal.core.platform.NativeGl;
 
 import org.lwjgl.opengl.GL11;
@@ -33,6 +35,7 @@ public final class BlueNoiseTexture
 
     private static final String RESOURCE = "/assets/cal/blue_noise_128.raw";
 
+    private static NativeMask nativeMask;
     private static int texId = 0;
     private static boolean attempted = false;
 
@@ -50,6 +53,37 @@ public final class BlueNoiseTexture
             create();
         }
         return texId;
+    }
+
+    /** Uploads the pattern to the native backend, once. */
+    public static void uploadNative(NativeLightBackend backend)
+    {
+        if (attempted)
+        {
+            return;
+        }
+
+        attempted = true;
+
+        byte[] raw = readResource();
+
+        if (raw == null)
+        {
+            return;
+        }
+
+        ByteBuffer pixels = MemoryUtil.memAlloc(raw.length);
+
+        try
+        {
+            pixels.put(raw).flip();
+            nativeMask = backend.createMask("irl_blueNoise", RES, 0, true);
+            nativeMask.upload(0, pixels);
+        }
+        finally
+        {
+            MemoryUtil.memFree(pixels);
+        }
     }
 
     private static void create()
@@ -134,6 +168,12 @@ public final class BlueNoiseTexture
      *  binding cache drops the id — see SpotShadowPyramid.delete(). */
     public static void delete()
     {
+        if (nativeMask != null)
+        {
+            nativeMask.close();
+            nativeMask = null;
+        }
+
         if (texId != 0)
         {
             NativeGl._deleteTexture(texId);

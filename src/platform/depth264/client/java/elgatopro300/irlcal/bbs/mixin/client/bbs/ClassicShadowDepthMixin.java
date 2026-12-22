@@ -18,7 +18,7 @@ import org.lwjgl.opengl.GL11;
 @Mixin(value = ImmediateDraw.class, remap = false)
 public class ClassicShadowDepthMixin
 {
-    @Inject(method = "applyDepthStencil", at = @At("TAIL"))
+    @Inject(method = "applyDepthStencil", at = @At("TAIL"), require = 0)
     private static void irlite$classicCasterDepth(CallbackInfo callback)
     {
         GlStateManager state = GlStates.current();
