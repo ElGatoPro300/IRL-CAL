@@ -52,6 +52,10 @@ public class SettingsEngineTabs
             () -> LightConfig.surfaceSpecularIntensity
         ));
         this.surfaceTracks.add(new TrackpadBinding(
+            new UITrackpad(UIKeys.SURFACE_TRANSLUCENCY, LightConfig.surfaceTranslucency, 0F, 2F, val -> LightConfig.surfaceTranslucency = val).setArrowStep(0.05F),
+            () -> LightConfig.surfaceTranslucency
+        ));
+        this.surfaceTracks.add(new TrackpadBinding(
             new UITrackpad(UIKeys.SURFACE_TOON_BANDS, LightConfig.toonBands, 2F, 8F, val -> LightConfig.toonBands = Math.round(val)).setArrowStep(1F),
             () -> LightConfig.toonBands
         ));

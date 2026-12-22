@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Sombreado Toon",
     "cal.ui.surface_toon_bands": "Bandas Toon",
     "cal.ui.surface_toon_smooth": "Suavizado Toon",
+    "cal.ui.surface_translucency": "Luz a través de modelos",
     "cal.ui.target_all": "TODOS",
     "cal.ui.target_blocks": "BLOQUES",
     "cal.ui.target_entities": "ENTIDADES",

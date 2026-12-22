@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Dibuja sobre la imagen final los destellos de lente configurados en cada luz. Funciona con cualquier paquete de sombreadores y también sin ninguno.",
     "irlights.config.lighting.specular": "Reflejos especulares",
     "irlights.config.lighting.specular-comment": "Activa los reflejos brillantes de IRLights usando el modelo de reflexión del paquete de shaders.",
+    "irlights.config.lighting.translucency": "Luz a través de modelos translúcidos",
+    "irlights.config.lighting.translucency-comment": "Cuánta luz atraviesa un modelo translúcido e ilumina su frente con el color del modelo. También mantiene sus reflejos intensos con poca opacidad. 0 lo desactiva.",
     "irlights.config.lighting.specular_intensity": "Intensidad de reflejos",
     "irlights.config.lighting.specular_intensity-comment": "Multiplicador de brillo especular. 0 oculta los reflejos pero no reduce el coste; deshabilite los reflejos especulares para omitir ese trabajo de renderizado.",
     "irlights.config.lighting.title": "Iluminación",

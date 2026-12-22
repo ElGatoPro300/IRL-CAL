@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "카툰 셰이딩",
     "cal.ui.surface_toon_bands": "명암 단계",
     "cal.ui.surface_toon_smooth": "단계 부드러움",
+    "cal.ui.surface_translucency": "모델 투과광",
     "cal.ui.target_all": "전체",
     "cal.ui.target_blocks": "블록",
     "cal.ui.target_entities": "엔티티",

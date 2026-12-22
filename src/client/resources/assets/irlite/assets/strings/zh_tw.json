@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "在最終畫面上繪製每個光源設定的鏡頭光暈。適用於任何著色器包，不使用著色器包時也能運作。",
     "irlights.config.lighting.specular": "鏡面反射",
     "irlights.config.lighting.specular-comment": "使用著色器包反射模型啟用 IRLight 的光澤反射。",
+    "irlights.config.lighting.translucency": "透過半透明模型的光",
+    "irlights.config.lighting.translucency-comment": "有多少光線穿過半透明模型，並以模型的顏色照亮其正面。同時在低不透明度下保持反光明亮。0 為關閉。",
     "irlights.config.lighting.specular_intensity": "反射強度",
     "irlights.config.lighting.specular_intensity-comment": "鏡面亮度的乘數。 0 隱藏反射但不降低成本；停用鏡面反射以跳過渲染工作。",
     "irlights.config.lighting.title": "照明",

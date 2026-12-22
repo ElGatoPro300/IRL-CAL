@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Сел-шейдинг (Toon)",
     "cal.ui.surface_toon_bands": "Ступени Toon",
     "cal.ui.surface_toon_smooth": "Сглаживание Toon",
+    "cal.ui.surface_translucency": "Свет сквозь модели",
     "cal.ui.target_all": "ВСЕ",
     "cal.ui.target_blocks": "БЛОКИ",
     "cal.ui.target_entities": "СУЩНОСТИ",

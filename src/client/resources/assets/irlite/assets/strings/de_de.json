@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Zeichnet die bei jedem Licht eingestellten Blendenflecke über das fertige Bild. Funktioniert mit jedem Shaderpack und auch ohne.",
     "irlights.config.lighting.specular": "Spiegelreflexionen",
     "irlights.config.lighting.specular-comment": "Aktivieren Sie glänzende Reflexionen von IRLights mithilfe des Shaderpack-Reflexionsmodells.",
+    "irlights.config.lighting.translucency": "Licht durch durchscheinende Modelle",
+    "irlights.config.lighting.translucency-comment": "Wie viel Licht ein durchscheinendes Modell durchdringt und seine Vorderseite in der Farbe des Modells aufleuchten lässt. Hält auch Spiegelungen bei geringer Deckkraft hell. 0 schaltet es aus.",
     "irlights.config.lighting.specular_intensity": "Reflexionsintensität",
     "irlights.config.lighting.specular_intensity-comment": "Multiplikator für Spiegelhelligkeit. 0 verbirgt Reflexionen, senkt aber nicht die Kosten; Deaktivieren Sie Spiegelreflexionen, um diese Renderarbeit zu überspringen.",
     "irlights.config.lighting.title": "Beleuchtung",

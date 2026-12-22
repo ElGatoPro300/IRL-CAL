@@ -76,6 +76,7 @@ public class IrlightsAddon implements BBSAddonMod
         IrliteConfig.values().intensity = builder.getFloat("intensity", old.getFloat("intensity", 1F), 0F, 4F);
         IrliteConfig.values().specular = builder.getBoolean("specular", old.getBool("specular", true));
         IrliteConfig.values().specularIntensity = builder.getFloat("specular_intensity", old.getFloat("specular_intensity", 1F), 0F, 4F);
+        IrliteConfig.values().translucency = builder.getFloat("translucency", old.getFloat("translucency", 1F), 0F, 2F);
         IrliteConfig.values().toon = builder.getBoolean("toon", old.getBool("toon", false));
         IrliteConfig.values().toonBands = builder.getInt("toon_bands", old.getInt("toon_bands", 3), 2, 8);
         IrliteConfig.values().toonSmooth = builder.getFloat("toon_smooth", old.getFloat("toon_smooth", 0.10F), 0F, 0.5F);

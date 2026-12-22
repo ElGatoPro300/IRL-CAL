@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "ہر روشنی کے لیے مقرر کردہ لینز فلیئرز کو مکمل تصویر کے اوپر بناتا ہے۔ کسی بھی شیڈرپیک کے ساتھ اور اس کے بغیر بھی کام کرتا ہے۔",
     "irlights.config.lighting.specular": "مخصوص مظاہر",
     "irlights.config.lighting.specular-comment": "شیڈرپیک ریفلیکشن ماڈل کا استعمال کرتے ہوئے IRLlights سے چمکدار عکاسی کو فعال کریں۔",
+    "irlights.config.lighting.translucency": "نیم شفاف ماڈلز سے گزرتی روشنی",
+    "irlights.config.lighting.translucency-comment": "کتنی روشنی نیم شفاف ماڈل سے گزر کر اس کے سامنے والے حصے کو ماڈل کے رنگ سے روشن کرتی ہے۔ کم دھندلاپن پر عکس بھی روشن رکھتی ہے۔ 0 اسے بند کرتا ہے۔",
     "irlights.config.lighting.specular_intensity": "عکاسی کی شدت",
     "irlights.config.lighting.specular_intensity-comment": "مخصوص چمک کے لیے ضرب۔ 0 عکاسی کو چھپاتا ہے لیکن لاگت کو کم نہیں کرتا ہے۔ اس رینڈرنگ کے کام کو چھوڑنے کے لیے مخصوص عکاسی کو غیر فعال کریں۔",
     "irlights.config.lighting.title": "لائٹنگ",

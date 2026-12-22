@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Menggambar kilau lensa yang diatur pada setiap cahaya di atas gambar akhir. Berfungsi dengan shaderpack apa pun maupun tanpa shaderpack.",
     "irlights.config.lighting.specular": "Refleksi specular",
     "irlights.config.lighting.specular-comment": "Aktifkan pantulan mengkilap dari IRLights menggunakan model refleksi shaderpack.",
+    "irlights.config.lighting.translucency": "Cahaya menembus model tembus cahaya",
+    "irlights.config.lighting.translucency-comment": "Seberapa banyak cahaya menembus model tembus cahaya dan menerangi bagian depannya dengan warna model. Pantulannya juga tetap terang saat opasitas rendah. 0 menonaktifkannya.",
     "irlights.config.lighting.specular_intensity": "Intensitas refleksi",
     "irlights.config.lighting.specular_intensity-comment": "Pengganda untuk kecerahan specular. 0 menyembunyikan pantulan tetapi tidak mengurangi biaya; nonaktifkan refleksi specular untuk melewati pekerjaan rendering itu.",
     "irlights.config.lighting.title": "Pencahayaan",

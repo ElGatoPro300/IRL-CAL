@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "מצייר מעל התמונה הסופית את השתקפויות העדשה שהוגדרו לכל אור. עובד עם כל shaderpack וגם בלעדיו.",
     "irlights.config.lighting.specular": "השתקפויות ספקולריות",
     "irlights.config.lighting.specular-comment": "אפשר השתקפויות מבריקות מ-IRLights באמצעות מודל ההשתקפות של shaderpack.",
+    "irlights.config.lighting.translucency": "אור דרך מודלים שקופים למחצה",
+    "irlights.config.lighting.translucency-comment": "כמה אור עובר דרך מודל שקוף למחצה ומאיר את חזיתו בצבע המודל. גם שומר על השתקפויות בהירות באטימות נמוכה. 0 מכבה.",
     "irlights.config.lighting.specular_intensity": "עוצמת השתקפות",
     "irlights.config.lighting.specular_intensity-comment": "מכפיל עבור בהירות מרהיבה. 0 מסתיר השתקפויות אך אינו מפחית עלות; השבת השתקפויות ספקולריות כדי לדלג על עבודת העיבוד.",
     "irlights.config.lighting.title": "תאורה",

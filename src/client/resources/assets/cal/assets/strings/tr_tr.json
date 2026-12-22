@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Çizgi Film Gölgelendirme",
     "cal.ui.surface_toon_bands": "Parlaklık Bantları",
     "cal.ui.surface_toon_smooth": "Bant Yumuşatma",
+    "cal.ui.surface_translucency": "Modellerden Geçen Işık",
     "cal.ui.target_all": "TÜMÜ",
     "cal.ui.target_blocks": "BLOKLAR",
     "cal.ui.target_entities": "VARLIKLAR",

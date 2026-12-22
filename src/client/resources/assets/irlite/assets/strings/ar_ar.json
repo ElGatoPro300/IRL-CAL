@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "يرسم توهجات العدسة المضبوطة لكل ضوء فوق الصورة النهائية. يعمل مع أي Shaderpack وبدونه.",
     "irlights.config.lighting.specular": "تأملات براق",
     "irlights.config.lighting.specular-comment": "تمكين الانعكاسات اللامعة من IRLights باستخدام نموذج الانعكاس Shaderpack.",
+    "irlights.config.lighting.translucency": "الضوء عبر النماذج شبه الشفافة",
+    "irlights.config.lighting.translucency-comment": "مقدار الضوء الذي يعبر النموذج شبه الشفاف ويضيء واجهته بلون النموذج. كما يحافظ على سطوع الانعكاسات عند العتامة المنخفضة. القيمة 0 توقفه.",
     "irlights.config.lighting.specular_intensity": "شدة الانعكاس",
     "irlights.config.lighting.specular_intensity-comment": "مضاعف للسطوع براق. 0 يخفي الانعكاسات لكنه لا يقلل التكلفة؛ قم بتعطيل الانعكاسات المرآوية لتخطي عمل العرض هذا.",
     "irlights.config.lighting.title": "الإضاءة",

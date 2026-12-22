@@ -27,6 +27,11 @@ const int colortex15Format = RGBA32F;           // full res    | LoD combined de
 #if !defined INCLUDE_IRLITE_LIGHTS
 #define INCLUDE_IRLITE_LIGHTS
 
+// Opaque surfaces are lit in the deferred pass and translucent models while they are drawn.
+#if defined PROGRAM_DEFERRED4 || defined IRLITE_FORWARD_PASS
+#define IRLITE_SURFACE_HOST
+#endif
+
 /* IRLite lights for Photon (by SixthSurge) - SSBO binding 7 (mirrors LightBuffer.java std430); surface half hooks d4_deferred_shading (PROGRAM_DEFERRED4), volumetric half hooks the quarter-res c0_vl (PROGRAM_COMPOSITE0). */
 
 // ---- options (exposed in the IRLite shader settings screen) ----
@@ -146,7 +151,7 @@ layout(std140, binding = 7) uniform IrliteVlGlobals
     uvec4 irlite_vlC;  // x stepMax, y shadowStride, z noiseStride, w flags (bit0 VL shadows, bit1 noise, bit2 blueNoise, bit3 ditherTemporal, bit4 clusterCull, bit5 hiZSkip, bit6 bilateralUpsample, bit7 GLOBALS VALID, bit8 outline, bit9 outlineFront, bit10 outlineGlow, bits11-12 outlineTarget, bit13 surface/outline shadows DISABLED, bit14 SURFACE VALID, bit15 diffuse, bit16 specular, bit17 toon)
     vec4 irlite_vlD;   // x noiseMorph (0 = morph off, drift only), y bilateral depth sigma in blocks (0 = default), z/w reserved (written as 0)
     vec4 irlite_vlE;   // outline: x strength, y fresnelPower, z back, w frontStrength
-    vec4 irlite_vlF;   // x outline glowStrength, y outline pixelSize (int-valued float), z irlShadowVisibility light size (penumbra width), w reserved (written as 0)
+    vec4 irlite_vlF;   // x outline glowStrength, y outline pixelSize (int-valued float), z irlShadowVisibility light size (penumbra width), w light through translucent models
     vec4 irlite_vlG;   // surface: x master intensity (diffuse, specular, outline), y specular intensity, z toon bands (int-valued float), w toon smoothing
 };
 
@@ -233,6 +238,22 @@ bool irlite_matchesOutlineReplay(uvec4 meta, uint replay) {
 // Their `// [..]` option annotations were stripped so no value already persisted
 // in <pack>.txt can still bind to them once they leave every screen.
 #define IRLITE_SHADOW_SIZE_LIVE (IRLITE_GLOBALS_OK ? irlite_vlF.z : IRLITE_SHADOW_SIZE)
+
+// Light through translucent models: 0 turns it off, which is also what a mod without this value writes.
+#define IRLITE_TRANSLUCENCY_LIVE (IRLITE_GLOBALS_OK ? irlite_vlF.w : 1.0)
+
+// Share of the light behind a translucent surface that reaches its front, where its color tints it.
+float irlite_through(float opacity)
+{
+    return IRLITE_TRANSLUCENCY_LIVE * clamp(2.0 * (1.0 - opacity), 0.0, 1.0);
+}
+
+// Blending dims a highlight as much as the surface, but clear materials shine like solid ones.
+float irlite_sheen(float opacity)
+{
+    float a = clamp(opacity, 0.0, 1.0);
+    return 1.0 + min(IRLITE_TRANSLUCENCY_LIVE, 1.0) * (2.0 - 3.0 * a + a * a);
+}
 // bit13 is "shadows DISABLED", not enabled, so that the fail-safe direction is
 // ON: an older core that predates this bit writes it as 0, and a pack built
 // against this GLSL then keeps shadows rather than silently dropping them all.
@@ -255,7 +276,7 @@ bool irlite_matchesOutlineReplay(uvec4 meta, uint replay) {
 
 // ---- cluster grid (binding 6) вЂ” std430 mirror of ClusterGridBuffer.java; per-fragment screen-tile light mask ----
 
-#if defined IRLITE_CLUSTER && (defined PROGRAM_DEFERRED4 || defined PROGRAM_COMPOSITE0)
+#if defined IRLITE_CLUSTER && (defined IRLITE_SURFACE_HOST || defined PROGRAM_COMPOSITE0)
 layout(std430, binding = 6) buffer IrliteCluster {
     uvec4 irlite_clusterHeader;      // x=gridX, y=gridY, z=flags (1=active, 0=full-loop fallback), w=words-per-tile of the wide region (0 = legacy-only mod)
     uvec2 irlite_clusterMasks[576];  // legacy first-64-bit region (32*18 tiles, row-major ty*gridX+tx, bottom-left origin); still dual-written by the mod
@@ -313,13 +334,13 @@ uint irlite_clusterWideBase(vec2 uv)
 const float IRLITE_PI = 3.14159265;
 
 // Master-gated on IRLITE_SHADOWS so disabling shadows also removes the samplerCubeArray declaration (irl_pointEvsm) - the one construct an exotic driver could reject.
-#if defined IRLITE_SHADOWS && (defined PROGRAM_DEFERRED4 || (defined PROGRAM_COMPOSITE0 && defined IRLITE_VOLUMETRIC && defined IRLITE_VL_SHADOWS))
+#if defined IRLITE_SHADOWS && (defined IRLITE_SURFACE_HOST || (defined PROGRAM_COMPOSITE0 && defined IRLITE_VOLUMETRIC && defined IRLITE_VL_SHADOWS))
     #define IRLITE_COMPILE_SHADOWS
 #endif
 
 // gobo/cookie: spot projected mask (white passes, black blocks); independent of IRLITE_SHADOWS
 #define IRLITE_COOKIE
-#if defined IRLITE_COOKIE && (defined PROGRAM_DEFERRED4 || (defined PROGRAM_COMPOSITE0 && defined IRLITE_VOLUMETRIC))
+#if defined IRLITE_COOKIE && (defined IRLITE_SURFACE_HOST || (defined PROGRAM_COMPOSITE0 && defined IRLITE_VOLUMETRIC))
     #define IRLITE_COMPILE_COOKIE
 #endif
 
@@ -1117,8 +1138,8 @@ float irlite_pointShadow(vec3 fragWorld, vec3 normal, IrliteLight light, bool fa
 
 #endif // IRLITE_COMPILE_SHADOWS
 
-// ---- surface (PROGRAM_DEFERRED4) ----
-#ifdef PROGRAM_DEFERRED4
+// ---- surface (IRLITE_SURFACE_HOST) ----
+#ifdef IRLITE_SURFACE_HOST
 
 // Toon banding: quantize a lit factor into bands with a soft top edge, monotonic so irlShadowVisibility direction is kept.
 // Only called with toon on; bands and smoothing w arrive resolved from the UBO.
@@ -1136,6 +1157,8 @@ float irlite_toon(float x, float bands, float w)
 // compiled; the mod drives it at runtime through the globals UBO (vlC.w bit8 enable + vlE/vlF
 // knobs) so the BBS IRLights outline settings reach Photon exactly like the forward packs.
 // The numeric IRLITE_OUTLINE_* defines are the unbound fallback.
+// It compares the depth around the pixel, so only the deferred pass has it.
+#ifdef PROGRAM_DEFERRED4
 // Linear view-space depth at a texel, clamped to the rendered region (TAAU scale).
 float irlite_outlineDepth(ivec2 t)
 {
@@ -1165,11 +1188,12 @@ float irlite_outlineFactor(int ps)
     float zM = max(zC, 1.0);
     return smoothstep(0.10, 0.22, maxBehind / zM) * smoothstep(0.05, 0.12, edgeness / zM);
 }
+#endif
 
 // Diffuse + specular + outline in one SSBO pass; per-light geometry + irlShadowVisibility computed once.
 // fragWorld = camera-relative scene space; outputs Photon working space (Rec.2020) вЂ” master intensities applied at the call site.
 void irlite_lightSurface(vec3 fragWorld, vec3 normal, vec3 viewDir, Material material,
-                         bool nonTerrain, uint replay, out vec3 diffuseOut, out vec3 specularOut, out vec3 outlineOut)
+                         bool nonTerrain, uint replay, float opacity, out vec3 diffuseOut, out vec3 specularOut, out vec3 outlineOut)
 {
     vec3 n = normalize(normal);
     vec3 v = normalize(viewDir);
@@ -1189,6 +1213,7 @@ void irlite_lightSurface(vec3 fragWorld, vec3 normal, vec3 viewDir, Material mat
     bool irlToonOn = IRLITE_TOON_LIVE;
     float irlToonBands = IRLITE_SURFACE_OK ? irlite_vlG.z : float(IRLITE_TOON_BANDS);
     float irlToonSmooth = clamp(IRLITE_SURFACE_OK ? irlite_vlG.w : IRLITE_TOON_SMOOTH, 0.0, 1.0);
+    float irlThrough = nonTerrain ? irlite_through(opacity) : 0.0;
 
     float irliteEdges[6];
     for (int k = 0; k < 6; ++k) irliteEdges[k] = -1.0;
@@ -1230,16 +1255,22 @@ void irlite_lightSurface(vec3 fragWorld, vec3 normal, vec3 viewDir, Material mat
         uint flags = own ? irlite_profiles[i].c.w : irlite_vlC.w;
         bool live = own || IRLITE_GLOBALS_OK;
         uint target = live ? ((flags >> 11u) & 3u) : uint(IRLITE_OUTLINE_TARGET);
+        #ifdef PROGRAM_DEFERRED4
         bool irliteODraw = (!live || (flags & 256u) != 0u)
             && (target != 1u || nonTerrain) && (target != 2u || !nonTerrain)
             && irlite_matchesOutlineReplay(meta, replay);
+        #else
+        bool irliteODraw = false;
+        #endif
         if ((!irliteLit || (!irlDiffuseOn && !irlSpecularOn)) && !irliteODraw) continue;
         float irlOContour = 0.0, irlOBack = 0.0, irlOFrontS = 0.0, irlOStrength = 0.0;
         if (irliteODraw) {
             vec4 e = own ? irlite_profiles[i].e : irlite_vlE;
             vec4 f = own ? irlite_profiles[i].f : irlite_vlF;
             int ps = clamp(live ? int(f.y) : IRLITE_OUTLINE_PIXEL_SIZE, 1, 6);
+            #ifdef PROGRAM_DEFERRED4
             if (irliteEdges[ps - 1] < 0.0) irliteEdges[ps - 1] = irlite_outlineFactor(ps);
+            #endif
             float fres = pow(clamp(1.0 - abs(dot(n, v)), 0.0, 1.0), live ? e.y : IRLITE_OUTLINE_FRESNEL_POWER);
             float glow = live ? (((flags & 1024u) != 0u) ? f.x : 0.0) : IRLITE_OUTLINE_GLOW_S_FB;
             irlOContour = (irliteEdges[ps - 1] + glow) * fres;
@@ -1255,6 +1286,7 @@ void irlite_lightSurface(vec3 fragWorld, vec3 normal, vec3 viewDir, Material mat
 
         vec3 L = toLight / dist;
         float ndl = max(dot(n, L), 0.0);
+        float irlBack = irlThrough * max(-dot(n, L), 0.0);
 
         // Frostbite radial window (1-(d/r)^4)^2.
         float dr = dist / radius;
@@ -1300,9 +1332,11 @@ void irlite_lightSurface(vec3 fragWorld, vec3 normal, vec3 viewDir, Material mat
             #endif
             if (IRLITE_SHADOWS_LIVE)
             {
+                // a back-lit surface starts on its lit side, or it would shadow itself
+                vec3 irlShadowN = irlBack > 0.0 ? -n : n;
                 attenuation *= (light.dirType.w > 0.5)
-                    ? irlite_spotShadow(fragWorld, n, light, irlShFast)
-                    : irlite_pointShadow(fragWorld, n, light, irlShFast);
+                    ? irlite_spotShadow(fragWorld, irlShadowN, light, irlShFast)
+                    : irlite_pointShadow(fragWorld, irlShadowN, light, irlShFast);
                 if (attenuation <= 0.0) continue;
             }
         #endif
@@ -1312,7 +1346,7 @@ void irlite_lightSurface(vec3 fragWorld, vec3 normal, vec3 viewDir, Material mat
 
         if (irliteLit && irlDiffuseOn)
         {
-            float diffuse = attenuation * ndl;
+            float diffuse = attenuation * (ndl + irlBack);
             if (irlToonOn) diffuse = irlite_toon(diffuse, irlToonBands, irlToonSmooth);
             diffuseOut += lightCol * diffuse;
         }
@@ -1338,11 +1372,11 @@ void irlite_lightSurface(vec3 fragWorld, vec3 normal, vec3 viewDir, Material mat
 
     // 5x surface/energy baseline
     diffuseOut *= 5.0;
-    specularOut *= 5.0;
+    specularOut *= 5.0 * (nonTerrain ? irlite_sheen(opacity) : 1.0);
     outlineOut *= 5.0;
 }
 
-#endif // PROGRAM_DEFERRED4 (surface: toon + outline + diffuse + specular)
+#endif // IRLITE_SURFACE_HOST (surface: toon + outline + diffuse + specular)
 
 // ---- volumetric (PROGRAM_COMPOSITE0) ----
 // (bare ifdef вЂ” registers IRLITE_VOLUMETRIC with Iris; if-defined refs are not counted)
@@ -2352,6 +2386,7 @@ replace "        );\n\n        // Specular highlight\n"
             material,
             irlite_nonTerrain || irliteReplay > 0u,
             irliteReplay,
+            1.0,
             irlite_diffuse,
             irlite_specular,
             irlite_outline
@@ -2478,6 +2513,40 @@ uniform int irlite_replayId;
 >>>
 
 @file shaders/program/gbuffers_all_translucent.fsh
+after "#include \"/include/utility/space_conversion.glsl\""
+<<<
+
+// IRLite lights on translucent models; water and other blocks keep the light of the pack.
+#if defined PROGRAM_GBUFFERS_ENTITIES_TRANSLUCENT || defined PROGRAM_GBUFFERS_BLOCK_TRANSLUCENT || defined PROGRAM_GBUFFERS_HAND_WATER
+#define IRLITE_FORWARD_PASS
+#include "/include/irlite/irlite_lights.glsl"
+#endif
+>>>
+before "    // Specular highlight\n\n#if (defined WORLD_OVERWORLD || defined WORLD_END) && !defined NO_NORMAL"
+<<<
+#ifdef IRLITE_FORWARD_PASS
+    vec3 irlite_diffuse;
+    vec3 irlite_specular;
+    vec3 irlite_outline;
+    irlite_lightSurface(
+        position_scene,
+        normal,
+        -direction_world,
+        material,
+        true,
+        uint(max(irlite_replayId, 0)),
+        fragment_color.a,
+        irlite_diffuse,
+        irlite_specular,
+        irlite_outline
+    );
+    // premultiplied by the opacity, like the rest of this program
+    irlite_diffuse *= material.albedo;
+    irlite_specular *= IRLITE_SPECULAR_INTENSITY_LIVE;
+    fragment_color.rgb += (IRLITE_INTENSITY_LIVE * fragment_color.a) * (irlite_diffuse + irlite_specular);
+#endif
+
+>>>
 replace "#endif\n}\n"
 <<<
 #endif
@@ -2778,3 +2847,65 @@ replace "#version 400 compatibility\n#define WORLD_END\n"
 
 >>>
 
+@file shaders/world-1/gbuffers_entities_translucent.fsh
+after "#version 400 compatibility"
+<<<
+#extension GL_ARB_shader_storage_buffer_object : enable
+#extension GL_ARB_shading_language_420pack : enable
+>>>
+
+@file shaders/world-1/gbuffers_block_translucent.fsh
+after "#version 400 compatibility"
+<<<
+#extension GL_ARB_shader_storage_buffer_object : enable
+#extension GL_ARB_shading_language_420pack : enable
+>>>
+
+@file shaders/world-1/gbuffers_hand_water.fsh
+after "#version 400 compatibility"
+<<<
+#extension GL_ARB_shader_storage_buffer_object : enable
+#extension GL_ARB_shading_language_420pack : enable
+>>>
+
+@file shaders/world0/gbuffers_entities_translucent.fsh
+after "#version 400 compatibility"
+<<<
+#extension GL_ARB_shader_storage_buffer_object : enable
+#extension GL_ARB_shading_language_420pack : enable
+>>>
+
+@file shaders/world0/gbuffers_block_translucent.fsh
+after "#version 400 compatibility"
+<<<
+#extension GL_ARB_shader_storage_buffer_object : enable
+#extension GL_ARB_shading_language_420pack : enable
+>>>
+
+@file shaders/world0/gbuffers_hand_water.fsh
+after "#version 400 compatibility"
+<<<
+#extension GL_ARB_shader_storage_buffer_object : enable
+#extension GL_ARB_shading_language_420pack : enable
+>>>
+
+@file shaders/world1/gbuffers_entities_translucent.fsh
+after "#version 400 compatibility"
+<<<
+#extension GL_ARB_shader_storage_buffer_object : enable
+#extension GL_ARB_shading_language_420pack : enable
+>>>
+
+@file shaders/world1/gbuffers_block_translucent.fsh
+after "#version 400 compatibility"
+<<<
+#extension GL_ARB_shader_storage_buffer_object : enable
+#extension GL_ARB_shading_language_420pack : enable
+>>>
+
+@file shaders/world1/gbuffers_hand_water.fsh
+after "#version 400 compatibility"
+<<<
+#extension GL_ARB_shader_storage_buffer_object : enable
+#extension GL_ARB_shading_language_420pack : enable
+>>>

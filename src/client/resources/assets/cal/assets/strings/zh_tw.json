@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "卡通著色",
     "cal.ui.surface_toon_bands": "亮度色階",
     "cal.ui.surface_toon_smooth": "色階平滑度",
+    "cal.ui.surface_translucency": "模型透光",
     "cal.ui.target_all": "全部",
     "cal.ui.target_blocks": "方塊",
     "cal.ui.target_entities": "實體",

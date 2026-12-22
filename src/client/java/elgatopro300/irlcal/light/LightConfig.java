@@ -40,6 +40,8 @@ public final class LightConfig
     public static float surfaceIntensity = 1F;
     public static boolean surfaceSpecular = true;
     public static float surfaceSpecularIntensity = 1F;
+    /** How much light crosses translucent models, from 0 to 2. */
+    public static float surfaceTranslucency = 1F;
     public static boolean toon = false;
     public static int toonBands = 3;
     public static float toonSmooth = 0.10F;

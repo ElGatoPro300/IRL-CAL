@@ -82,6 +82,8 @@ public final class LightDriver
             LightConfig.toonSmooth()
         );
 
+        VlGlobalsBuffer.setTranslucency(LightConfig.surfaceTranslucency);
+
         VlProfiler.overrideVlGlobals();
 
         if (world == null || cameraPos == null)

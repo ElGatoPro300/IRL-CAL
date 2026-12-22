@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Bayangan Kartun",
     "cal.ui.surface_toon_bands": "Pita Kecerahan",
     "cal.ui.surface_toon_smooth": "Penghalusan Pita",
+    "cal.ui.surface_translucency": "Cahaya Menembus Model",
     "cal.ui.target_all": "SEMUA",
     "cal.ui.target_blocks": "BLOK",
     "cal.ui.target_entities": "ENTITAS",

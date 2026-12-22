@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Rajzfilm árnyékolás",
     "cal.ui.surface_toon_bands": "Fényerő-sávok",
     "cal.ui.surface_toon_smooth": "Sávsimítás",
+    "cal.ui.surface_translucency": "Fény a modelleken át",
     "cal.ui.target_all": "MIND",
     "cal.ui.target_blocks": "BLOKKOK",
     "cal.ui.target_entities": "ENTITÁSOK",

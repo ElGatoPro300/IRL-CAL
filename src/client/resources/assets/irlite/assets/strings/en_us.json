@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Draw the lens flares set on each light over the finished image. Works with any shaderpack and without one.",
     "irlights.config.lighting.specular": "Specular reflections",
     "irlights.config.lighting.specular-comment": "Enable glossy reflections from IRLights using the shaderpack reflection model.",
+    "irlights.config.lighting.translucency": "Light through translucent models",
+    "irlights.config.lighting.translucency-comment": "How much light crosses a translucent model and glows on its front with the color of the model. It also keeps its reflections bright at low opacity. 0 turns it off.",
     "irlights.config.lighting.specular_intensity": "Reflection intensity",
     "irlights.config.lighting.specular_intensity-comment": "Multiplier for specular brightness. 0 hides reflections but does not reduce cost; disable specular reflections to skip that rendering work.",
     "irlights.config.lighting.title": "Lighting",

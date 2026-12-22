@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Cieniowanie rysunkowe",
     "cal.ui.surface_toon_bands": "Pasma jasności",
     "cal.ui.surface_toon_smooth": "Wygładzanie pasm",
+    "cal.ui.surface_translucency": "Światło przez modele",
     "cal.ui.target_all": "WSZYSTKO",
     "cal.ui.target_blocks": "BLOKI",
     "cal.ui.target_entities": "BYTY",

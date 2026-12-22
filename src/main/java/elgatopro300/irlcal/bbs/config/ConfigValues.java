@@ -46,6 +46,7 @@ public final class ConfigValues
     public ValueFloat intensity;
     public ValueBoolean specular;
     public ValueFloat specularIntensity;
+    public ValueFloat translucency;
     public ValueBoolean toon;
     public ValueInt toonBands;
     public ValueFloat toonSmooth;

@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "درخشش‌های لنزِ تنظیم‌شده برای هر نور را روی تصویر نهایی رسم می‌کند. با هر Shaderpack و بدون آن کار می‌کند.",
     "irlights.config.lighting.specular": "بازتاب های چشمگیر",
     "irlights.config.lighting.specular-comment": "با استفاده از مدل بازتاب shaderpack، بازتاب‌های براق را از IRLights فعال کنید.",
+    "irlights.config.lighting.translucency": "نور از میان مدل‌های نیمه‌شفاف",
+    "irlights.config.lighting.translucency-comment": "مقدار نوری که از مدل نیمه‌شفاف می‌گذرد و جلوی آن را با رنگ مدل روشن می‌کند. بازتاب‌ها را نیز در کدری کم روشن نگه می‌دارد. مقدار 0 آن را خاموش می‌کند.",
     "irlights.config.lighting.specular_intensity": "شدت انعکاس",
     "irlights.config.lighting.specular_intensity-comment": "ضریب برای روشنایی خاص. 0 بازتاب ها را پنهان می کند اما هزینه را کاهش نمی دهد. انعکاس های specular را غیرفعال کنید تا از آن کار رندر رد شوید.",
     "irlights.config.lighting.title": "نورپردازی",

@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Hər işıq üçün təyin edilmiş linza parıltılarını hazır təsvirin üzərinə çəkir. İstənilən şeyder paketi ilə və onsuz da işləyir.",
     "irlights.config.lighting.specular": "Spekulyar əkslər",
     "irlights.config.lighting.specular-comment": "Shaderpack əks modelindən istifadə edərək IRLights-dan parlaq əksetmələri aktivləşdirin.",
+    "irlights.config.lighting.translucency": "Yarımşəffaf modellərdən keçən işıq",
+    "irlights.config.lighting.translucency-comment": "Yarımşəffaf modeldən nə qədər işığın keçib onun ön tərəfini modelin rəngi ilə işıqlandırdığını təyin edir. Az qeyri-şəffaflıqda əks olunmaları da parlaq saxlayır. 0 söndürür.",
     "irlights.config.lighting.specular_intensity": "Yansıma intensivliyi",
     "irlights.config.lighting.specular_intensity-comment": "Möhtəşəm parlaqlıq üçün çarpan. 0 əksləri gizlədir, lakin xərcləri azaltmır; həmin göstərmə işini keçmək üçün spekulyar əksetmələri söndürün.",
     "irlights.config.lighting.title": "İşıqlandırma",

@@ -19,7 +19,7 @@ import java.nio.ByteBuffer;
  *       uvec4 irlite_vlC;  // x = stepMax, y = shadowStride, z = noiseStride, w = flags (bit0 = VL shadows, bit1 = VL noise, bit2 = blue-noise dither, bit3 = temporal dither rotation, bit4 = VL cluster culling, bit5 = VL shadow Hi-Z segment skip, bit6 = depth-aware bilateral upsample, bit7 = GLOBALS VALID, bit8 = outline, bit9 = outline front, bit10 = outline glow, bits11-12 = outline target, bit13 = surface/outline shadows DISABLED, bit14 = SURFACE VALID, bit15 = diffuse, bit16 = specular, bit17 = toon)
  *       vec4 irlite_vlD;   // x = noiseMorph (0 = morph off), y = bilateral depth sigma in blocks (0 = shader default), z/w = reserved1/2 (written as 0)
  *       vec4 irlite_vlE;   // outline: x = strength, y = fresnelPower, z = back, w = frontStrength
- *       vec4 irlite_vlF;   // x = outline glowStrength, y = outline pixelSize (int-valued), z = shadow light size, w = reserved (written as 0)
+ *       vec4 irlite_vlF;   // x = outline glowStrength, y = outline pixelSize (int-valued), z = shadow light size, w = light through translucent models
  *       vec4 irlite_vlG;   // surface: x = master intensity (diffuse, specular, outline), y = specular intensity, z = toon bands (int-valued), w = toon smoothing
  *   };
  *
@@ -96,6 +96,7 @@ public final class VlGlobalsBuffer
     private static float specularIntensity = 1F;       // IRLITE_SPECULAR_INTENSITY 1.0
     private static float toonBands = 3F;               // IRLITE_TOON_BANDS 3
     private static float toonSmooth = 0.10F;           // IRLITE_TOON_SMOOTH 0.10
+    private static float translucency = 1F;             // IRLITE_TRANSLUCENCY_LIVE fallback 1.0
     private static int surfaceFlags = (1 << 15) | (1 << 16);   // diffuse on, specular on, toon off
 
     /** Frame counter for the temporal dither rotation (flags bit3): written to
@@ -190,6 +191,12 @@ public final class VlGlobalsBuffer
             | (toon ? 1 << 17 : 0);
     }
 
+    /** How much light crosses translucent models; 0 turns the effect off. */
+    public static void setTranslucency(float translucency)
+    {
+        VlGlobalsBuffer.translucency = translucency >= 0F ? translucency : 0F;
+    }
+
     public static void upload()
     {
         if (!initialized)
@@ -203,7 +210,7 @@ public final class VlGlobalsBuffer
         scratch.putInt(stepMax).putInt(shadowStride).putInt(noiseStride).putInt(flags | outlineFlags | shadowFlags | surfaceFlags | FLAG_GLOBALS_VALID | FLAG_SURFACE_VALID);
         scratch.putFloat(noiseMorph).putFloat(0F).putFloat(0F).putFloat(0F);  // vlD: x = noiseMorph, y = bilateral sigma (0 = shader default, no setter yet), z/w reserved
         scratch.putFloat(outlineStrength).putFloat(outlineFresnelPower).putFloat(outlineBack).putFloat(outlineFrontStrength);  // vlE
-        scratch.putFloat(outlineGlowStrength).putFloat(outlinePixelSize).putFloat(shadowSize).putFloat(0F);  // vlF: w reserved
+        scratch.putFloat(outlineGlowStrength).putFloat(outlinePixelSize).putFloat(shadowSize).putFloat(translucency);  // vlF
         scratch.putFloat(surfaceIntensity).putFloat(specularIntensity).putFloat(toonBands).putFloat(toonSmooth);  // vlG
         scratch.flip();
 

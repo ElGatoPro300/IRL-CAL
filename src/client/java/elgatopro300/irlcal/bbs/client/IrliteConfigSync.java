@@ -127,6 +127,7 @@ public final class IrliteConfigSync
         s.surfaceIntensity = getFloat(v.intensity, LightConfig.surfaceIntensity);
         s.surfaceSpecular = getBool(v.specular, LightConfig.surfaceSpecular);
         s.surfaceSpecularIntensity = getFloat(v.specularIntensity, LightConfig.surfaceSpecularIntensity);
+        s.surfaceTranslucency = getFloat(v.translucency, LightConfig.surfaceTranslucency);
         s.toon = getBool(v.toon, LightConfig.toon);
         s.toonBands = getInt(v.toonBands, LightConfig.toonBands);
         s.toonSmooth = getFloat(v.toonSmooth, LightConfig.toonSmooth);
@@ -176,6 +177,7 @@ public final class IrliteConfigSync
         s.surfaceIntensity = LightConfig.surfaceIntensity;
         s.surfaceSpecular = LightConfig.surfaceSpecular;
         s.surfaceSpecularIntensity = LightConfig.surfaceSpecularIntensity;
+        s.surfaceTranslucency = LightConfig.surfaceTranslucency;
         s.toon = LightConfig.toon;
         s.toonBands = LightConfig.toonBands;
         s.toonSmooth = LightConfig.toonSmooth;
@@ -224,6 +226,7 @@ public final class IrliteConfigSync
         LightConfig.surfaceIntensity = s.surfaceIntensity;
         LightConfig.surfaceSpecular = s.surfaceSpecular;
         LightConfig.surfaceSpecularIntensity = s.surfaceSpecularIntensity;
+        LightConfig.surfaceTranslucency = s.surfaceTranslucency;
         LightConfig.toon = s.toon;
         LightConfig.toonBands = s.toonBands;
         LightConfig.toonSmooth = s.toonSmooth;
@@ -271,6 +274,7 @@ public final class IrliteConfigSync
         setFloat(v.intensity, s.surfaceIntensity);
         setBool(v.specular, s.surfaceSpecular);
         setFloat(v.specularIntensity, s.surfaceSpecularIntensity);
+        setFloat(v.translucency, s.surfaceTranslucency);
         setBool(v.toon, s.toon);
         setInt(v.toonBands, s.toonBands);
         setFloat(v.toonSmooth, s.toonSmooth);
@@ -357,6 +361,7 @@ public final class IrliteConfigSync
         float surfaceIntensity;
         boolean surfaceSpecular;
         float surfaceSpecularIntensity;
+        float surfaceTranslucency;
         boolean toon;
         int toonBands;
         float toonSmooth;
@@ -403,6 +408,7 @@ public final class IrliteConfigSync
             this.surfaceIntensity = o.surfaceIntensity;
             this.surfaceSpecular = o.surfaceSpecular;
             this.surfaceSpecularIntensity = o.surfaceSpecularIntensity;
+            this.surfaceTranslucency = o.surfaceTranslucency;
             this.toon = o.toon;
             this.toonBands = o.toonBands;
             this.toonSmooth = o.toonSmooth;
@@ -450,6 +456,7 @@ public final class IrliteConfigSync
                 && Float.compare(this.surfaceIntensity, o.surfaceIntensity) == 0
                 && this.surfaceSpecular == o.surfaceSpecular
                 && Float.compare(this.surfaceSpecularIntensity, o.surfaceSpecularIntensity) == 0
+                && Float.compare(this.surfaceTranslucency, o.surfaceTranslucency) == 0
                 && this.toon == o.toon
                 && this.toonBands == o.toonBands
                 && Float.compare(this.toonSmooth, o.toonSmooth) == 0

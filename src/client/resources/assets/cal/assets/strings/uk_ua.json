@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Мультяшне затінення",
     "cal.ui.surface_toon_bands": "Смуги яскравості",
     "cal.ui.surface_toon_smooth": "Згладжування смуг",
+    "cal.ui.surface_translucency": "Світло крізь моделі",
     "cal.ui.target_all": "УСІ",
     "cal.ui.target_blocks": "БЛОКИ",
     "cal.ui.target_entities": "СУТНОСТІ",

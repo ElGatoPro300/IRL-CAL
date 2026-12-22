@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "تظليل كرتوني",
     "cal.ui.surface_toon_bands": "نطاقات السطوع",
     "cal.ui.surface_toon_smooth": "تنعيم النطاقات",
+    "cal.ui.surface_translucency": "الضوء عبر النماذج",
     "cal.ui.target_all": "الكل",
     "cal.ui.target_blocks": "الكتل",
     "cal.ui.target_entities": "الكيانات",

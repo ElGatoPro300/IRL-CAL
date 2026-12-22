@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "การแรเงาการ์ตูน",
     "cal.ui.surface_toon_bands": "แถบความสว่าง",
     "cal.ui.surface_toon_smooth": "ความเรียบของแถบ",
+    "cal.ui.surface_translucency": "แสงทะลุโมเดล",
     "cal.ui.target_all": "ทั้งหมด",
     "cal.ui.target_blocks": "บล็อก",
     "cal.ui.target_entities": "เอนทิตี",

@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Toon Shading",
     "cal.ui.surface_toon_bands": "Toon Bands",
     "cal.ui.surface_toon_smooth": "Toon Smooth",
+    "cal.ui.surface_translucency": "Light Through Models",
     "cal.ui.target_all": "ALL",
     "cal.ui.target_blocks": "BLOCKS",
     "cal.ui.target_entities": "ENTITIES",

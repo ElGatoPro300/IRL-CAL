@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Dessine par-dessus l’image finale les reflets d’objectif réglés sur chaque lumière. Fonctionne avec n’importe quel shaderpack, ou sans.",
     "irlights.config.lighting.specular": "Réflexions spéculaires",
     "irlights.config.lighting.specular-comment": "Activez les réflexions brillantes des IRLights à l’aide du modèle de réflexion shaderpack.",
+    "irlights.config.lighting.translucency": "Lumière à travers les modèles translucides",
+    "irlights.config.lighting.translucency-comment": "Quantité de lumière qui traverse un modèle translucide et éclaire sa face avant avec sa couleur. Conserve aussi l'éclat de ses reflets à faible opacité. 0 désactive l'effet.",
     "irlights.config.lighting.specular_intensity": "Intensité de réflexion",
     "irlights.config.lighting.specular_intensity-comment": "Multiplicateur pour la luminosité spéculaire. 0 masque les réflexions mais ne réduit pas le coût ; désactivez les réflexions spéculaires pour ignorer ce travail de rendu.",
     "irlights.config.lighting.title": "Éclairage",

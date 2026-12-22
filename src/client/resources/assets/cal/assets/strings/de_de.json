@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Cartoon-Schattierung",
     "cal.ui.surface_toon_bands": "Helligkeitsstufen",
     "cal.ui.surface_toon_smooth": "Stufenglättung",
+    "cal.ui.surface_translucency": "Licht durch Modelle",
     "cal.ui.target_all": "ALLE",
     "cal.ui.target_blocks": "BLÖCKE",
     "cal.ui.target_entities": "ENTITÄTEN",

@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "A fényenként beállított lencsecsillanásokat a kész képre rajzolja. Bármilyen shaderpackkel és anélkül is működik.",
     "irlights.config.lighting.specular": "Tükröző tükröződések",
     "irlights.config.lighting.specular-comment": "Engedélyezze az IRLights fényes visszaverődését a shaderpack tükrözési modell segítségével.",
+    "irlights.config.lighting.translucency": "Fény az áttetsző modelleken át",
+    "irlights.config.lighting.translucency-comment": "Mennyi fény halad át egy áttetsző modellen, és világítja meg az elejét a modell színével. A tükröződéseket is fényesen tartja, ha a modell alig látszik. A 0 kikapcsolja.",
     "irlights.config.lighting.specular_intensity": "Reflexiós intenzitás",
     "irlights.config.lighting.specular_intensity-comment": "Szorzó a tükörfényességhez. 0 elrejti a tükröződéseket, de nem csökkenti a költségeket; tiltsa le a tükröződést a renderelési munka kihagyásához.",
     "irlights.config.lighting.title": "Világítás",

@@ -418,6 +418,7 @@
     "cal.ui.surface_toon": "Rendu Toon",
     "cal.ui.surface_toon_bands": "Bandes Toon",
     "cal.ui.surface_toon_smooth": "Lissage Toon",
+    "cal.ui.surface_translucency": "Lumière à travers les modèles",
     "cal.ui.target_all": "TOUS",
     "cal.ui.target_blocks": "BLOCS",
     "cal.ui.target_entities": "ENTITÉS",

@@ -144,7 +144,7 @@ layout(std140, binding = 7) uniform IrliteVlGlobals
     uvec4 irlite_vlC;  // x stepMax, y shadowStride, z noiseStride, w flags (bit0 VL shadows, bit1 noise, bit2 blueNoise, bit3 ditherTemporal, bit4 clusterCull, bit5 hiZSkip, bit6 bilateralUpsample, bit7 GLOBALS VALID, bit8 outline, bit9 outlineFront, bit10 outlineGlow, bits11-12 outlineTarget, bit13 surface/outline shadows DISABLED, bit14 SURFACE VALID, bit15 diffuse, bit16 specular, bit17 toon)
     vec4 irlite_vlD;   // x noiseMorph (0 = morph off, drift only), y bilateral depth sigma in blocks (0 = default), z/w reserved (written as 0)
     vec4 irlite_vlE;   // outline: x strength, y fresnelPower, z back, w frontStrength
-    vec4 irlite_vlF;   // x outline glowStrength, y outline pixelSize (int-valued float), z shadow light size (penumbra width), w reserved (written as 0)
+    vec4 irlite_vlF;   // x outline glowStrength, y outline pixelSize (int-valued float), z shadow light size (penumbra width), w light through translucent models
     vec4 irlite_vlG;   // surface: x master intensity (diffuse, specular, outline), y specular intensity, z toon bands (int-valued float), w toon smoothing
 };
 
@@ -231,6 +231,22 @@ bool irlite_matchesOutlineReplay(uvec4 meta, uint replay) {
 // Their `// [..]` option annotations were stripped so no value already persisted
 // in <pack>.txt can still bind to them once they leave every screen.
 #define IRLITE_SHADOW_SIZE_LIVE (IRLITE_GLOBALS_OK ? irlite_vlF.z : IRLITE_SHADOW_SIZE)
+
+// Light through translucent models: 0 turns it off, which is also what a mod without this value writes.
+#define IRLITE_TRANSLUCENCY_LIVE (IRLITE_GLOBALS_OK ? irlite_vlF.w : 1.0)
+
+// Share of the light behind a translucent surface that reaches its front, where its color tints it.
+float irlite_through(float opacity)
+{
+    return IRLITE_TRANSLUCENCY_LIVE * clamp(2.0 * (1.0 - opacity), 0.0, 1.0);
+}
+
+// Blending dims a highlight as much as the surface, but clear materials shine like solid ones.
+float irlite_sheen(float opacity)
+{
+    float a = clamp(opacity, 0.0, 1.0);
+    return 1.0 + min(IRLITE_TRANSLUCENCY_LIVE, 1.0) * (2.0 - 3.0 * a + a * a);
+}
 // bit13 is "shadows DISABLED", not enabled, so that the fail-safe direction is
 // ON: an older core that predates this bit writes it as 0, and a pack built
 // against this GLSL then keeps shadows rather than silently dropping them all.
@@ -1285,7 +1301,7 @@ float irlite_toon(float x, float bands, float w)
 
 // Diffuse + specular in one SSBO pass; per-light geometry + shadow computed once.
 void irlite_lightSurface(vec3 playerPos, vec3 normalM, vec3 nViewPos, float smoothnessG,
-                         bool nonTerrain, uint replay, out vec3 diffuseOut, out vec3 specularOut)
+                         bool nonTerrain, uint replay, float opacity, out vec3 diffuseOut, out vec3 specularOut)
 {
     diffuseOut = vec3(0.0);
     specularOut = vec3(0.0);
@@ -1301,6 +1317,7 @@ void irlite_lightSurface(vec3 playerPos, vec3 normalM, vec3 nViewPos, float smoo
     bool irlToonOn = IRLITE_TOON_LIVE;
     float irlToonBands = IRLITE_SURFACE_OK ? irlite_vlG.z : float(IRLITE_TOON_BANDS);
     float irlToonSmooth = clamp(IRLITE_SURFACE_OK ? irlite_vlG.w : IRLITE_TOON_SMOOTH, 0.0, 1.0);
+    float irlThrough = nonTerrain ? irlite_through(opacity) : 0.0;
 
     vec3 fragWorld = playerPos;
     mat3 viewToWorld = mat3(gbufferModelViewInverse);
@@ -1351,6 +1368,7 @@ void irlite_lightSurface(vec3 playerPos, vec3 normalM, vec3 nViewPos, float smoo
 
         vec3 L = toLight / dist;
         float ndl = max(dot(n, L), 0.0);
+        float irlBack = irlThrough * max(-dot(n, L), 0.0);
 
         // Frostbite radial window (1-(d/r)^4)^2.
         float dr = dist / radius;
@@ -1396,9 +1414,11 @@ void irlite_lightSurface(vec3 playerPos, vec3 normalM, vec3 nViewPos, float smoo
             #endif
             if (IRLITE_SHADOWS_LIVE)
             {
+                // a back-lit surface starts on its lit side, or it would shadow itself
+                vec3 irlShadowN = irlBack > 0.0 ? -n : n;
                 attenuation *= (light.dirType.w > 0.5)
-                    ? irlite_spotShadow(fragWorld, n, light, irlShFast)
-                    : irlite_pointShadow(fragWorld, n, light, irlShFast);
+                    ? irlite_spotShadow(fragWorld, irlShadowN, light, irlShFast)
+                    : irlite_pointShadow(fragWorld, irlShadowN, light, irlShFast);
                 if (attenuation <= 0.0) continue;
             }
         #endif
@@ -1409,7 +1429,7 @@ void irlite_lightSurface(vec3 playerPos, vec3 normalM, vec3 nViewPos, float smoo
 
         if (irlDiffuseOn)
         {
-            float diffuse = attenuation * ndl;
+            float diffuse = attenuation * (ndl + irlBack);
             if (irlToonOn) diffuse = irlite_toon(diffuse, irlToonBands, irlToonSmooth);
             diffuseOut += lightCol * diffuse;
         }
@@ -1425,7 +1445,7 @@ void irlite_lightSurface(vec3 playerPos, vec3 normalM, vec3 nViewPos, float smoo
 
     // 5x baselines (surfaceMult/energyMult = 5.0).
     diffuseOut *= 5.0;
-    specularOut *= 5.0;
+    specularOut *= 5.0 * (nonTerrain ? irlite_sheen(opacity) : 1.0);
 }
 
 #endif // IRLITE_SURFACE_PASS (surface half)
@@ -2332,7 +2352,7 @@ after "    finalDiffuse = sqrt(max(finalDiffuse, vec3(0.0))); // sqrt() for a bi
             bool irliteNonTerrain = false;
         #endif
         vec3 irliteDiffuse, irliteSpecular;
-        irlite_lightSurface(playerPos, normalM, nViewPos, smoothnessG, irliteNonTerrain, uint(max(irlite_replayId, 0)), irliteDiffuse, irliteSpecular);
+        irlite_lightSurface(playerPos, normalM, nViewPos, smoothnessG, irliteNonTerrain, uint(max(irlite_replayId, 0)), color.a, irliteDiffuse, irliteSpecular);
         finalDiffuse += IRLITE_INTENSITY_LIVE * irliteDiffuse;
     #endif
 >>>

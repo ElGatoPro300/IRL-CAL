@@ -320,6 +320,7 @@ public class UIKeys {
     public static final IKey SURFACE_DIFFUSE = IKey.lang("cal.ui.surface_diffuse");
     public static final IKey SURFACE_INTENSITY = IKey.lang("cal.ui.surface_intensity");
     public static final IKey SURFACE_SPECULAR = IKey.lang("cal.ui.surface_specular");
+    public static final IKey SURFACE_TRANSLUCENCY = IKey.lang("cal.ui.surface_translucency");
     public static final IKey SURFACE_SPECULAR_INTENSITY = IKey.lang("cal.ui.surface_specular_intensity");
     public static final IKey SURFACE_TOON = IKey.lang("cal.ui.surface_toon");
     public static final IKey SURFACE_TOON_BANDS = IKey.lang("cal.ui.surface_toon_bands");

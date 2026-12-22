@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Малює поверх готового зображення відблиски об’єктива, задані для кожного джерела світла. Працює з будь-яким пакетом шейдерів і без нього.",
     "irlights.config.lighting.specular": "Дзеркальні відбиття",
     "irlights.config.lighting.specular-comment": "Увімкніть глянцеві відображення від IRLights за допомогою моделі відображення shaderpack.",
+    "irlights.config.lighting.translucency": "Світло крізь напівпрозорі моделі",
+    "irlights.config.lighting.translucency-comment": "Скільки світла проходить крізь напівпрозору модель і підсвічує її передній бік кольором моделі. Також зберігає яскравість відблисків за низької непрозорості. 0 вимикає ефект.",
     "irlights.config.lighting.specular_intensity": "Інтенсивність відображення",
     "irlights.config.lighting.specular_intensity-comment": "Множник дзеркальної яскравості. 0 приховує відображення, але не зменшує вартість; вимкніть дзеркальні відображення, щоб пропустити цю роботу візуалізації.",
     "irlights.config.lighting.title": "Освітлення",

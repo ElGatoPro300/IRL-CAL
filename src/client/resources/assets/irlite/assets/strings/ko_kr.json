@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "각 조명에 설정된 렌즈 플레어를 완성된 화면 위에 그립니다. 어떤 셰이더팩에서도, 셰이더팩 없이도 작동합니다.",
     "irlights.config.lighting.specular": "정반사",
     "irlights.config.lighting.specular-comment": "셰이더팩 반사 모델을 사용하여 IRLights에서 광택 반사를 활성화합니다.",
+    "irlights.config.lighting.translucency": "반투명 모델을 통과하는 빛",
+    "irlights.config.lighting.translucency-comment": "반투명 모델을 통과해 앞면을 모델의 색으로 밝히는 빛의 양입니다. 불투명도가 낮을 때도 반사광을 밝게 유지합니다. 0이면 꺼집니다.",
     "irlights.config.lighting.specular_intensity": "반사 강도",
     "irlights.config.lighting.specular_intensity-comment": "반사광 밝기에 대한 승수입니다. 0은 반사를 숨기지만 비용은 줄이지 않습니다. 렌더링 작업을 건너뛰려면 반사광을 비활성화하세요.",
     "irlights.config.lighting.title": "조명",

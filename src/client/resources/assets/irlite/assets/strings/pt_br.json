@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Desenha sobre a imagem final os reflexos de lente definidos em cada luz. Funciona com qualquer shaderpack ou sem nenhum.",
     "irlights.config.lighting.specular": "Reflexões especulares",
     "irlights.config.lighting.specular-comment": "Habilite reflexos brilhantes de IRLights usando o modelo de reflexão shaderpack.",
+    "irlights.config.lighting.translucency": "Luz através de modelos translúcidos",
+    "irlights.config.lighting.translucency-comment": "Quanta luz atravessa um modelo translúcido e ilumina a frente dele com a cor do modelo. Também mantém os reflexos intensos com pouca opacidade. 0 desativa.",
     "irlights.config.lighting.specular_intensity": "Intensidade de reflexão",
     "irlights.config.lighting.specular_intensity-comment": "Multiplicador para brilho especular. 0 oculta reflexos mas não reduz custos; desative os reflexos especulares para pular o trabalho de renderização.",
     "irlights.config.lighting.title": "Iluminação",

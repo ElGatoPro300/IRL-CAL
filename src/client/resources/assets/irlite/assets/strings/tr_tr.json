@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Her ışıkta ayarlanan lens parlamalarını bitmiş görüntünün üzerine çizer. Her gölgelendirici paketiyle ve paket olmadan da çalışır.",
     "irlights.config.lighting.specular": "Speküler yansımalar",
     "irlights.config.lighting.specular-comment": "Gölgelendirici paketi yansıma modelini kullanarak IRLight'lardan parlak yansımaları etkinleştirin.",
+    "irlights.config.lighting.translucency": "Yarı saydam modellerden geçen ışık",
+    "irlights.config.lighting.translucency-comment": "Yarı saydam bir modelden ne kadar ışık geçip ön yüzünü modelin rengiyle aydınlattığını belirler. Düşük opaklıkta yansımaları da parlak tutar. 0 kapatır.",
     "irlights.config.lighting.specular_intensity": "Yansıma yoğunluğu",
     "irlights.config.lighting.specular_intensity-comment": "Aynasal parlaklık için çarpan. 0 yansımaları gizler ancak maliyeti düşürmez; Bu işleme işini atlamak için aynasal yansımaları devre dışı bırakın.",
     "irlights.config.lighting.title": "Aydınlatma",

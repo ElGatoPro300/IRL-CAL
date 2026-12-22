@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "วาดแสงแฟลร์เลนส์ที่ตั้งไว้ให้แต่ละแสงทับบนภาพที่เสร็จสมบูรณ์ ใช้ได้กับ shaderpack ทุกแบบ และใช้ได้แม้ไม่มี shaderpack",
     "irlights.config.lighting.specular": "การสะท้อนแสงแบบพิเศษ",
     "irlights.config.lighting.specular-comment": "เปิดใช้งานการสะท้อนแบบมันจาก IRLights โดยใช้โมเดลการสะท้อนแบบ shaderpack",
+    "irlights.config.lighting.translucency": "แสงที่ทะลุโมเดลโปร่งแสง",
+    "irlights.config.lighting.translucency-comment": "ปริมาณแสงที่ทะลุโมเดลโปร่งแสงและทำให้ด้านหน้าสว่างด้วยสีของโมเดล ทั้งยังคงแสงสะท้อนให้สว่างเมื่อความทึบต่ำ ตั้งเป็น 0 เพื่อปิด",
     "irlights.config.lighting.specular_intensity": "ความเข้มของการสะท้อนกลับ",
     "irlights.config.lighting.specular_intensity-comment": "ตัวคูณสำหรับความสว่างแบบสเปกตรัม 0 ซ่อนการสะท้อนแต่ไม่ลดต้นทุน ปิดการใช้งานการสะท้อนแบบ specular เพื่อข้ามงานการเรนเดอร์นั้น",
     "irlights.config.lighting.title": "แสงสว่าง",

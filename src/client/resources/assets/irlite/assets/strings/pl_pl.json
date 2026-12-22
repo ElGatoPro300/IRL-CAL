@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Rysuje na gotowym obrazie flary obiektywu ustawione dla każdego światła. Działa z dowolnym pakietem shaderów i bez niego.",
     "irlights.config.lighting.specular": "Odbicia lustrzane",
     "irlights.config.lighting.specular-comment": "Włącz błyszczące odbicia od IRLights, korzystając z modelu odbicia modułu cieniującego.",
+    "irlights.config.lighting.translucency": "Światło przez półprzezroczyste modele",
+    "irlights.config.lighting.translucency-comment": "Ile światła przechodzi przez półprzezroczysty model i rozświetla jego przód kolorem modelu. Zachowuje też jasne odbicia przy niskim kryciu. 0 wyłącza efekt.",
     "irlights.config.lighting.specular_intensity": "Intensywność odbicia",
     "irlights.config.lighting.specular_intensity-comment": "Mnożnik jasności lustrzanej. 0 ukrywa odbicia, ale nie zmniejsza kosztów; wyłącz odbicia lustrzane, aby pominąć tę pracę renderowania.",
     "irlights.config.lighting.title": "Oświetlenie",

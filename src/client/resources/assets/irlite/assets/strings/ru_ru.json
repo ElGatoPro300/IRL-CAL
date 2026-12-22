@@ -7,6 +7,8 @@
     "irlights.config.lighting.lens_flares-comment": "Рисует поверх готового изображения блики объектива, заданные для каждого источника света. Работает с любым пакетом шейдеров и без него.",
     "irlights.config.lighting.specular": "Зеркальные отражения",
     "irlights.config.lighting.specular-comment": "Включите глянцевые отражения от IRLights, используя модель отражения шейдерного пакета.",
+    "irlights.config.lighting.translucency": "Свет сквозь полупрозрачные модели",
+    "irlights.config.lighting.translucency-comment": "Сколько света проходит сквозь полупрозрачную модель и подсвечивает её переднюю сторону цветом модели. Также сохраняет яркость бликов при низкой непрозрачности. 0 отключает эффект.",
     "irlights.config.lighting.specular_intensity": "Интенсивность отражения",
     "irlights.config.lighting.specular_intensity-comment": "Множитель зеркальной яркости. 0 скрывает отражения, но не снижает стоимость; отключите зеркальные отражения, чтобы пропустить работу по рендерингу.",
     "irlights.config.lighting.title": "Освещение",
