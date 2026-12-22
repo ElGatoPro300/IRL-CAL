@@ -4,6 +4,7 @@ import elgatopro300.irlcal.bbs.client.BbsRuntimeBridge;
 import elgatopro300.irlcal.bbs.client.diag.VlProfiler;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.core.light.IrlSamplers;
+import elgatopro300.irlcal.core.light.shadow.BlockShadowCache;
 import elgatopro300.irlcal.core.light.shadow.RedactorEntityCasterSource;
 import elgatopro300.irlcal.core.light.shadow.ShadowBakeProbe;
 import elgatopro300.irlcal.core.light.shadow.ShadowEngine;
@@ -26,6 +27,7 @@ import elgatopro300.irlcal.ui.EditorScreen;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -124,6 +126,9 @@ public class CALLightsClient implements ClientModInitializer
                 CookieArray.init();
             }
         });
+
+        ClientChunkEvents.CHUNK_LOAD.register((world, chunk) ->
+            BlockShadowCache.invalidateChunk(chunk.getPos().getStartX() >> 4, chunk.getPos().getStartZ() >> 4));
 
         ClientTickEvents.END_CLIENT_TICK.register(client ->
         {

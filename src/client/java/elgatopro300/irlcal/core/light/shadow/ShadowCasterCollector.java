@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.core.light.LightRegistry;
+
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -17,7 +19,7 @@ import java.util.List;
  */
 final class ShadowCasterCollector
 {
-    static final int MAX_OCCLUDERS = 128;
+    static final int MAX_OCCLUDERS = 256;
     static final float OVERLAP_MARGIN = 0.5F;
     static final int COVERS_MOST_NUM = 15;
     static final int COVERS_MOST_DEN = 16;
@@ -635,6 +637,15 @@ final class ShadowCasterCollector
         {
             rh = radius;
             hv = radius;
+        }
+
+        /* A caster no light reaches must not take a slot: a crowd near the camera
+         * would push out the ones standing under a lamp further away. */
+        float reach = ShadowClipTelemetry.ENABLED ? radius * ShadowClipTelemetry.PROBE_MUL + ShadowClipTelemetry.PROBE_ADD : radius;
+
+        if (!LightRegistry.shadowLightReaches(cx, cy, cz, reach))
+        {
+            return;
         }
 
         int idx;

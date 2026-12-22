@@ -341,6 +341,30 @@ public final class LightRegistry
     public static float getAreaApexDist(int i) { return areaApexDist[i]; }
     public static boolean getShadows(int i) { return shadows[i]; }
 
+    /** Whether a shadow-casting light collected this frame reaches the given sphere. */
+    public static boolean shadowLightReaches(float x, float y, float z, float sphereRadius)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (!shadows[i])
+            {
+                continue;
+            }
+
+            double ddx = px[i] - x;
+            double ddy = py[i] - y;
+            double ddz = pz[i] - z;
+            double reach = radius[i] + sphereRadius;
+
+            if (ddx * ddx + ddy * ddy + ddz * ddz <= reach * reach)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** Stable per-light identity (System.identityHashCode of the form). Used as
      *  the key for the block-shadow + VBO caches, since registry slots are
      *  reassigned every frame and aren't stable. */

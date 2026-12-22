@@ -22,7 +22,7 @@ import java.util.List;
  * another light's block list on a frame where the order shifted.
  *
  * Avoids re-walking each light's bbox (thousands of getBlockState calls) every
- * frame. Three invalidation triggers:
+ * frame. Four invalidation triggers:
  *   1. Light moved into another 1-block cell / range crossed a whole block ->
  *      hash mismatch in getOrCompute, or host block changed (checked every
  *      frame; sub-block motion reuses the list within both snapped and host cells).
@@ -30,7 +30,8 @@ import java.util.List;
  *      WorldBlockChangeMixin, via a section index (chunk-section key -> set of
  *      light ids overlapping it), gated on the swap actually altering a
  *      silhouette (invalidateAt(pos) is the ungated legacy entry point).
- *   3. Light no longer present -> retainOnly(liveIds) evicts it (and drains the
+ *   3. A chunk in range was loaded -> invalidateChunk(chunkX, chunkZ).
+ *   4. Light no longer present -> retainOnly(liveIds) evicts it (and drains the
  *      whole cache when the feature is off, since liveIds is empty then).
  *
  * IRLEngine packed overlapping lamp slots into a 64-bit bitmask per section.
@@ -182,6 +183,22 @@ public final class BlockShadowCache
             return false;
         }
         return invalidateSphere(ids, pos);
+    }
+
+    /**
+     * A chunk arrived: lights whose sphere overlaps it may have been collected
+     * while it was missing (joining a world, coming back from far away), which
+     * left its blocks out of their shadows. Mark them for a recompute.
+     */
+    public static void invalidateChunk(int chunkX, int chunkZ)
+    {
+        for (CacheEntry entry : byId.values())
+        {
+            if (chunkX >= entry.minSx && chunkX <= entry.maxSx && chunkZ >= entry.minSz && chunkZ <= entry.maxSz)
+            {
+                entry.hash = EMPTY;
+            }
+        }
     }
 
     /** Lights whose section index touches this position, or null if none. */
