@@ -100,6 +100,23 @@ final class ShadowCasterCollector
         {
             put(caster, type, isStatic, cx, cy, cz, radius, radius, radius, staticHash);
         }
+
+        @Override
+        public void emitBounds(
+            Object caster,
+            int type,
+            boolean isStatic,
+            float cx,
+            float cy,
+            float cz,
+            float radius,
+            float halfWidth,
+            float halfHeight,
+            long staticHash
+        )
+        {
+            put(caster, type, isStatic, cx, cy, cz, radius, halfWidth, halfHeight, staticHash);
+        }
     };
 
     static void clearRefs()

@@ -31,16 +31,20 @@ final class CasterBounds
     final float[] innerExt = new float[3];
     final double[] innerCenter = new double[3];
 
+    /** Room for the limbs of an animated pose, which leave the box of the model at rest. */
+    private static float poseSlack(float halfHeight)
+    {
+        float poseReach = IrliteConfig.shadowPoseReach();
+
+        return Math.max(OVERLAP_MARGIN, (poseReach >= 0F ? poseReach : 1F) * halfHeight);
+    }
+
     void emitModelBlock(OccluderSink sink, ModelBlockEntity mbe, Form form, Transform t)
     {
-        float hbW = Math.max(0.1F, form.hitboxWidth.get());
-        float hbH = Math.max(0.1F, form.hitboxHeight.get());
-
-        // Inner chain first: hitbox half-extents grown by the form-chain fold,
+        // Inner chain first: drawn half-extents grown by the form-chain fold,
         // expanded by the primary form rotation, offset by the folded translate.
-        // Feet at y=0, centered in x/z -> inner box center = (0, ihy, 0) pre-fold.
         Transform ft = foldFormChain(form);
-        expandInnerBox(ft, hbW * 0.5F * this.foldScale[0], hbH * 0.5F * this.foldScale[1], hbW * 0.5F * this.foldScale[2]);
+        expandInnerBox(ft, FormExtents.of(form));
         float fex = this.innerExt[0], fey = this.innerExt[1], fez = this.innerExt[2];
         double ficx = this.innerCenter[0], ficy = this.innerCenter[1], ficz = this.innerCenter[2];
 
@@ -95,20 +99,14 @@ final class CasterBounds
         double cz = pivotZ + offZ;
         // Minimal circumscribing radius = half the rotated box's diagonal =
         // |(ehx,ehy,ehz)|, + cull slack. The plain OVERLAP_MARGIN is not enough here:
-        // the sphere derives from the form's HITBOX, and the drawn model routinely
-        // extends past it, so at a cone/reach boundary the caster culls out ENTIRELY
+        // the box is the model at REST, and an animated pose routinely extends
+        // past it, so at a cone/reach boundary the caster culls out ENTIRELY
         // (the whole shadow blinks — the partial-tile rect slack can't help, it only
         // widens the rect of casters that survived the cull). Mirror that rect slack,
         // max(OVERLAP_MARGIN, poseReach·ehy) incl. the sanitizer, on the emitted
         // sphere: growing a cull sphere is strictly conservative, oversize only
         // costs bake speed.
-        float poseReach = IrliteConfig.shadowPoseReach();
-        if (!(poseReach >= 0F))
-        {
-            poseReach = 1.0F;
-        }
-        float slack = Math.max(OVERLAP_MARGIN, poseReach * ehy);
-        float radius = (float) Math.sqrt((double) ehx * ehx + (double) ehy * ehy + (double) ehz * ehz) + slack;
+        float radius = (float) Math.sqrt((double) ehx * ehx + (double) ehy * ehy + (double) ehz * ehz) + poseSlack(ehy);
 
         // INVARIANT 2 (CONSERVATIVE, LOCKED): mark ALL model blocks dynamic. An
         // animated model block left isStatic=true would FREEZE its shadow at the first
@@ -125,6 +123,33 @@ final class CasterBounds
             : 0L;
 
         sink.emit(mbe, CasterType.MODEL_BLOCK, isStatic, (float) cx, (float) cy, (float) cz, radius, staticHash);
+    }
+
+    /**
+     * Emits a form that stands on its feet and turns with its body, so the horizontal extent holds for any yaw.
+     *
+     * @param extents what the form draws, before its own transforms
+     */
+    void emitStanding(OccluderSink sink, Object caster, int type, Form form, FormExtents extents, double x, double y, double z)
+    {
+        Transform ft = this.foldFormChain(form);
+
+        this.expandInnerBox(ft, extents);
+
+        float halfWidth = (float) (Math.hypot(this.innerExt[0], this.innerExt[2]) + Math.hypot(this.innerCenter[0], this.innerCenter[2]));
+        float halfHeight = this.innerExt[1];
+        float radius = (float) Math.hypot(halfWidth, halfHeight) + poseSlack(halfHeight);
+        float centerY = (float) (y + this.innerCenter[1]);
+
+        if (this.foldIsIdentity(ft))
+        {
+            /* The common untransformed form keeps tight extents: they keep the redrawn part of a spot tile small. */
+            sink.emitBounds(caster, type, false, (float) x, centerY, (float) z, radius, halfWidth, halfHeight, 0L);
+        }
+        else
+        {
+            sink.emit(caster, type, false, (float) x, centerY, (float) z, radius, 0L);
+        }
     }
 
     Transform foldFormChain(Form form)
@@ -219,9 +244,12 @@ final class CasterBounds
         }
     }
 
-    void expandInnerBox(Transform ft, float ihx, float ihy, float ihz)
+    void expandInnerBox(Transform ft, FormExtents extents)
     {
-        float sy = ihy * this.foldSignY;
+        float ihx = extents.halfWidth() * this.foldScale[0];
+        float ihy = extents.halfHeight() * this.foldScale[1];
+        float ihz = extents.halfWidth() * this.foldScale[2];
+        float sy = extents.centerY() * this.foldScale[1] * this.foldSignY;
         if (ft == null)
         {
             innerExt[0] = ihx; this.innerExt[1] = ihy; this.innerExt[2] = ihz;

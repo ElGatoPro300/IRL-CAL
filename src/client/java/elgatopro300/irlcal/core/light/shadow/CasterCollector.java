@@ -62,34 +62,18 @@ final class CasterCollector
                 continue;
             }
 
-            // emitFromBox raises the center to mid-height and derives the
-            // circumscribing box-diagonal radius (INVARIANT 5); the sink retains
-            // the bounded nearest set. Entities are always dynamic -> isStatic
-            // false, staticHash 0 (INVARIANT 2). A morphed player/actor DRAWS
-            // its BBS form transformed by the form chain (feet + R_yaw·(T_f +
-            // R_f·S_f·geom)) while the vanilla box does not follow it — a
-            // non-identity chain gets the replay-arm treatment on the vanilla
-            // box dims: fold + primary-rotation expansion, yaw-symmetrized
-            // horizontals, signed vertical center. Identity chains (all plain
-            // entities) keep the legacy emitFromBox channel (tight rh/hv).
+            /* Entities are always dynamic -> isStatic false, staticHash 0 (INVARIANT 2). A morphed
+             * player or actor draws its BBS form, whose size and transforms the vanilla box ignores. */
             Form morphForm = entityMorphForm(entity);
-            Transform morphFt = morphForm == null ? null : this.bounds.foldFormChain(morphForm);
-            if (morphForm == null || this.bounds.foldIsIdentity(morphFt))
+            Box box = entity.getBoundingBox();
+
+            if (morphForm == null)
             {
-                sink.emitFromBox(entity, CasterType.ENTITY, false, ex, ey, ez, entity.getBoundingBox(), 1F, 0L);
+                sink.emitFromBox(entity, CasterType.ENTITY, false, ex, ey, ez, box, 1F, 0L);
             }
             else
             {
-                Box box = entity.getBoundingBox();
-                float bhx = (float) (box.maxX - box.minX) * 0.5F;
-                float bhy = (float) (box.maxY - box.minY) * 0.5F;
-                float bhz = (float) (box.maxZ - box.minZ) * 0.5F;
-                this.bounds.expandInnerBox(morphFt, bhx * this.bounds.foldScale[0], bhy * this.bounds.foldScale[1], bhz * this.bounds.foldScale[2]);
-                float hh = (float) (Math.sqrt((double) this.bounds.innerExt[0] * this.bounds.innerExt[0] + (double) this.bounds.innerExt[2] * this.bounds.innerExt[2])
-                    + Math.sqrt(this.bounds.innerCenter[0] * this.bounds.innerCenter[0] + this.bounds.innerCenter[2] * this.bounds.innerCenter[2]));
-                float rad = (float) Math.sqrt((double) hh * hh + (double) this.bounds.innerExt[1] * this.bounds.innerExt[1]) + CasterBounds.OVERLAP_MARGIN;
-                sink.emit(entity, CasterType.ENTITY, false,
-                    (float) ex, (float) (ey + this.bounds.innerCenter[1]), (float) ez, rad, 0L);
+                this.bounds.emitStanding(sink, entity, CasterType.ENTITY, morphForm, FormExtents.of(morphForm).include(box), ex, ey, ez);
             }
         }
 
@@ -204,39 +188,8 @@ final class CasterCollector
                     continue;
                 }
 
-                // INVARIANT 5: replay form hitbox, grown by the form chain the
-                // DRAW applies (form.transform + overlays + config scale — the
-                // old raw-hitbox box under-bounded any scaled replay form), then
-                // rotation-expanded by the primary form rotation. Body yaw is a
-                // per-frame rotation about the feet axis, so the horizontal
-                // extent is SYMMETRIZED (box corner radius + horizontal center
-                // offset) to stay yaw-invariant; the vertical center keeps the
-                // form-translate offset. Non-identity chains use the raw emit
-                // because that sphere is neither feet-centered nor expressible
-                // as emitFromBox's raised box (rh=hv=radius — conservative for
-                // the spot dyn-rect); identity chains keep emitFromBox. Replays
-                // are always dynamic -> isStatic false, staticHash 0 (INVARIANT 2).
-                float hbW = Math.max(0.1F, form.hitboxWidth.get());
-                float hbH = Math.max(0.1F, form.hitboxHeight.get());
-                Transform ft = this.bounds.foldFormChain(form);
-                if (this.bounds.foldIsIdentity(ft))
-                {
-                    // Identity chain (the common untransformed replay): keep the
-                    // legacy emitFromBox channel — its tight per-axis rh/hv keep
-                    // the spot dyn-rect small; the raw-sphere fallback would
-                    // quadruple the rect area for every ordinary replay.
-                    Box box = new Box(-hbW * 0.5, 0, -hbW * 0.5, hbW * 0.5, hbH, hbW * 0.5);
-                    sink.emitFromBox(ent, CasterType.REPLAY, false, wx, wy, wz, box, 1F, 0L);
-                }
-                else
-                {
-                    this.bounds.expandInnerBox(ft, hbW * 0.5F * this.bounds.foldScale[0], hbH * 0.5F * this.bounds.foldScale[1], hbW * 0.5F * this.bounds.foldScale[2]);
-                    float hh = (float) (Math.sqrt((double) this.bounds.innerExt[0] * this.bounds.innerExt[0] + (double) this.bounds.innerExt[2] * this.bounds.innerExt[2])
-                        + Math.sqrt(this.bounds.innerCenter[0] * this.bounds.innerCenter[0] + this.bounds.innerCenter[2] * this.bounds.innerCenter[2]));
-                    float rad = (float) Math.sqrt((double) hh * hh + (double) this.bounds.innerExt[1] * this.bounds.innerExt[1]) + CasterBounds.OVERLAP_MARGIN;
-                    sink.emit(ent, CasterType.REPLAY, false,
-                        (float) wx, (float) (wy + this.bounds.innerCenter[1]), (float) wz, rad, 0L);
-                }
+                /* Replays are always dynamic -> isStatic false, staticHash 0 (INVARIANT 2). */
+                this.bounds.emitStanding(sink, ent, CasterType.REPLAY, form, FormExtents.of(form), wx, wy, wz);
             }
         }
     }

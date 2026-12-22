@@ -57,4 +57,14 @@ public interface OccluderSink
      */
     void emit(Object caster, int type, boolean isStatic,
               float cx, float cy, float cz, float radius, long staticHash);
+
+    /**
+     * Same as {@link #emit}, for a caster that also knows its size at rest: the cull
+     * uses {@code radius}, and the redrawn part of a spot tile uses the extents.
+     *
+     * @param halfWidth  horizontal reach from the center, for any yaw
+     * @param halfHeight vertical reach from the center
+     */
+    void emitBounds(Object caster, int type, boolean isStatic,
+                    float cx, float cy, float cz, float radius, float halfWidth, float halfHeight, long staticHash);
 }

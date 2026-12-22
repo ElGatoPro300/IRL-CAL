@@ -205,9 +205,11 @@ public final class ShadowRenderer
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
         GL11.glScissor(x, y, size, size);
 
+        /* Not only for the clear: casters drawn over a copied static layer inherit this, and without it they cast nothing. */
+        NativeGl._depthMask(true);
+
         if (clear)
         {
-            GL11.glDepthMask(true);
             GL11.glClearDepth(1D);
             GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
         }
@@ -520,7 +522,7 @@ public final class ShadowRenderer
         // state (they share the pass's currentView/currentProj, still set here).
         flushCasters();
 
-        GL11.glDepthMask(savedDepthMask);
+        NativeGl._depthMask(savedDepthMask);
 
         if (savedScissorEnabled)
         {

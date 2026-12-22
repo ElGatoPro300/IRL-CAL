@@ -34,6 +34,13 @@ public final class NativeGl
         GlStateManager._glBindFramebuffer(target, id);
     }
 
+    /** Sets depth writes whatever the state cache believes: raw GL calls leave it out of date, and it skips a repeated value. */
+    public static void _depthMask(boolean write)
+    {
+        GlStateManager._depthMask(!write);
+        GlStateManager._depthMask(write);
+    }
+
     public static void _glDeleteFramebuffers(int id)
     {
         GlStateManager._glDeleteFramebuffers(id);
