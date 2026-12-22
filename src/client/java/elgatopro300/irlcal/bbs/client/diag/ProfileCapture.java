@@ -51,7 +51,7 @@ public final class ProfileCapture
         metadata.put("coreClassResource", String.valueOf(ShadowBaker.class.getResource("ShadowBaker.class")));
         metadata.put("java", System.getProperty("java.version"));
         boolean gl = LightBackendGate.openGl();
-        metadata.put("gpu", gl ? GL11.glGetString(GL11.GL_RENDERER) : "non-OpenGL backend");
+        metadata.put("gpu", gl ? GL11.glGetString(GL11.GL_RENDERER) : "Vulkan");
         metadata.put("glVersion", gl ? GL11.glGetString(GL11.GL_VERSION) : "none");
         metadata.put("width", mc.getWindow().getFramebufferWidth());
         metadata.put("height", mc.getWindow().getFramebufferHeight());

@@ -1,9 +1,11 @@
 package elgatopro300.irlcal.core.platform.vulkan;
 
+import elgatopro300.irlcal.core.gpu.GpuTimer;
 import elgatopro300.irlcal.core.gpu.NativeLightBackend;
 import elgatopro300.irlcal.core.gpu.NativeMask;
 import elgatopro300.irlcal.core.gpu.NativeShadows;
 import elgatopro300.irlcal.core.platform.pearl.PearlShadows;
+import elgatopro300.irlcal.core.platform.pearl.PearlTimer;
 
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -15,6 +17,7 @@ public final class VulkanLightBackend implements NativeLightBackend
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
 
     private final NativeShadows shadows = new PearlShadows();
+    private final GpuTimer timer = new PearlTimer();
 
     @Override
     public long blockCapacity(String block)
@@ -41,5 +44,17 @@ public final class VulkanLightBackend implements NativeLightBackend
     public NativeShadows shadows()
     {
         return this.shadows;
+    }
+
+    @Override
+    public GpuTimer timer()
+    {
+        return this.timer;
+    }
+
+    @Override
+    public long freeVideoMemory()
+    {
+        return IRIS ? VulkanMemory.free() : -1L;
     }
 }

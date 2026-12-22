@@ -1,5 +1,8 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
+
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 
@@ -66,19 +69,29 @@ public final class ShadowVramBudget
     private ShadowVramBudget()
     {}
 
-    /** Free VRAM in bytes, or -1 when unqueryable (non-NVIDIA / no context). */
+    /** Free VRAM in bytes for the budget, or -1 when unknown. */
     static long freeVramBytes()
     {
-        if (FORCED_FREE_BYTES > 0)
-        {
-            return FORCED_FREE_BYTES;
-        }
+        return FORCED_FREE_BYTES > 0 ? FORCED_FREE_BYTES : measuredFreeBytes();
+    }
+
+    /** Free VRAM in bytes, or -1 when unknown (OpenGL without NVIDIA's extension / no context). */
+    public static long measuredFreeBytes()
+    {
         try
         {
+            NativeLightBackend backend = CalRenderBackend.nativeBackend();
+
+            if (backend != null)
+            {
+                return backend.freeVideoMemory();
+            }
+
             if (nvxMemoryInfo == null)
             {
                 nvxMemoryInfo = GL.getCapabilities().GL_NVX_gpu_memory_info;
             }
+
             if (nvxMemoryInfo)
             {
                 return (GL11.glGetInteger(NVX_CURRENT_AVAILABLE) & 0xffffffffL) << 10;
@@ -86,8 +99,9 @@ public final class ShadowVramBudget
         }
         catch (Throwable ignored)
         {
-            // capabilities not ready — treat as unqueryable
+            /* capabilities not ready: treat as unknown */
         }
+
         return -1L;
     }
 

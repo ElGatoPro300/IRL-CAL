@@ -24,4 +24,9 @@ public interface NativeLightBackend
     NativeMask createMask(String sampler, int size, int layers);
 
     NativeShadows shadows();
+
+    GpuTimer timer();
+
+    /** Free video memory in bytes, or -1 when unknown. */
+    long freeVideoMemory();
 }

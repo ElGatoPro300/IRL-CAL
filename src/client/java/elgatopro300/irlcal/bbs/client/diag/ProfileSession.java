@@ -1,7 +1,12 @@
 package elgatopro300.irlcal.bbs.client.diag;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
+import elgatopro300.irlcal.core.gpu.GlTimer;
+import elgatopro300.irlcal.core.gpu.GpuTimer;
+import elgatopro300.irlcal.core.gpu.NativeLightBackend;
 import elgatopro300.irlcal.core.light.LightRegistry;
+import elgatopro300.irlcal.core.light.shadow.ShadowVramBudget;
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.light.LightBackendGate;
 
 import net.minecraft.client.MinecraftClient;
@@ -96,7 +101,6 @@ public final class ProfileSession
     /** The Iris pass name of our VL march program (the sweep target). */
     public static final String PASS_VL = "deferred2";
 
-    private static final int POOL_LIMIT = 4096;
     private static final boolean DETAILED = Boolean.getBoolean("irlite.profileShadowDetail");
     private static final boolean SWEEP = Boolean.getBoolean("irlite.profileVlSweep");
     private static final long WINDOW_NS = 1_000_000_000L;
@@ -109,9 +113,8 @@ public final class ProfileSession
      *  RETURN inject). Weak keys: programs are dropped wholesale on F3+R reload. */
     private final Map<Object, String> PASS_NAMES = new WeakHashMap<>();
 
-    /** GL query ids not currently in flight (allocated lazily, never deleted). */
-    private final ArrayDeque<Integer> freeQueries = new ArrayDeque<>();
-    private int allocatedQueries;
+    /** Created on first use, when the graphics backend is known. */
+    private GpuTimer timer;
 
     /** In-flight queries, FIFO — timer queries complete in submission order, so
      *  the drain can stop at the first unavailable result. */
@@ -298,8 +301,7 @@ public final class ProfileSession
         this.endPass();
         for (Pending p : pending)
         {
-            GL33C.glDeleteQueries(p.query);
-            allocatedQueries--;
+            this.timer().discard(p.query);
         }
         pending.clear();
         frameTimings.clear();
@@ -360,7 +362,7 @@ public final class ProfileSession
         this.capture.sample("work", frameNo, key, amount);
     }
 
-    /** Opens a GL_TIME_ELAPSED bracket. No-ops (and drops the sample) if a
+    /** Opens a GPU time bracket. No-ops (and drops the sample) if a
      *  bracket is already active — timer queries cannot nest. */
     public void beginPass(String name)
     {
@@ -374,29 +376,17 @@ public final class ProfileSession
             frameTimings.invalidate(frameNo);
             return;
         }
-        // Vanilla GlTimer (F3 GPU% / debug recorder) owns GL_TIME_ELAPSED for the
-        // whole frame — a nested begin would GL_INVALID_OPERATION, and ending it
-        // would kill the vanilla query and poison our FIFO. Skip those frames.
-        if (GL33C.glGetQueryi(GL33C.GL_TIME_ELAPSED, GL33C.GL_CURRENT_QUERY) != 0)
+        int query = this.timer().begin();
+        if (query < 0)
         {
-            externalTimerSkips += 1;
-            frameTimings.invalidate(frameNo);
-            return;
-        }
-        int query = allocQuery();
-        if (query == -1)
-        {
-            droppedSamples += 1;
-            frameTimings.invalidate(frameNo);
-            return;
-        }
-        GL33C.glBeginQuery(GL33C.GL_TIME_ELAPSED, query);
-        if (GL33C.glGetQueryi(GL33C.GL_TIME_ELAPSED, GL33C.GL_CURRENT_QUERY) != query)
-        {
-            // The begin didn't take (an external timer raced in) — recycle the id
-            // and drop the sample instead of tracking a query that never began.
-            freeQueries.addLast(query);
-            droppedSamples += 1;
+            if (query == GpuTimer.BUSY)
+            {
+                externalTimerSkips += 1;
+            }
+            else
+            {
+                droppedSamples += 1;
+            }
             frameTimings.invalidate(frameNo);
             return;
         }
@@ -412,18 +402,14 @@ public final class ProfileSession
         {
             return;
         }
-        if (GL33C.glGetQueryi(GL33C.GL_TIME_ELAPSED, GL33C.GL_CURRENT_QUERY) != activeQuery)
+        if (!this.timer().end(activeQuery))
         {
-            // Never close a query owned by another profiler.
-            GL33C.glDeleteQueries(activeQuery);
-            allocatedQueries--;
             droppedSamples++;
             frameTimings.resolved(frameNo, activePass, -1L);
             activeQuery = -1;
             activePass = null;
             return;
         }
-        GL33C.glEndQuery(GL33C.GL_TIME_ELAPSED);
         pending.addLast(new Pending(activeQuery, activePass, frameNo));
         activeQuery = -1;
         activePass = null;
@@ -446,19 +432,16 @@ public final class ProfileSession
 
     /* ---- query pool -------------------------------------------------------- */
 
-    private int allocQuery()
+    private GpuTimer timer()
     {
-        Integer free = freeQueries.pollFirst();
-        if (free != null)
+        if (this.timer == null)
         {
-            return free;
+            NativeLightBackend backend = CalRenderBackend.nativeBackend();
+
+            this.timer = backend == null ? new GlTimer() : backend.timer();
         }
-        if (allocatedQueries >= POOL_LIMIT)
-        {
-            return -1;
-        }
-        allocatedQueries += 1;
-        return GL33C.glGenQueries();
+
+        return this.timer;
     }
 
     private void drainCompleted()
@@ -466,7 +449,8 @@ public final class ProfileSession
         Pending head;
         while ((head = pending.peekFirst()) != null)
         {
-            if (GL33C.glGetQueryObjecti(head.query, GL33C.GL_QUERY_RESULT_AVAILABLE) == 0)
+            long ns = this.timer().poll(head.query);
+            if (ns == GpuTimer.PENDING)
             {
                 // Self-heal: a head whose begin silently failed would report
                 // "unavailable" forever and dam the whole FIFO — evict it and
@@ -474,17 +458,14 @@ public final class ProfileSession
                 if (frameNo - head.frame > STUCK_FRAMES)
                 {
                     pending.pollFirst();
-                    GL33C.glDeleteQueries(head.query);
-                    allocatedQueries -= 1;
+                    this.timer().discard(head.query);
                     frameTimings.resolved(head.frame, head.pass, -1L);
                     System.out.println("[irlite] gpu: evicted stuck timer query for pass " + head.pass);
                     continue;
                 }
                 break;
             }
-            long ns = GL33C.glGetQueryObjecti64(head.query, GL33C.GL_QUERY_RESULT);
             pending.pollFirst();
-            freeQueries.addLast(head.query);
             frameTimings.resolved(head.frame, head.pass, ns);
         }
     }
@@ -662,7 +643,8 @@ public final class ProfileSession
     {
         if (!LightBackendGate.openGl())
         {
-            return null;
+            long free = ShadowVramBudget.measuredFreeBytes();
+            return free < 0L ? null : "free " + (free >> 20) + " MiB";
         }
         if (nvxMemoryInfo == null)
         {

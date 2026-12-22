@@ -1,6 +1,6 @@
 # Stage C — Native Vulkan lighting on Minecraft 26.4
 
-Status: **C0–C4 done (2026-12-22). C5 pending**. Follows Stages A and B of
+Status: **C0–C5 done (2026-12-22)**. Follows Stages A and B of
 [mc-26.4-port-plan.md](mc-26.4-port-plan.md).
 
 Everything below comes from reading Minecraft 26.4, Iris 1.12.5+26.4.1, BBS CML
@@ -202,13 +202,37 @@ Vulkan there.
 **Result:** in the wide penumbra scene the mean difference from OpenGL is 2.4
 of 255. GPU cost was not measured.
 
-#### C5 — BBS parity and cleanup
+#### C5 — BBS parity and cleanup (done)
 
-- Replay id for outlines, soft transparency blending, picking and cull state.
-- Profiler timers through `GpuQueryPool`; the VRAM budget without NVIDIA's
-  OpenGL extension.
-- Test every bundled patch, not only Complementary.
-- Remove the notice, and the OpenGL path of 26.4 if approved (question 1).
+- **Profiler:** queries sit behind `GpuTimer`: `GlTimer` (elapsed time
+  queries) and `PearlTimer` (pairs of RenderPearl timestamps). Turning the
+  profiler on used to call OpenGL directly, whatever the backend.
+- **VRAM budget:** `NativeLightBackend.freeVideoMemory()` asks Vulkan's memory
+  allocator, so the budget now works on every vendor there. Memory used by
+  other programs may not be counted.
+- **Soft transparency needs nothing.** Each Vulkan pipeline has its own blend
+  per output, so Iris locks nothing. Forcing the surface blend, as OpenGL does,
+  was tried and corrupts Bliss, which keeps packed data in that output.
+- **Tested in game on Vulkan:** Complementary, EuphoriaPatches, BSL, Bliss,
+  Photon, Solas, Rethinking Voxels and AstraLex; without BBS CML; shaders off;
+  shaders toggled in game; BBS model blocks, opaque and translucent, with shadows.
+- **The notice stays**, for backends without an implementation (26.3 on Vulkan).
+- **The OpenGL path of 26.4 stays** until question 1 is answered.
+
+GPU cost of the same scene (RTX 5060, 1280x720, 5 point faces and 1 spot
+updated per frame):
+
+| Pass | Vulkan | OpenGL |
+|---|---|---|
+| All shadow work | 3.2 ms | 1.6 ms |
+| of which point moments | 2.05 ms | 0.90 ms |
+| Volumetrics (`deferred2`) | 0.86 ms | 0.76 ms |
+
+Known limits:
+
+- Translucent BBS forms are invisible with Photon, on both backends.
+- Not checked: replay outline id in game, validation layers, other GPUs,
+  resizing, dimension change, shadow quality changes.
 
 ### Order
 

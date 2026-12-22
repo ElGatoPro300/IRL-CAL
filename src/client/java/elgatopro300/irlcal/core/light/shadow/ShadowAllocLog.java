@@ -1,8 +1,5 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import org.lwjgl.opengl.GL;
-import org.lwjgl.opengl.GL11;
-
 /**
  * One-line telemetry for every GPU texture allocation of the shadow stack:
  * {@code [irl-core] alloc: <tag> = <MB> MiB | vram free <X> MiB}. Allocations
@@ -13,10 +10,6 @@ import org.lwjgl.opengl.GL11;
  */
 public final class ShadowAllocLog
 {
-    // GL_NVX_gpu_memory_info (NVIDIA only); value arrives in KiB.
-    private static final int NVX_CURRENT_AVAILABLE = 0x9049;
-    private static Boolean nvxMemoryInfo;
-
     private ShadowAllocLog()
     {}
 
@@ -24,23 +17,9 @@ public final class ShadowAllocLog
      *  on the render thread (context current — the NVX query needs it). */
     public static void log(String tag, long bytes)
     {
-        String free = "";
-        try
-        {
-            if (nvxMemoryInfo == null)
-            {
-                nvxMemoryInfo = GL.getCapabilities().GL_NVX_gpu_memory_info;
-            }
-            if (nvxMemoryInfo)
-            {
-                long freeKb = GL11.glGetInteger(NVX_CURRENT_AVAILABLE) & 0xffffffffL;
-                free = " | vram free " + (freeKb >> 10) + " MiB";
-            }
-        }
-        catch (Throwable ignored)
-        {
-            // capabilities not ready / non-GL thread — drop the free column only
-        }
+        long bytesFree = ShadowVramBudget.measuredFreeBytes();
+        String free = bytesFree < 0L ? "" : " | vram free " + (bytesFree >> 20) + " MiB";
+
         System.out.println("[irl-core] alloc: " + tag + " = " + (bytes >> 20) + " MiB" + free);
     }
 

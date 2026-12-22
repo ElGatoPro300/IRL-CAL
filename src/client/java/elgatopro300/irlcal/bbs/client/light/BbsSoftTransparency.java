@@ -19,6 +19,8 @@ public final class BbsSoftTransparency
     {
         if (!LightBackendGate.openGl())
         {
+            /* Each Vulkan pipeline carries its own blend per output, so nothing is locked. Forcing it here
+             * would corrupt packs that keep packed data in the surface output (Bliss, Photon). */
             return;
         }
 
