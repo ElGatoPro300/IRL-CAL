@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Радіус тіней блоків",
     "cal.ui.shadow_blocks": "Тіні від блоків",
     "cal.ui.shadow_cache": "Кеш тіней",
+    "cal.ui.shadow_opacity": "Тіні за непрозорістю",
     "cal.ui.shadow_partial_tile": "Часткове оновлення плиток",
     "cal.ui.shadow_quality": "Якість тіней",
     "cal.ui.shadow_softness": "М'якість тіней",

@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "ضریب روشنایی برای روشنایی حجمی. 1 از روشنایی پیش فرض استفاده می کند. 0 آن را غیرفعال می کند. به یک Shaderpack وصله‌شده با کنترل‌های زمان اجرا نیاز دارد.",
     "irlights.config.shadows.shadow_blocks": "سایه هایی که توسط بلوک ها ایجاد می شود",
     "irlights.config.shadows.shadow_blocks-comment": "بلوک های جهانی با استفاده از شکل واقعی خود سایه می اندازند. پیکسل های بافت شفاف سایه نمی اندازند. هزینه رندر را افزایش می دهد.",
+    "irlights.config.shadows.shadow_opacity": "سایه‌ها بر اساس کدری",
+    "irlights.config.shadows.shadow_opacity-comment": "مدل نیمه‌شفاف بخشی از نور را عبور می‌دهد، بنابراین با کاهش کدری، سایه‌اش روشن‌تر می‌شود. برای سایه‌های یکدست در هر میزان کدری، غیرفعال کنید.",
     "irlights.config.shadows.shadow_partial_tile": "به روز رسانی جزئی سایه",
     "irlights.config.shadows.shadow_partial_tile-comment": "فقط منطقه اشغال شده توسط سوژه های متحرک را به روز کنید. سریع‌تر، اما زمانی که یک مدل از جعبه برخورد خود فراتر می‌رود، سایه‌ها ممکن است بریده شوند. برای مدل های بزرگ غیر فعال کنید.",
     "irlights.config.shadows.shadow_quality": "کیفیت سایه",

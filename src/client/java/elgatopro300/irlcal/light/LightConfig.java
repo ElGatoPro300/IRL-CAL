@@ -29,6 +29,8 @@ public final class LightConfig
     public static int shadowBlockRadius = 24;
     public static int shadowBakeBudget = 4;
     public static boolean shadowPartialTile = true;
+    /** Whether a translucent model blocks only the share of light that its opacity takes. */
+    public static boolean shadowOpacity = true;
     public static boolean shadowsLive = true;
     public static float shadowSoftness = 0.10F;
     public static int maxShaderLights = 0;

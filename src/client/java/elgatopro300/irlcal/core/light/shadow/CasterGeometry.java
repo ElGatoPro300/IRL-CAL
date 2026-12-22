@@ -1,6 +1,8 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.bbs.client.light.FormOpacity;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
+import elgatopro300.irlcal.light.LightConfig;
 
 import mchorse.bbs_mod.blocks.entities.ModelBlockEntity;
 import mchorse.bbs_mod.forms.FormUtilsClient;
@@ -26,8 +28,10 @@ final class CasterGeometry
 
     public void emit(Object caster, int type, float tickDelta, OccluderBatch batch)
     {
+        boolean soft = LightConfig.shadowOpacity && FormOpacity.isTranslucent(formOf(caster, type));
+
         /* CML skips its particle emitters while a bake of ours draws its forms */
-        try (CasterPass pass = new CasterPass(batch); ExternalShadowPass external = ExternalShadowPass.open())
+        try (CasterPass pass = new CasterPass(batch, soft); ExternalShadowPass external = ExternalShadowPass.open())
         {
             Camera camera = RenderApi.camera();
             pass.draw(() ->
@@ -40,6 +44,16 @@ final class CasterGeometry
                 }
             });
         }
+    }
+
+    private static Form formOf(Object caster, int type)
+    {
+        return switch (type)
+        {
+            case CasterType.MODEL_BLOCK -> ((ModelBlockEntity) caster).getProperties() == null ? null : ((ModelBlockEntity) caster).getProperties().getForm();
+            case CasterType.REPLAY -> ((IEntity) caster).getForm();
+            default -> CasterCollector.entityMorphForm((Entity) caster);
+        };
     }
 
     private static void drawEntity(Entity entity, CasterPass pass, float tickDelta)

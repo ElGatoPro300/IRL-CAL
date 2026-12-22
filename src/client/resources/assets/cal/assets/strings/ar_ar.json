@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "نطاق ظلال الكتل",
     "cal.ui.shadow_blocks": "ظلال الكتل",
     "cal.ui.shadow_cache": "ذاكرة الظلال المؤقتة",
+    "cal.ui.shadow_opacity": "الظلال حسب العتامة",
     "cal.ui.shadow_partial_tile": "تحديث الظلال الجزئي",
     "cal.ui.shadow_quality": "جودة الظلال",
     "cal.ui.shadow_softness": "نعومة الظلال",

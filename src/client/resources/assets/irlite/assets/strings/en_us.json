@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Brightness multiplier for volumetric lighting. 1 uses the default brightness; 0 disables it. Requires a shaderpack patched with runtime controls.",
     "irlights.config.shadows.shadow_blocks": "Shadows cast by blocks",
     "irlights.config.shadows.shadow_blocks-comment": "World blocks cast shadows using their actual shape. Transparent texture pixels do not cast shadows. Increases rendering cost.",
+    "irlights.config.shadows.shadow_opacity": "Shadows follow opacity",
+    "irlights.config.shadows.shadow_opacity-comment": "A translucent model lets part of the light through, so its shadow gets lighter as its opacity goes down. Disable for solid shadows at any opacity.",
     "irlights.config.shadows.shadow_partial_tile": "Partial shadow updates",
     "irlights.config.shadows.shadow_partial_tile-comment": "Update only the area occupied by moving subjects. Faster, but shadows may be clipped when a model extends beyond its collision box. Disable for oversized models.",
     "irlights.config.shadows.shadow_quality": "Shadow quality",

@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "รัศมีเงาบล็อก",
     "cal.ui.shadow_blocks": "เงาจากบล็อก",
     "cal.ui.shadow_cache": "แคชเงา",
+    "cal.ui.shadow_opacity": "เงาตามความทึบ",
     "cal.ui.shadow_partial_tile": "อัปเดตเงาบางส่วน",
     "cal.ui.shadow_quality": "คุณภาพเงา",
     "cal.ui.shadow_softness": "ความนุ่มนวลเงา",

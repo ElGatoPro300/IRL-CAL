@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Blok Gölge Yarıçapı",
     "cal.ui.shadow_blocks": "Blok Gölgeleri",
     "cal.ui.shadow_cache": "Gölge Önbelleği",
+    "cal.ui.shadow_opacity": "Opaklığa Göre Gölge",
     "cal.ui.shadow_partial_tile": "Kısmi Karo Güncellemesi",
     "cal.ui.shadow_quality": "Gölge Kalitesi",
     "cal.ui.shadow_softness": "Gölge Yumuşaklığı",

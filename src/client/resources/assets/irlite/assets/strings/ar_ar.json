@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "مضاعف السطوع للإضاءة الحجمية. 1 يستخدم السطوع الافتراضي؛ 0 تعطيله. يتطلب حزمة تظليل مصححة مع عناصر تحكم وقت التشغيل.",
     "irlights.config.shadows.shadow_blocks": "الظلال التي تلقيها الكتل",
     "irlights.config.shadows.shadow_blocks-comment": "كتل العالم تلقي بظلالها باستخدام شكلها الفعلي. بكسلات النسيج الشفاف لا تلقي بظلالها. يزيد من تكلفة العرض.",
+    "irlights.config.shadows.shadow_opacity": "الظلال حسب العتامة",
+    "irlights.config.shadows.shadow_opacity-comment": "يسمح النموذج شبه الشفاف بمرور جزء من الضوء، لذا يفتح ظله كلما قلّت عتامته. عطّل هذا الخيار للحصول على ظلال كاملة مهما كانت العتامة.",
     "irlights.config.shadows.shadow_partial_tile": "تحديثات الظل الجزئية",
     "irlights.config.shadows.shadow_partial_tile-comment": "قم بتحديث المنطقة التي تشغلها الموضوعات المتحركة فقط. أسرع، ولكن قد يتم قص الظلال عندما يمتد النموذج إلى ما هو أبعد من صندوق الاصطدام الخاص به. تعطيل للنماذج كبيرة الحجم.",
     "irlights.config.shadows.shadow_quality": "جودة الظل",

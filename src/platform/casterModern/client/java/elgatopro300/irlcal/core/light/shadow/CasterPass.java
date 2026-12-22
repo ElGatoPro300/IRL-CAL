@@ -25,9 +25,11 @@ public final class CasterPass implements AutoCloseable
     private final RenderPassState state;
     private final BbsPickApi.ProjectionState projection;
     private final BbsPickApi.ColorState color;
+    private final boolean soft;
     private boolean open;
 
-    public CasterPass(OccluderBatch batch)
+    /** @param soft whether the caster blocks only the share of light that its opacity takes */
+    public CasterPass(OccluderBatch batch, boolean soft)
     {
         if (!(batch instanceof RawOccluderBatch))
         {
@@ -37,18 +39,23 @@ public final class CasterPass implements AutoCloseable
         this.projection = new BbsPickApi.ProjectionState();
         this.color = new BbsPickApi.ColorState();
         RenderApi.pushModelView();
+        boolean opened = false;
+
         try
         {
             RenderApi.modelView(ShadowRenderer.currentViewMatrix());
             BbsPickApi.setShaderColor(1F, 1F, 1F, 1F);
+            opened = ShadowRenderer.openCaster(soft);
             BbsPickApi.beginCasters(ShadowRenderer.currentProjectionMatrix());
             this.open = true;
         }
         catch (RuntimeException | Error failure)
         {
-            this.close();
+            this.close(opened);
             throw failure;
         }
+
+        this.soft = opened;
     }
 
     public MatrixStack matrices()
@@ -111,6 +118,11 @@ public final class CasterPass implements AutoCloseable
     @Override
     public void close()
     {
+        this.close(this.soft);
+    }
+
+    private void close(boolean soft)
+    {
         if (this.open)
         {
             BbsPickApi.endCasters();
@@ -120,5 +132,10 @@ public final class CasterPass implements AutoCloseable
         this.color.close();
         this.state.close();
         this.projection.close();
+
+        if (soft)
+        {
+            ShadowRenderer.closeSoftCaster();
+        }
     }
 }

@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Raio de Blocos",
     "cal.ui.shadow_blocks": "Sombras de Blocos",
     "cal.ui.shadow_cache": "Cache de Sombras",
+    "cal.ui.shadow_opacity": "Sombras conforme opacidade",
     "cal.ui.shadow_partial_tile": "Sobreposição parcial",
     "cal.ui.shadow_quality": "Qualidade das Sombras",
     "cal.ui.shadow_softness": "Suavidade das Sombras",

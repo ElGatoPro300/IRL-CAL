@@ -34,6 +34,7 @@ public final class ShadowRenderer
     private static final Vector3f UP_Y = new Vector3f(0F, 1F, 0F);
     private static final Vector3f UP_Z = new Vector3f(0F, 0F, 1F);
 
+    private static final SoftCasterTarget softCasters = new SoftCasterTarget();
     private static boolean inPass = false;
     /** True once {@link #savePassState} has snapshotted the original GL state
      *  this bake. {@link #beginBake} clears it so the next bake re-grabs the
@@ -359,6 +360,29 @@ public final class ShadowRenderer
         }
     }
 
+    /** Draws a model that blocks only part of the light. It cannot wait for the batch, which goes straight to the tile. */
+    static void drawSoftCaster(VertexConsumerProvider.Immediate immediate, Runnable render)
+    {
+        flushCasterImmediate(immediate, currentView, currentProj);
+        establishLightMatrices(currentView, currentProj);
+
+        boolean redirected = softCasters.open();
+
+        try
+        {
+            render.run();
+        }
+        finally
+        {
+            flushCasterImmediate(immediate, currentView, currentProj);
+
+            if (redirected)
+            {
+                softCasters.close();
+            }
+        }
+    }
+
     /** Close a batched caster pass: flush every buffered caster with one
      *  immediate.draw() and leave baking mode. */
     public static void endCasterBatch()
@@ -527,6 +551,7 @@ public final class ShadowRenderer
     }
     public static void releaseScratch()
     {
+        softCasters.release();
     }
     public static void renderBlocksDepth(long id, List<BlockShadowEntry> blocks)
     {

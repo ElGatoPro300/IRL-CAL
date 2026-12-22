@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "רדיוס צל בלוקים",
     "cal.ui.shadow_blocks": "צלי בלוקים",
     "cal.ui.shadow_cache": "מטמון צללים",
+    "cal.ui.shadow_opacity": "צללים לפי אטימות",
     "cal.ui.shadow_partial_tile": "עדכון אריח חלקי",
     "cal.ui.shadow_quality": "איכות צללים",
     "cal.ui.shadow_softness": "רכות צללים",

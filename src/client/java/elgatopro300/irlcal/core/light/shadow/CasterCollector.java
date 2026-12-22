@@ -221,7 +221,7 @@ final class CasterCollector
         return false;
     }
 
-    private Form entityMorphForm(Entity entity)
+    static Form entityMorphForm(Entity entity)
     {
         try
         {

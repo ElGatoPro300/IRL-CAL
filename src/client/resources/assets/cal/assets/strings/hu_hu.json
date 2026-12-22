@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Blokkárnyék sugara",
     "cal.ui.shadow_blocks": "Blokkárnyékok",
     "cal.ui.shadow_cache": "Árnyék gyorsítótár",
+    "cal.ui.shadow_opacity": "Átlátszóságfüggő árnyék",
     "cal.ui.shadow_partial_tile": "Részleges csempe frissítés",
     "cal.ui.shadow_quality": "Árnyékminőség",
     "cal.ui.shadow_softness": "Árnyéklágyság",

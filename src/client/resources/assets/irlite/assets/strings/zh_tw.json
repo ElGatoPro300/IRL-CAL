@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "體積照明的亮度倍增器。 1 使用預設亮度； 0 停用它。需要使用運行時控件修補的著色器包。",
     "irlights.config.shadows.shadow_blocks": "方塊投射的陰影",
     "irlights.config.shadows.shadow_blocks-comment": "世界塊使用其實際形狀投射陰影。透明紋理像素不會投射陰影。增加渲染成本。",
+    "irlights.config.shadows.shadow_opacity": "陰影隨不透明度變化",
+    "irlights.config.shadows.shadow_opacity-comment": "半透明模型會讓部分光線透過，因此不透明度越低，陰影越淡。關閉後，無論不透明度如何，陰影始終為實心。",
     "irlights.config.shadows.shadow_partial_tile": "部分陰影更新",
     "irlights.config.shadows.shadow_partial_tile-comment": "僅更新移動主體所佔據的區域。速度更快，但當模型超出其碰撞框時，陰影可能會被剪切。對於超大型號停用。",
     "irlights.config.shadows.shadow_quality": "陰影品質",

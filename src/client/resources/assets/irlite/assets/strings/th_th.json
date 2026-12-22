@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "ตัวคูณความสว่างสำหรับแสงตามปริมาตร 1 ใช้ความสว่างเริ่มต้น 0 ปิดใช้งาน ต้องใช้ shaderpack ที่มีการติดตั้งการควบคุมรันไทม์",
     "irlights.config.shadows.shadow_blocks": "เงาที่เกิดจากบล็อก",
     "irlights.config.shadows.shadow_blocks-comment": "บล็อกโลกสร้างเงาโดยใช้รูปร่างที่แท้จริง พิกเซลพื้นผิวโปร่งใสไม่ทำให้เกิดเงา เพิ่มต้นทุนการเรนเดอร์",
+    "irlights.config.shadows.shadow_opacity": "เงาตามความทึบ",
+    "irlights.config.shadows.shadow_opacity-comment": "โมเดลโปร่งแสงยอมให้แสงบางส่วนผ่าน เงาจึงจางลงเมื่อความทึบลดลง ปิดเพื่อให้เงาทึบเสมอไม่ว่าความทึบเท่าใด",
     "irlights.config.shadows.shadow_partial_tile": "การอัปเดตเงาบางส่วน",
     "irlights.config.shadows.shadow_partial_tile-comment": "อัพเดตเฉพาะพื้นที่ที่ถูกครอบครองโดยวัตถุที่กำลังเคลื่อนที่ เร็วกว่า แต่เงาอาจถูกตัดออกเมื่อแบบจำลองขยายเกินกรอบการชนกัน ปิดการใช้งานสำหรับรุ่นขนาดใหญ่",
     "irlights.config.shadows.shadow_quality": "คุณภาพเงา",

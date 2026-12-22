@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "מכפיל בהירות לתאורה נפחית. 1 משתמש בברירת המחדל של בהירות; 0 משבית את זה. דורש ערכת shader עם תיקון עם פקדי זמן ריצה.",
     "irlights.config.shadows.shadow_blocks": "צללים המוטלים על ידי בלוקים",
     "irlights.config.shadows.shadow_blocks-comment": "בלוקים בעולם מטילים צללים באמצעות צורתם האמיתית. פיקסלים במרקם שקוף אינם מטילים צללים. מגדיל את עלות העיבוד.",
+    "irlights.config.shadows.shadow_opacity": "צללים לפי אטימות",
+    "irlights.config.shadows.shadow_opacity-comment": "מודל שקוף למחצה מעביר חלק מהאור, ולכן הצל שלו מתבהר ככל שהאטימות יורדת. השבת כדי לקבל צללים מלאים בכל אטימות.",
     "irlights.config.shadows.shadow_partial_tile": "עדכוני צל חלקי",
     "irlights.config.shadows.shadow_partial_tile-comment": "עדכן רק את האזור שנכבש על ידי נושאים נעים. מהיר יותר, אבל צללים עשויים להיחתך כאשר דגם מתרחב מעבר לקופסת ההתנגשות שלו. השבת עבור דגמים גדולים מדי.",
     "irlights.config.shadows.shadow_quality": "איכות צל",

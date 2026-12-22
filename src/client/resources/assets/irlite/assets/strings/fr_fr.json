@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Multiplicateur de luminosité pour éclairage volumétrique. 1 utilise la luminosité par défaut ; 0 le désactive. Nécessite un shaderpack corrigé avec des contrôles d'exécution.",
     "irlights.config.shadows.shadow_blocks": "Ombres projetées par les blocs",
     "irlights.config.shadows.shadow_blocks-comment": "Les blocs du monde projettent des ombres en utilisant leur forme réelle. Les pixels de texture transparents ne projettent pas d’ombres. Augmente le coût de rendu.",
+    "irlights.config.shadows.shadow_opacity": "Ombres selon l'opacité",
+    "irlights.config.shadows.shadow_opacity-comment": "Un modèle translucide laisse passer une partie de la lumière : son ombre s'éclaircit quand son opacité diminue. Désactivez pour des ombres pleines quelle que soit l'opacité.",
     "irlights.config.shadows.shadow_partial_tile": "Mises à jour partielles des ombres",
     "irlights.config.shadows.shadow_partial_tile-comment": "Mettez à jour uniquement la zone occupée par les sujets en mouvement. Plus rapide, mais les ombres peuvent être écrêtées lorsqu'un modèle s'étend au-delà de sa zone de collision. Désactiver pour les modèles surdimensionnés.",
     "irlights.config.shadows.shadow_quality": "Qualité de l'ombre",

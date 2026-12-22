@@ -121,6 +121,7 @@ public final class IrliteConfigSync
         s.outlineGlowStrength = getFloat(v.outlineGlowStrength, LightConfig.outlineGlowStrength);
         s.shadowsLive = getBool(v.shadowsLive, LightConfig.shadowsLive);
         s.shadowSoftness = getFloat(v.shadowSoftness, LightConfig.shadowSoftness);
+        s.shadowOpacity = getBool(v.shadowOpacity, LightConfig.shadowOpacity);
         s.shadowPartialTile = getBool(v.shadowPartialTile, LightConfig.shadowPartialTile);
         s.surfaceDiffuse = getBool(v.diffuse, LightConfig.surfaceDiffuse);
         s.surfaceIntensity = getFloat(v.intensity, LightConfig.surfaceIntensity);
@@ -169,6 +170,7 @@ public final class IrliteConfigSync
         s.outlineGlowStrength = LightConfig.outlineGlowStrength;
         s.shadowsLive = LightConfig.shadowsLive;
         s.shadowSoftness = LightConfig.shadowSoftness;
+        s.shadowOpacity = LightConfig.shadowOpacity;
         s.shadowPartialTile = LightConfig.shadowPartialTile;
         s.surfaceDiffuse = LightConfig.surfaceDiffuse;
         s.surfaceIntensity = LightConfig.surfaceIntensity;
@@ -216,6 +218,7 @@ public final class IrliteConfigSync
         LightConfig.outlineGlowStrength = s.outlineGlowStrength;
         LightConfig.shadowsLive = s.shadowsLive;
         LightConfig.shadowSoftness = s.shadowSoftness;
+        LightConfig.shadowOpacity = s.shadowOpacity;
         LightConfig.shadowPartialTile = s.shadowPartialTile;
         LightConfig.surfaceDiffuse = s.surfaceDiffuse;
         LightConfig.surfaceIntensity = s.surfaceIntensity;
@@ -262,6 +265,7 @@ public final class IrliteConfigSync
         setFloat(v.outlineGlowStrength, s.outlineGlowStrength);
         setBool(v.shadowsLive, s.shadowsLive);
         setFloat(v.shadowSoftness, s.shadowSoftness);
+        setBool(v.shadowOpacity, s.shadowOpacity);
         setBool(v.shadowPartialTile, s.shadowPartialTile);
         setBool(v.diffuse, s.surfaceDiffuse);
         setFloat(v.intensity, s.surfaceIntensity);
@@ -347,6 +351,7 @@ public final class IrliteConfigSync
         float outlineGlowStrength;
         boolean shadowsLive;
         float shadowSoftness;
+        boolean shadowOpacity;
         boolean shadowPartialTile;
         boolean surfaceDiffuse;
         float surfaceIntensity;
@@ -392,6 +397,7 @@ public final class IrliteConfigSync
             this.outlineGlowStrength = o.outlineGlowStrength;
             this.shadowsLive = o.shadowsLive;
             this.shadowSoftness = o.shadowSoftness;
+            this.shadowOpacity = o.shadowOpacity;
             this.shadowPartialTile = o.shadowPartialTile;
             this.surfaceDiffuse = o.surfaceDiffuse;
             this.surfaceIntensity = o.surfaceIntensity;
@@ -438,6 +444,7 @@ public final class IrliteConfigSync
                 && Float.compare(this.outlineGlowStrength, o.outlineGlowStrength) == 0
                 && this.shadowsLive == o.shadowsLive
                 && Float.compare(this.shadowSoftness, o.shadowSoftness) == 0
+                && this.shadowOpacity == o.shadowOpacity
                 && this.shadowPartialTile == o.shadowPartialTile
                 && this.surfaceDiffuse == o.surfaceDiffuse
                 && Float.compare(this.surfaceIntensity, o.surfaceIntensity) == 0

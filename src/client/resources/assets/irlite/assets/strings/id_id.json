@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Pengganda kecerahan untuk pencahayaan volumetrik. 1 menggunakan kecerahan default; 0 menonaktifkannya. Memerlukan shaderpack yang ditambal dengan kontrol runtime.",
     "irlights.config.shadows.shadow_blocks": "Bayangan dari blok",
     "irlights.config.shadows.shadow_blocks-comment": "Blok dunia menghasilkan bayangan menggunakan bentuk aslinya. Piksel tekstur transparan tidak menghasilkan bayangan. Meningkatkan biaya rendering.",
+    "irlights.config.shadows.shadow_opacity": "Bayangan mengikuti opasitas",
+    "irlights.config.shadows.shadow_opacity-comment": "Model tembus cahaya meloloskan sebagian cahaya, sehingga bayangannya memudar saat opasitasnya turun. Nonaktifkan agar bayangan selalu pekat.",
     "irlights.config.shadows.shadow_partial_tile": "Pembaruan bayangan parsial",
     "irlights.config.shadows.shadow_partial_tile-comment": "Perbarui hanya area yang ditempati oleh subjek bergerak. Lebih cepat, namun bayangan mungkin terpotong saat model melampaui kotak tumbukannya. Nonaktifkan untuk model berukuran besar.",
     "irlights.config.shadows.shadow_quality": "Kualitas bayangan",

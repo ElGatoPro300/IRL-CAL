@@ -40,6 +40,7 @@ public final class ConfigValues
     public ValueFloat outlineGlowStrength;
     public ValueBoolean shadowsLive;
     public ValueFloat shadowSoftness;
+    public ValueBoolean shadowOpacity;
     public ValueBoolean shadowPartialTile;
     public ValueBoolean diffuse;
     public ValueFloat intensity;

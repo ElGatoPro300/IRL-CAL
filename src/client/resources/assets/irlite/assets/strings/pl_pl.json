@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Mnożnik jasności dla oświetlenia wolumetrycznego. 1 wykorzystuje domyślną jasność; 0 wyłącza to. Wymaga pakietu shaderpack z poprawkami do kontroli środowiska wykonawczego.",
     "irlights.config.shadows.shadow_blocks": "Cienie rzucane przez bloki",
     "irlights.config.shadows.shadow_blocks-comment": "Bloki świata rzucają cienie, wykorzystując ich rzeczywisty kształt. Przezroczyste piksele teksturowe nie rzucają cieni. Zwiększa koszt renderowania.",
+    "irlights.config.shadows.shadow_opacity": "Cienie zależne od krycia",
+    "irlights.config.shadows.shadow_opacity-comment": "Półprzezroczysty model przepuszcza część światła, więc jego cień jaśnieje wraz ze spadkiem krycia. Wyłącz, aby cienie były pełne przy każdym kryciu.",
     "irlights.config.shadows.shadow_partial_tile": "Częściowe aktualizacje cieni",
     "irlights.config.shadows.shadow_partial_tile-comment": "Aktualizuj tylko obszar zajmowany przez poruszające się obiekty. Szybciej, ale cienie mogą zostać przycięte, gdy model wykracza poza pole kolizyjne. Wyłącz dla modeli o dużych rozmiarach.",
     "irlights.config.shadows.shadow_quality": "Jakość cieni",

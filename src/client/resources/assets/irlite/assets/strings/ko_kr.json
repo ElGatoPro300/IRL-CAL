@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "체적 조명의 밝기 승수입니다. 1은 기본 밝기를 사용합니다. 0은 비활성화합니다. 런타임 컨트롤이 패치된 셰이더팩이 필요합니다.",
     "irlights.config.shadows.shadow_blocks": "블록에 의해 드리워진 그림자",
     "irlights.config.shadows.shadow_blocks-comment": "월드 블록은 실제 모양을 사용하여 그림자를 투사합니다. 투명한 텍스처 픽셀은 그림자를 투사하지 않습니다. 렌더링 비용이 증가합니다.",
+    "irlights.config.shadows.shadow_opacity": "불투명도에 따른 그림자",
+    "irlights.config.shadows.shadow_opacity-comment": "반투명 모델은 빛의 일부를 통과시키므로 불투명도가 낮아질수록 그림자가 옅어집니다. 끄면 불투명도와 관계없이 그림자가 진하게 유지됩니다.",
     "irlights.config.shadows.shadow_partial_tile": "부분적인 섀도우 업데이트",
     "irlights.config.shadows.shadow_partial_tile-comment": "움직이는 피사체가 차지하는 영역만 업데이트합니다. 속도는 더 빠르지만 모델이 충돌 상자 너머로 확장되면 그림자가 잘릴 수 있습니다. 대형 모델의 경우 비활성화합니다.",
     "irlights.config.shadows.shadow_quality": "그림자 품질",

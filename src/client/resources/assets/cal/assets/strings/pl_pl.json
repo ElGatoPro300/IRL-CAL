@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Promień cienia bloków",
     "cal.ui.shadow_blocks": "Cienie bloków",
     "cal.ui.shadow_cache": "Pamięć podręczna cieni",
+    "cal.ui.shadow_opacity": "Cienie wg krycia",
     "cal.ui.shadow_partial_tile": "Częściowa aktualizacja kafelka",
     "cal.ui.shadow_quality": "Jakość cieni",
     "cal.ui.shadow_softness": "Miękkość cieni",

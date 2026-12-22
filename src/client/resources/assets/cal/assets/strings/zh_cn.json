@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "方块阴影半径",
     "cal.ui.shadow_blocks": "方块阴影",
     "cal.ui.shadow_cache": "阴影缓存",
+    "cal.ui.shadow_opacity": "阴影随不透明度变化",
     "cal.ui.shadow_partial_tile": "局部阴影区块更新",
     "cal.ui.shadow_quality": "阴影质量",
     "cal.ui.shadow_softness": "阴影柔和度",

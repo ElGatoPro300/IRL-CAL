@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Helligkeitsmultiplikator für volumetrische Beleuchtung. 1 verwendet die Standardhelligkeit; 0 deaktiviert es. Erfordert ein mit Laufzeitsteuerungen gepatchtes Shaderpack.",
     "irlights.config.shadows.shadow_blocks": "Von Blöcken geworfene Schatten",
     "irlights.config.shadows.shadow_blocks-comment": "Weltblöcke werfen aufgrund ihrer tatsächlichen Form Schatten. Transparente Texturpixel werfen keine Schatten. Erhöht die Rendering-Kosten.",
+    "irlights.config.shadows.shadow_opacity": "Schatten nach Deckkraft",
+    "irlights.config.shadows.shadow_opacity-comment": "Ein durchscheinendes Modell lässt einen Teil des Lichts durch, daher wird sein Schatten bei geringerer Deckkraft heller. Deaktivieren für volle Schatten bei jeder Deckkraft.",
     "irlights.config.shadows.shadow_partial_tile": "Teilweise Schattenaktualisierungen",
     "irlights.config.shadows.shadow_partial_tile-comment": "Aktualisieren Sie nur den Bereich, der von sich bewegenden Motiven eingenommen wird. Schneller, aber Schatten können abgeschnitten werden, wenn ein Modell über seinen Kollisionsrahmen hinausragt. Für übergroße Modelle deaktivieren.",
     "irlights.config.shadows.shadow_quality": "Schattenqualität",

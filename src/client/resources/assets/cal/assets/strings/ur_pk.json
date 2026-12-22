@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "بلاک سائے کا رداس",
     "cal.ui.shadow_blocks": "بلاک کے سائے",
     "cal.ui.shadow_cache": "سائے کا کیشے",
+    "cal.ui.shadow_opacity": "دھندلاپن کے مطابق سائے",
     "cal.ui.shadow_partial_tile": "جزوی ٹائل اپ ڈیٹ",
     "cal.ui.shadow_quality": "سائے کا معیار",
     "cal.ui.shadow_softness": "سائے کی نرمی",

@@ -332,6 +332,7 @@ public class UIKeys {
     public static final IKey FLARE_STYLE_ANAMORPHIC = IKey.lang("cal.flare_style.anamorphic");
     public static final IKey FLARE_STYLE_SUN = IKey.lang("cal.flare_style.sun");
     public static final IKey FLARE_STYLE_CLEAN = IKey.lang("cal.flare_style.clean");
+    public static final IKey SHADOW_OPACITY = IKey.lang("cal.ui.shadow_opacity");
     public static final IKey SHADOW_PARTIAL_TILE = IKey.lang("cal.ui.shadow_partial_tile");
     public static final IKey MAX_SHADER_LIGHTS = IKey.lang("cal.ui.max_shader_lights");
     public static final IKey PROFILE_TITLE = IKey.lang("cal.panel.profile_title");

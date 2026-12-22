@@ -97,6 +97,7 @@ public final class ShadowRenderer
      *  source's world-space POSITION triangles into {@link #casterAccum}. */
     private static final RawOccluderBatch casterBatch = new RawOccluderBatch();
 
+    private static final SoftCasterTarget softCasters = new SoftCasterTarget();
     private static boolean blockErrorLogged;
     private static final RawDepthPrograms programs = new RawDepthPrograms();
     private static long casterFailures;
@@ -368,6 +369,31 @@ public final class ShadowRenderer
         }
     }
 
+    /**
+     * Prepares the open tile for a model that CML draws.
+     *
+     * @param soft whether its opacity decides how much of the light it blocks
+     * @return whether {@link #closeSoftCaster} has to follow the model
+     */
+    static boolean openCaster(boolean soft)
+    {
+        NativeShadows shadows = nativeShadows();
+
+        if (shadows != null)
+        {
+            shadows.openCaster(soft);
+
+            return false;
+        }
+
+        return soft && softCasters.open();
+    }
+
+    static void closeSoftCaster()
+    {
+        softCasters.close();
+    }
+
     /** Close a batched caster pass: leave baking mode. The accumulated casters are
      *  drawn (once) by {@link #endPass}, which still holds this pass's
      *  view/proj + bound FBO. */
@@ -475,6 +501,7 @@ public final class ShadowRenderer
         {
             shadows.releaseScratch();
         }
+        softCasters.release();
         if (casterScratch != null)
         {
             MemoryUtil.memFree(casterScratch);

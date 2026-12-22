@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Shadow Block Radius",
     "cal.ui.shadow_blocks": "Block Shadows",
     "cal.ui.shadow_cache": "Shadow Cache",
+    "cal.ui.shadow_opacity": "Shadows Follow Opacity",
     "cal.ui.shadow_partial_tile": "Partial-Tile Overlay",
     "cal.ui.shadow_quality": "Shadow Quality",
     "cal.ui.shadow_softness": "Shadow Softness",

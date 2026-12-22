@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Hacimsel aydınlatma için parlaklık çarpanı. 1 varsayılan parlaklığı kullanır; 0 bunu devre dışı bırakır. Çalışma zamanı kontrolleriyle yamalı bir gölgelendirici paketi gerektirir.",
     "irlights.config.shadows.shadow_blocks": "Blokların oluşturduğu gölgeler",
     "irlights.config.shadows.shadow_blocks-comment": "Dünya blokları gerçek şekillerini kullanarak gölge oluşturur. Şeffaf doku pikselleri gölge oluşturmaz. Render maliyetini artırır.",
+    "irlights.config.shadows.shadow_opacity": "Opaklığa göre gölgeler",
+    "irlights.config.shadows.shadow_opacity-comment": "Yarı saydam bir model ışığın bir kısmını geçirir; opaklığı azaldıkça gölgesi açılır. Her opaklıkta dolu gölgeler için devre dışı bırakın.",
     "irlights.config.shadows.shadow_partial_tile": "Kısmi gölge güncellemeleri",
     "irlights.config.shadows.shadow_partial_tile-comment": "Yalnızca hareketli nesnelerin kapladığı alanı güncelleyin. Daha hızlıdır ancak model çarpışma kutusunun ötesine uzandığında gölgeler kırpılabilir. Büyük boyutlu modeller için devre dışı bırakın.",
     "irlights.config.shadows.shadow_quality": "Gölge kalitesi",

@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Bán kính bóng khối",
     "cal.ui.shadow_blocks": "Bóng khối",
     "cal.ui.shadow_cache": "Bộ đệm bóng",
+    "cal.ui.shadow_opacity": "Bóng theo độ mờ đục",
     "cal.ui.shadow_partial_tile": "Cập nhật ô cục bộ",
     "cal.ui.shadow_quality": "Chất lượng bóng",
     "cal.ui.shadow_softness": "Độ mềm bóng",

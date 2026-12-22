@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Multiplicador de luminosidad para iluminación volumétrica. 1 usa el brillo predeterminado; 0 lo desactiva. Requiere un paquete de sombreado parcheado con controles de tiempo de ejecución.",
     "irlights.config.shadows.shadow_blocks": "Sombras de bloques",
     "irlights.config.shadows.shadow_blocks-comment": "Los bloques del mundo proyectan sombras usando su forma real. Los píxeles de textura transparentes no proyectan sombras. Aumenta el costo de renderizado.",
+    "irlights.config.shadows.shadow_opacity": "Sombras según la opacidad",
+    "irlights.config.shadows.shadow_opacity-comment": "Un modelo translúcido deja pasar parte de la luz, así que su sombra se aclara al bajar su opacidad. Desactívalo para tener sombras sólidas con cualquier opacidad.",
     "irlights.config.shadows.shadow_partial_tile": "Actualizaciones parciales de sombras",
     "irlights.config.shadows.shadow_partial_tile-comment": "Actualiza sólo el área ocupada por sujetos en movimiento. Más rápido, pero las sombras pueden recortarse cuando un modelo se extiende más allá de su cuadro de colisión. Desactivar para modelos de gran tamaño.",
     "irlights.config.shadows.shadow_quality": "Calidad de sombras",

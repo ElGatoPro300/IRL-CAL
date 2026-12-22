@@ -280,6 +280,8 @@ public class SettingsEngineTabs
         curY += ITEM_SPACING;
         drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SHADOW_BLOCKS.get(), LightConfig.shadowBlocks);
         curY += ITEM_SPACING;
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SHADOW_OPACITY.get(), LightConfig.shadowOpacity);
+        curY += ITEM_SPACING;
         drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SHADOW_PARTIAL_TILE.get(), LightConfig.shadowPartialTile);
         curY += ITEM_SPACING;
         drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.HOLD_BAKE.get(), LightConfig.holdBake);
@@ -388,6 +390,8 @@ public class SettingsEngineTabs
         if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.shadowCache = !LightConfig.shadowCache; return true; }
         curY += ITEM_SPACING;
         if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.shadowBlocks = !LightConfig.shadowBlocks; return true; }
+        curY += ITEM_SPACING;
+        if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.shadowOpacity = !LightConfig.shadowOpacity; return true; }
         curY += ITEM_SPACING;
         if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.shadowPartialTile = !LightConfig.shadowPartialTile; return true; }
         curY += ITEM_SPACING;

@@ -14,10 +14,13 @@ import net.minecraft.entity.LivingEntity;
 public final class CasterPass implements AutoCloseable
 {
     private final ImmediateOccluderBatch batch;
+    private final boolean soft;
 
-    public CasterPass(OccluderBatch batch)
+    /** @param soft whether the caster blocks only the share of light that its opacity takes */
+    public CasterPass(OccluderBatch batch, boolean soft)
     {
         this.batch = (ImmediateOccluderBatch) batch;
+        this.soft = soft;
     }
 
     public MatrixStack matrices()
@@ -32,7 +35,14 @@ public final class CasterPass implements AutoCloseable
 
     public void draw(Runnable render)
     {
-        render.run();
+        if (this.soft)
+        {
+            ShadowRenderer.drawSoftCaster(this.buffers(), render);
+        }
+        else
+        {
+            render.run();
+        }
     }
 
     public void renderEntity(Entity entity, double x, double y, double z, float yaw, float delta, int light)

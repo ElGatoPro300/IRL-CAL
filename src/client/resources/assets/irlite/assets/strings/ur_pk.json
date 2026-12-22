@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "والیومیٹرک لائٹنگ کے لیے چمک ضرب۔ 1 پہلے سے طے شدہ چمک کا استعمال کرتا ہے؛ 0 اسے غیر فعال کرتا ہے۔ رن ٹائم کنٹرولز کے ساتھ پیچ شدہ شیڈر پیک کی ضرورت ہے۔",
     "irlights.config.shadows.shadow_blocks": "سائے بلاکس کے ذریعے ڈالے گئے۔",
     "irlights.config.shadows.shadow_blocks-comment": "عالمی بلاکس اپنی اصل شکل کا استعمال کرتے ہوئے سائے ڈالتے ہیں۔ شفاف ٹیکسچر پکسلز سائے نہیں ڈالتے ہیں۔ رینڈرنگ لاگت کو بڑھاتا ہے۔",
+    "irlights.config.shadows.shadow_opacity": "دھندلاپن کے مطابق سائے",
+    "irlights.config.shadows.shadow_opacity-comment": "نیم شفاف ماڈل روشنی کا کچھ حصہ گزرنے دیتا ہے، اس لیے دھندلاپن کم ہونے پر اس کا سایہ ہلکا ہو جاتا ہے۔ ہر دھندلاپن پر ٹھوس سائے کے لیے اسے بند کریں۔",
     "irlights.config.shadows.shadow_partial_tile": "جزوی شیڈو اپ ڈیٹس",
     "irlights.config.shadows.shadow_partial_tile-comment": "صرف اس علاقے کو اپ ڈیٹ کریں جسے منتقل کرنے والے مضامین کے زیر قبضہ ہے۔ تیز، لیکن سائے تراشے جا سکتے ہیں جب کوئی ماڈل اپنے تصادم کے خانے سے آگے بڑھتا ہے۔ بڑے ماڈلز کے لیے غیر فعال کریں۔",
     "irlights.config.shadows.shadow_quality": "سائے کا معیار",

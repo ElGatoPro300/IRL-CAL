@@ -38,6 +38,13 @@ public interface NativeShadows
     /** Draws loose position triangles. The array must not change before {@link #end}. */
     void drawTriangles(float[] vertices, int floats, Matrix4f viewProjection);
 
+    /**
+     * Announces a model that another mod draws to the open tile.
+     *
+     * @param soft whether its opacity decides how much of the light it blocks
+     */
+    void openCaster(boolean soft);
+
     void end();
 
     NativeShadowFilter filter(NativeShadowFilter.Kind kind);

@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Block-Schattenradius",
     "cal.ui.shadow_blocks": "Blockschatten",
     "cal.ui.shadow_cache": "Schatten-Cache",
+    "cal.ui.shadow_opacity": "Schatten nach Deckkraft",
     "cal.ui.shadow_partial_tile": "Teil-Kachel-Aktualisierung",
     "cal.ui.shadow_quality": "Schattenqualität",
     "cal.ui.shadow_softness": "Schattenweichheit",

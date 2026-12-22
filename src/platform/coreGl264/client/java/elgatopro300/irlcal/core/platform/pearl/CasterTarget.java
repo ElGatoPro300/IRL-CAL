@@ -46,7 +46,7 @@ public final class CasterTarget
 
     void clear()
     {
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.color.texture(), new Vector4f(), this.depth.texture(), 0D);
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.color.texture(), new Vector4f(0F), this.depth.texture(), 0D);
     }
 
     void close()

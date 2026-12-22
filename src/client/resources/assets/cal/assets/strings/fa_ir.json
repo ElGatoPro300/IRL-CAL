@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "شعاع سایه بلوک‌ها",
     "cal.ui.shadow_blocks": "سایه بلوک‌ها",
     "cal.ui.shadow_cache": "حافظه نهان سایه",
+    "cal.ui.shadow_opacity": "سایه بر اساس کدری",
     "cal.ui.shadow_partial_tile": "به‌روزرسانی جزئی سایه",
     "cal.ui.shadow_quality": "کیفیت سایه",
     "cal.ui.shadow_softness": "نرمی سایه",

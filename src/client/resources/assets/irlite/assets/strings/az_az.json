@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Həcmli işıqlandırma üçün parlaqlıq çarpanı. 1 standart parlaqlıqdan istifadə edir; 0 onu deaktiv edir. İş vaxtı nəzarətləri ilə yamaqlanmış şeyder paketi tələb olunur.",
     "irlights.config.shadows.shadow_blocks": "Bloklar tərəfindən atılan kölgələr",
     "irlights.config.shadows.shadow_blocks-comment": "Dünya blokları öz həqiqi formalarından istifadə edərək kölgələr yaradır. Şəffaf faktura pikselləri kölgə salmır. Render dəyərini artırır.",
+    "irlights.config.shadows.shadow_opacity": "Qeyri-şəffaflığa görə kölgələr",
+    "irlights.config.shadows.shadow_opacity-comment": "Yarımşəffaf model işığın bir hissəsini keçirir, ona görə qeyri-şəffaflığı azaldıqca kölgəsi açılır. Kölgələrin həmişə bütöv olması üçün söndürün.",
     "irlights.config.shadows.shadow_partial_tile": "Qismən kölgə yeniləmələri",
     "irlights.config.shadows.shadow_partial_tile-comment": "Yalnız hərəkət edən subyektlərin tutduğu ərazini yeniləyin. Daha sürətli, lakin model toqquşma qutusundan kənara çıxdıqda kölgələr kəsilə bilər. Böyük ölçülü modellər üçün söndürün.",
     "irlights.config.shadows.shadow_quality": "Kölgə keyfiyyəti",

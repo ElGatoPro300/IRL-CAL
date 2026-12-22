@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Radius Bayangan Blok",
     "cal.ui.shadow_blocks": "Bayangan Blok",
     "cal.ui.shadow_cache": "Cache Bayangan",
+    "cal.ui.shadow_opacity": "Bayangan Ikuti Opasitas",
     "cal.ui.shadow_partial_tile": "Pembaruan Ubin Parsial",
     "cal.ui.shadow_quality": "Kualitas Bayangan",
     "cal.ui.shadow_softness": "Kelembutan Bayangan",

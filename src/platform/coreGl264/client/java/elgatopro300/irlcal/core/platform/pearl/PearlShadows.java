@@ -7,6 +7,7 @@ import elgatopro300.irlcal.core.light.shadow.PearlPointMoments;
 import elgatopro300.irlcal.core.light.shadow.PearlPointPyramid;
 import elgatopro300.irlcal.core.light.shadow.PearlSpotMoments;
 import elgatopro300.irlcal.core.light.shadow.PearlSpotPyramid;
+import elgatopro300.irlcal.core.light.shadow.ShadowPattern;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -51,6 +52,8 @@ import java.util.Map;
 public final class PearlShadows implements NativeShadows
 {
     private static final int PUSH_BYTES = 64;
+    /* Translucent models need an image each, or one would hide the opaque one behind it. Past this many they share the last */
+    private static final int MAX_SOFT_TARGETS = 4;
     private static final RenderPassLayout LAYOUT = RenderPassLayout.simple("IRL CAL shadow tile", GpuFormat.D32_FLOAT);
 
     private static final String VERT = """
@@ -102,17 +105,18 @@ public final class PearlShadows implements NativeShadows
         """;
 
     /* Reversed depth is 0 where nothing was drawn */
-    private static final String MERGE_FRAG = """
-        #version 450
+    private static final String MERGE_FRAG = "#version 450\n" + ShadowPattern.GLSL + """
         layout(push_constant) uniform Push
         {
             vec4 uOrigin;
         };
         uniform sampler2D uDepth;
+        uniform sampler2D uColor;
         void main()
         {
-            float depth = texelFetch(uDepth, ivec2(gl_FragCoord.xy) - ivec2(uOrigin.xy), 0).r;
-            if (depth <= 0.0)
+            ivec2 texel = ivec2(gl_FragCoord.xy) - ivec2(uOrigin.xy);
+            float depth = texelFetch(uDepth, texel, 0).r;
+            if (depth <= 0.0 || (uOrigin.z > 0.0 && irlPattern(texel) >= texelFetch(uColor, texel, 0).a))
             {
                 discard;
             }
@@ -121,7 +125,9 @@ public final class PearlShadows implements NativeShadows
         """;
 
     private final Int2ObjectOpenHashMap<GpuBuffer> meshes = new Int2ObjectOpenHashMap<>();
-    private final Int2ObjectOpenHashMap<CasterTarget> casterTargets = new Int2ObjectOpenHashMap<>();
+    private final Int2ObjectOpenHashMap<List<CasterTarget>> casterTargets = new Int2ObjectOpenHashMap<>();
+    /* The solid models of the tile share the first target of its size, and each translucent one takes the next */
+    private final List<CasterTarget> casters = new ArrayList<>();
     private final List<Draw> queue = new ArrayList<>();
     private final Map<NativeShadowFilter.Kind, NativeShadowFilter> filters = Map.of(
         NativeShadowFilter.Kind.SPOT_PYRAMID, new PearlSpotPyramid(),
@@ -142,7 +148,7 @@ public final class PearlShadows implements NativeShadows
     private int y;
     private int size;
     private int[] scissor;
-    private CasterTarget casters;
+    private boolean soft;
 
     /** The live depth of an atlas, or null before its first tile. */
     public static GpuTextureView liveDepth(NativeDepthAtlas atlas)
@@ -194,7 +200,8 @@ public final class PearlShadows implements NativeShadows
         this.y = y;
         this.size = size;
         this.scissor = null;
-        this.casters = null;
+        this.casters.clear();
+        this.soft = false;
     }
 
     @Override
@@ -215,16 +222,50 @@ public final class PearlShadows implements NativeShadows
         this.queue.add(new Draw(null, vertices, floats / 3, false, new Matrix4f(viewProjection)));
     }
 
+    @Override
+    public void openCaster(boolean soft)
+    {
+        this.soft = soft;
+
+        if (this.atlas == null)
+        {
+            return;
+        }
+
+        if (this.casters.isEmpty())
+        {
+            this.addTarget();
+        }
+
+        if (soft && this.casters.size() <= MAX_SOFT_TARGETS)
+        {
+            this.addTarget();
+        }
+    }
+
+    private void addTarget()
+    {
+        List<CasterTarget> pool = this.casterTargets.computeIfAbsent(this.size, (size) -> new ArrayList<>());
+        int index = this.casters.size();
+
+        if (index == pool.size())
+        {
+            pool.add(new CasterTarget(this.size));
+        }
+
+        pool.get(index).clear();
+        this.casters.add(pool.get(index));
+    }
+
     /** Where other mods draw their models for the open tile, with reversed depth. Null when no tile is open. */
     public CasterTarget casters()
     {
-        if (this.casters == null && this.atlas != null)
+        if (this.atlas == null || this.casters.isEmpty())
         {
-            this.casters = this.casterTargets.computeIfAbsent(this.size, CasterTarget::new);
-            this.casters.clear();
+            return null;
         }
 
-        return this.casters;
+        return this.casters.get(this.soft ? this.casters.size() - 1 : 0);
     }
 
     @Override
@@ -232,7 +273,7 @@ public final class PearlShadows implements NativeShadows
     {
         try
         {
-            if (this.clear || this.casters != null || !this.queue.isEmpty())
+            if (this.clear || !this.casters.isEmpty() || !this.queue.isEmpty())
             {
                 this.draw(RenderSystem.getDevice().createCommandEncoder());
             }
@@ -241,7 +282,7 @@ public final class PearlShadows implements NativeShadows
         {
             this.queue.clear();
             this.atlas = null;
-            this.casters = null;
+            this.casters.clear();
         }
     }
 
@@ -298,12 +339,13 @@ public final class PearlShadows implements NativeShadows
                     pass.draw(draw.count, 1, 0, 0);
                 }
 
-                if (this.casters != null)
+                for (int i = 0; i < this.casters.size(); i++)
                 {
                     push.clear();
-                    push.putFloat(this.x).putFloat(this.y).putFloat(0F).putFloat(0F).flip();
+                    push.putFloat(this.x).putFloat(this.y).putFloat(i).putFloat(0F).flip();
                     pass.setPipeline(this.merge);
-                    pass.setUniform("uDepth", this.casters.depth(), nearest());
+                    pass.setUniform("uDepth", this.casters.get(i).depth(), nearest());
+                    pass.setUniform("uColor", this.casters.get(i).color(), nearest());
                     pass.pushConstants(push);
                     pass.draw(3, 1, 0, 0);
                 }
@@ -352,7 +394,7 @@ public final class PearlShadows implements NativeShadows
             .withShaderDefine("TEXTURED")
             .build(), LAYOUT, VERT, FRAG);
         this.merge = PearlPipelines.compile(pipeline("shadow/merge", 16)
-            .withBindGroupLayout(BindGroupLayout.builder().withUniform("uDepth", UniformType.COMBINED_IMAGE_SAMPLER).build())
+            .withBindGroupLayout(BindGroupLayout.builder().withUniform("uDepth", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("uColor", UniformType.COMBINED_IMAGE_SAMPLER).build())
             .build(), LAYOUT, MERGE_VERT, MERGE_FRAG);
     }
 
@@ -375,9 +417,9 @@ public final class PearlShadows implements NativeShadows
     @Override
     public void releaseScratch()
     {
-        for (CasterTarget target : this.casterTargets.values())
+        for (List<CasterTarget> pool : this.casterTargets.values())
         {
-            target.close();
+            pool.forEach(CasterTarget::close);
         }
 
         this.casterTargets.clear();

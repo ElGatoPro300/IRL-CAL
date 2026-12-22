@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "블록 그림자 반경",
     "cal.ui.shadow_blocks": "블록 그림자",
     "cal.ui.shadow_cache": "그림자 캐시",
+    "cal.ui.shadow_opacity": "불투명도에 따른 그림자",
     "cal.ui.shadow_partial_tile": "부분 타일 업데이트",
     "cal.ui.shadow_quality": "그림자 품질",
     "cal.ui.shadow_softness": "그림자 부드러움",

@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Hệ số độ sáng cho chiếu sáng thể tích. 1 sử dụng độ sáng mặc định; 0 vô hiệu hóa nó. Yêu cầu gói đổ bóng được vá bằng các điều khiển thời gian chạy.",
     "irlights.config.shadows.shadow_blocks": "Bóng đổ theo khối",
     "irlights.config.shadows.shadow_blocks-comment": "Các khối thế giới tạo bóng bằng hình dạng thực của chúng. Các pixel kết cấu trong suốt không đổ bóng. Tăng chi phí kết xuất.",
+    "irlights.config.shadows.shadow_opacity": "Bóng theo độ mờ đục",
+    "irlights.config.shadows.shadow_opacity-comment": "Mô hình trong mờ cho một phần ánh sáng đi qua, nên bóng của nó nhạt dần khi độ mờ đục giảm. Tắt để bóng luôn đặc ở mọi độ mờ đục.",
     "irlights.config.shadows.shadow_partial_tile": "Cập nhật bóng một phần",
     "irlights.config.shadows.shadow_partial_tile-comment": "Chỉ cập nhật khu vực có chủ thể chuyển động chiếm giữ. Nhanh hơn nhưng bóng có thể bị cắt bớt khi mô hình vượt ra ngoài hộp va chạm của nó. Vô hiệu hóa cho các mô hình quá khổ.",
     "irlights.config.shadows.shadow_quality": "Chất lượng bóng",

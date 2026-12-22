@@ -396,6 +396,7 @@
     "cal.ui.shadow_block_radius": "Радиус блоков",
     "cal.ui.shadow_blocks": "Тени блоков",
     "cal.ui.shadow_cache": "Кэш теней",
+    "cal.ui.shadow_opacity": "Тени по непрозрачности",
     "cal.ui.shadow_partial_tile": "Частичный оверлей",
     "cal.ui.shadow_quality": "Качество теней",
     "cal.ui.shadow_softness": "Мягкость теней",

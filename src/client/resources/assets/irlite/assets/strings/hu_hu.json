@@ -51,6 +51,8 @@
     "irlights.config.presets.vl_intensity-comment": "Fényerő-szorzó térfogati világításhoz. 1 az alapértelmezett fényerőt használja; 0 letiltja. Futóidejű vezérlőkkel javított shaderpack szükséges.",
     "irlights.config.shadows.shadow_blocks": "Blokkok által vetett árnyékok",
     "irlights.config.shadows.shadow_blocks-comment": "A világblokkok tényleges formájuk alapján vetnek árnyékot. Az átlátszó textúra képpontok nem vetnek árnyékot. Növeli a renderelési költségeket.",
+    "irlights.config.shadows.shadow_opacity": "Átlátszóságfüggő árnyékok",
+    "irlights.config.shadows.shadow_opacity-comment": "Az áttetsző modell átengedi a fény egy részét, ezért az árnyéka világosabb, ha kevésbé átlátszatlan. Kapcsold ki, ha mindig tömör árnyékot szeretnél.",
     "irlights.config.shadows.shadow_partial_tile": "Részleges árnyékfrissítések",
     "irlights.config.shadows.shadow_partial_tile-comment": "Csak a mozgó témák által elfoglalt területet frissítse. Gyorsabb, de az árnyékok lenyírhatók, ha a modell túlnyúlik az ütközési dobozon. Túlméretes modelleknél letiltása.",
     "irlights.config.shadows.shadow_quality": "Árnyék minősége",
