@@ -1,16 +1,19 @@
 package elgatopro300.irlcal.bbs.platform;
 
 import elgatopro300.irlcal.bbs.client.diag.VlProfiler;
+import elgatopro300.irlcal.graphics.MainColor;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.texture.GlTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
@@ -132,6 +135,14 @@ public final class RenderApi
     public static Camera camera()
     {
         return MinecraftClient.getInstance().gameRenderer.getCamera();
+    }
+
+    /** Where raw OpenGL overlays must draw after the world, or null to use the bound framebuffer. */
+    public static MainColor mainColor()
+    {
+        Framebuffer target = MinecraftClient.getInstance().getFramebuffer();
+
+        return target.getColorAttachment() instanceof GlTexture texture ? new MainColor(texture.getGlId(), target.textureWidth, target.textureHeight) : null;
     }
 
     public static Screen screen()

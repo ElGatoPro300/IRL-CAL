@@ -7,6 +7,7 @@ import elgatopro300.irlcal.core.light.FramePipeline;
 import elgatopro300.irlcal.core.light.iris.IrisShadersState;
 import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.gizmo.LightGizmo;
+import elgatopro300.irlcal.graphics.MainTargetScope;
 import elgatopro300.irlcal.light.flare.FlareRenderer;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -20,6 +21,7 @@ import org.joml.Matrix4f;
 public final class LightFramePipeline
 {
     private static final boolean BBS_LOADED = FabricLoader.getInstance().isModLoaded("bbs");
+    private static final MainTargetScope MAIN_TARGET = new MainTargetScope();
     private static boolean irisCapturedThisFrame;
     private static float frameTickDelta;
 
@@ -114,8 +116,11 @@ public final class LightFramePipeline
             return;
         }
 
-        FlareRenderer.INSTANCE.render(frameTickDelta);
-        LightGuideRenderer.renderIfOutsideEditor();
+        try (MainTargetScope target = MAIN_TARGET.open())
+        {
+            FlareRenderer.INSTANCE.render(frameTickDelta);
+            LightGuideRenderer.renderIfOutsideEditor();
+        }
 
         /* These versions build the interface before the world, so the editor screen is too early for the gizmo */
         if (CalRenderBackend.overlay() != null)

@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.bbs.platform;
 
 import elgatopro300.irlcal.bbs.client.diag.VlProfiler;
+import elgatopro300.irlcal.graphics.MainColor;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 
@@ -131,6 +132,12 @@ public final class RenderApi
     public static Camera camera()
     {
         return MinecraftClient.getInstance().gameRenderer.getCamera();
+    }
+
+    /** Where raw OpenGL overlays must draw after the world, or null to use the bound framebuffer. */
+    public static MainColor mainColor()
+    {
+        return null;
     }
 
     public static Screen screen()

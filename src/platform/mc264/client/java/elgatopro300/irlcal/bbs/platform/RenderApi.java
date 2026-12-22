@@ -2,6 +2,7 @@ package elgatopro300.irlcal.bbs.platform;
 
 import elgatopro300.irlcal.bbs.client.diag.VlProfiler;
 import elgatopro300.irlcal.core.platform.GlStates;
+import elgatopro300.irlcal.graphics.MainColor;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 
@@ -15,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -174,6 +176,15 @@ public final class RenderApi
     public static Camera camera()
     {
         return Minecraft.getInstance().gameRenderer.mainCamera();
+    }
+
+    /** Where raw OpenGL overlays must draw after the world, or null to use the bound framebuffer. */
+    public static MainColor mainColor()
+    {
+        RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        int texture = GlStates.textureId(target.getColorTexture());
+
+        return texture == 0 ? null : new MainColor(texture, target.width, target.height);
     }
 
     public static Screen screen()
