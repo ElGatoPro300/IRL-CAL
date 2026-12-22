@@ -77,7 +77,7 @@ public final class BlueNoiseTexture
         try
         {
             pixels.put(raw).flip();
-            nativeMask = backend.createMask("irl_blueNoise", RES, 0, true);
+            nativeMask = backend.createMask("irl_blueNoise", RES, 0);
             nativeMask.upload(0, pixels);
         }
         finally

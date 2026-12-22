@@ -1,7 +1,12 @@
 package elgatopro300.irlcal.core.platform.pearl;
 
 import elgatopro300.irlcal.core.gpu.NativeDepthAtlas;
+import elgatopro300.irlcal.core.gpu.NativeShadowFilter;
 import elgatopro300.irlcal.core.gpu.NativeShadows;
+import elgatopro300.irlcal.core.light.shadow.PearlPointMoments;
+import elgatopro300.irlcal.core.light.shadow.PearlPointPyramid;
+import elgatopro300.irlcal.core.light.shadow.PearlSpotMoments;
+import elgatopro300.irlcal.core.light.shadow.PearlSpotPyramid;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -26,6 +31,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import org.lwjgl.system.MemoryUtil;
 
@@ -35,6 +41,7 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Shadow tiles as depth-only passes. Draws are queued and the pass opens in
@@ -116,6 +123,12 @@ public final class PearlShadows implements NativeShadows
     private final Int2ObjectOpenHashMap<GpuBuffer> meshes = new Int2ObjectOpenHashMap<>();
     private final Int2ObjectOpenHashMap<CasterTarget> casterTargets = new Int2ObjectOpenHashMap<>();
     private final List<Draw> queue = new ArrayList<>();
+    private final Map<NativeShadowFilter.Kind, NativeShadowFilter> filters = Map.of(
+        NativeShadowFilter.Kind.SPOT_PYRAMID, new PearlSpotPyramid(),
+        NativeShadowFilter.Kind.SPOT_MOMENTS, new PearlSpotMoments(),
+        NativeShadowFilter.Kind.POINT_PYRAMID, new PearlPointPyramid(),
+        NativeShadowFilter.Kind.POINT_MOMENTS, new PearlPointMoments()
+    );
     private int lastMesh;
 
     private CompiledRenderPipeline solid;
@@ -130,6 +143,12 @@ public final class PearlShadows implements NativeShadows
     private int size;
     private int[] scissor;
     private CasterTarget casters;
+
+    /** The live depth of an atlas, or null before its first tile. */
+    public static GpuTextureView liveDepth(NativeDepthAtlas atlas)
+    {
+        return ((PearlDepthAtlas) atlas).liveOrNull();
+    }
 
     @Override
     public int maxTextureSize()
@@ -345,6 +364,12 @@ public final class PearlShadows implements NativeShadows
             .withCull(false)
             .withPushConstantSize(pushBytes)
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true));
+    }
+
+    @Override
+    public NativeShadowFilter filter(NativeShadowFilter.Kind kind)
+    {
+        return this.filters.get(kind);
     }
 
     @Override

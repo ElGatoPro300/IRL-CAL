@@ -138,7 +138,7 @@ public abstract class CookieArrayBase
         {
             if (this.nativeMask == null)
             {
-                this.nativeMask = backend.createMask("irl_cookieArray", RES, this.layerCount, false);
+                this.nativeMask = backend.createMask("irl_cookieArray", RES, this.layerCount);
             }
 
             this.nativeMask.upload(layer, pixels);

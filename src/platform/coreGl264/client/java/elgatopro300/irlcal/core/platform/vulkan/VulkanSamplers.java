@@ -17,37 +17,34 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The images behind the {@code irl_*} samplers. Iris resolves each binding every
+ * The images behind the {@code irl_*} samplers. Iris resolves each image every
  * time it uses it, so images may appear, change or go away while a pack is loaded.
+ * The filter may not: Iris gives one slot to all samplers that look the same when
+ * the pack loads, so changing one later would change the others too.
  */
 public final class VulkanSamplers
 {
-    private record Source(GpuTextureView view, GlSampler filter, GpuSampler custom)
-    {
-    }
+    private static final String COOKIES = "irl_cookieArray";
 
-    private static final Map<String, Source> SOURCES = new HashMap<>();
+    private static final Map<String, GpuTextureView> SOURCES = new HashMap<>();
     private static final Map<LayeredTexture.Shape, GpuTextureView> EMPTY = new EnumMap<>(LayeredTexture.Shape.class);
+
+    private static BorderSampler border;
 
     private VulkanSamplers()
     {
     }
 
-    /** Shows {@code view} through the sampler; {@code custom} wins over {@code filter} when present. */
-    public static void set(String name, GpuTextureView view, GlSampler filter, GpuSampler custom)
+    /** Shows {@code view} through the sampler. */
+    public static void set(String name, GpuTextureView view)
     {
-        SOURCES.put(name, new Source(view, filter, custom));
+        SOURCES.put(name, view);
     }
 
     /** Goes back to an empty image, unless the sampler already shows something newer. */
     public static void clear(String name, GpuTextureView view)
     {
-        Source source = SOURCES.get(name);
-
-        if (source != null && source.view == view)
-        {
-            SOURCES.remove(name);
-        }
+        SOURCES.remove(name, view);
     }
 
     /** Registers every {@code irl_*} sampler the program declares, before Iris checks for missing ones. */
@@ -66,26 +63,37 @@ public final class VulkanSamplers
 
     private static SamplerHolder.TextureBinding binding(String name, LayeredTexture.Shape shape)
     {
+        GlSampler filter = filter(name);
         Supplier<GpuTextureView> view = () ->
         {
-            Source source = SOURCES.get(name);
+            GpuTextureView source = SOURCES.get(name);
 
-            return source == null || source.view.isClosed() ? empty(shape) : source.view;
+            return source == null || source.isClosed() ? empty(shape) : source;
         };
-        Supplier<GlSampler> filter = () ->
+
+        return new SamplerHolder.TextureBinding("cal/" + name, view, () -> filter, () -> name.equals(COOKIES) ? border() : null);
+    }
+
+    /** Must match the parameters the OpenGL textures are created with. */
+    private static GlSampler filter(String name)
+    {
+        return switch (name)
         {
-            Source source = SOURCES.get(name);
-
-            return source == null ? GlSampler.NEAREST : source.filter;
+            case "irl_blueNoise" -> GlSampler.NEAREST_REPEAT;
+            case "irl_spotEvsm", "irl_pointEvsm", "irl_pointEvsm1", "irl_pointEvsm2" -> GlSampler.MIPPED_LINEAR;
+            case COOKIES -> GlSampler.LINEAR;
+            default -> GlSampler.NEAREST;
         };
-        Supplier<GpuSampler> custom = () ->
+    }
+
+    private static GpuSampler border()
+    {
+        if (border == null)
         {
-            Source source = SOURCES.get(name);
+            border = new BorderSampler();
+        }
 
-            return source == null ? null : source.custom;
-        };
-
-        return new SamplerHolder.TextureBinding("cal/" + name, view, filter, custom);
+        return border;
     }
 
     private static LayeredTexture.Shape shape(String type)

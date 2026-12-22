@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.core.gpu.NativeShadowFilter;
 import elgatopro300.irlcal.core.platform.NativeGl;
 
 import org.lwjgl.opengl.GL11;
@@ -93,13 +94,23 @@ public final class SpotShadowPyramid
     private SpotShadowPyramid()
     {}
 
+    private static NativeShadowFilter nativeFilter()
+    {
+        return DepthTileAtlas.nativeFilter(NativeShadowFilter.Kind.SPOT_PYRAMID);
+    }
+
     /** Lazy — 0 until the first flush (mirrors the atlas); bound by name via the host mod's sampler mixin. */
     public static int getGlTextureId()
     {
         return texId;
     }
 
-    static boolean readyForReuse() { return texId != 0 && program != 0; }
+    static boolean readyForReuse()
+    {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        return nativeFilter == null ? texId != 0 && program != 0 : nativeFilter.ready(0, 0);
+    }
 
     /** Mark one tile's pyramid region stale. Call after every bake pass (or
      *  static->live copy + overlay) that changed the tile's live depth. */
@@ -137,6 +148,14 @@ public final class SpotShadowPyramid
         long mask = dirtyMask;
         dirtyMask = 0L;
         System.arraycopy(dirtyRect, 0, flushRect, 0, dirtyRect.length);
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            nativeFilter.rebuild(mask, flushRect, null);
+            return;
+        }
+
         int depthTex = SpotlightDepthAtlas.getGlTextureId();
         if (depthTex == 0)
         {
@@ -328,6 +347,13 @@ public final class SpotShadowPyramid
      *  budget's "about to be freed" accounting. */
     static long allocatedBytes()
     {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            return nativeFilter.allocatedBytes();
+        }
+
         if (texId == 0)
         {
             return 0;
@@ -369,6 +395,14 @@ public final class SpotShadowPyramid
     public static void delete()
     {
         ShadowBaker.invalidateOverlays();
+
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            nativeFilter.delete();
+        }
+
         if (texId != 0)
         {
             NativeGl._deleteTexture(texId);

@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.core.gpu.NativeShadowFilter;
 import elgatopro300.irlcal.core.platform.NativeGl;
 
 import org.lwjgl.opengl.GL11;
@@ -113,6 +114,11 @@ public final class PointShadowPyramid
     private PointShadowPyramid()
     {}
 
+    private static NativeShadowFilter nativeFilter()
+    {
+        return DepthTileAtlas.nativeFilter(NativeShadowFilter.Kind.POINT_PYRAMID);
+    }
+
     /** Lazy — 0 until the first flush; bound by name via the host mod's sampler
      *  mixins (registered 2D, rebound to GL_TEXTURE_2D_ARRAY). */
     public static int getGlTextureId(int tier)
@@ -155,6 +161,14 @@ public final class PointShadowPyramid
         }
         long mask = dirtyMask;
         dirtyMask = 0L;
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            nativeFilter.rebuild(mask, null, null);
+            return;
+        }
+
         int depthTex = PointDepthAtlas.getGlTextureId();
         if (depthTex == 0)
         {
@@ -275,11 +289,25 @@ public final class PointShadowPyramid
     /** Blocks of tier {@code t} the array physically backs (0 = none). */
     static int allocatedBlocks(int t)
     {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            return nativeFilter.allocatedTiles(t);
+        }
+
         return capBlocks[t];
     }
 
     static boolean readyForReuse(int tier, int local)
     {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            return nativeFilter.ready(tier, local);
+        }
+
         return capBlocks[tier] > local && texId[tier] != 0 && progCube != 0 && progMip != 0;
     }
 
@@ -294,6 +322,13 @@ public final class PointShadowPyramid
      *  budget's "about to be freed" accounting. */
     static long allocatedBytes()
     {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            return nativeFilter.allocatedBytes();
+        }
+
         long total = 0;
         for (int t = 0; t < 3; t++)
         {
@@ -460,6 +495,14 @@ public final class PointShadowPyramid
     public static void delete()
     {
         ShadowBaker.invalidateOverlays();
+
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            nativeFilter.delete();
+        }
+
         for (int t = 0; t < 3; t++)
         {
             if (texId[t] != 0)

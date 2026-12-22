@@ -4,8 +4,14 @@ import net.irisshaders.iris.vulkan.VulkanCommandBridge;
 
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuTexture;
+
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.vulkan.VK10;
+import org.lwjgl.vulkan.VkCommandBuffer;
+import org.lwjgl.vulkan.VkImageCopy;
 
 /**
  * A 2D, 2D array or cube array texture. Minecraft's device refuses to create
@@ -54,6 +60,33 @@ public final class LayeredTexture extends VulkanGpuTexture
         }
 
         return new LayeredTexture(VulkanCommandBridge.getDevice(), shape, usage, "IRL CAL " + label, format, width, height, layers, mips);
+    }
+
+    /**
+     * Copies {@code count} rectangles of the first mip, laid out in rows of three, into as many
+     * layers of a mip of {@code target}. Minecraft's own copy only reaches layer 0.
+     */
+    public void copyTo(LayeredTexture target, int layer, int count, int mip, int x, int y, int width, int height)
+    {
+        try (MemoryStack stack = MemoryStack.stackPush())
+        {
+            VkCommandBuffer commands = VulkanCommandBridge.commandBuffer();
+            VkImageCopy.Buffer regions = VkImageCopy.calloc(count, stack);
+
+            for (int i = 0; i < count; i++)
+            {
+                VkImageCopy region = regions.get(i);
+
+                region.srcSubresource().aspectMask(VK10.VK_IMAGE_ASPECT_COLOR_BIT).mipLevel(0).baseArrayLayer(0).layerCount(1);
+                region.srcOffset().set(i % 3 * width, i / 3 * height, 0);
+                region.dstSubresource().aspectMask(VK10.VK_IMAGE_ASPECT_COLOR_BIT).mipLevel(mip).baseArrayLayer(layer + i).layerCount(1);
+                region.dstOffset().set(x, y, 0);
+                region.extent().set(width, height, 1);
+            }
+
+            VK10.vkCmdCopyImage(commands, this.vkImage(), VK10.VK_IMAGE_LAYOUT_GENERAL, target.vkImage(), VK10.VK_IMAGE_LAYOUT_GENERAL, regions);
+            VulkanCommandEncoder.memoryBarrier(commands, stack);
+        }
     }
 
     /** The whole texture, as shaders sample it. */

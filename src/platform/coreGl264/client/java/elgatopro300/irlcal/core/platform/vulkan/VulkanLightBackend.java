@@ -32,9 +32,9 @@ public final class VulkanLightBackend implements NativeLightBackend
     }
 
     @Override
-    public NativeMask createMask(String sampler, int size, int layers, boolean tiled)
+    public NativeMask createMask(String sampler, int size, int layers)
     {
-        return new VulkanMask(sampler, size, layers, tiled);
+        return new VulkanMask(sampler, size, layers);
     }
 
     @Override

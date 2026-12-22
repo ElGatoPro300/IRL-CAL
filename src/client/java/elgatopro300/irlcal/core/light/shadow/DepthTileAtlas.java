@@ -2,6 +2,7 @@ package elgatopro300.irlcal.core.light.shadow;
 
 import elgatopro300.irlcal.core.gpu.NativeDepthAtlas;
 import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.gpu.NativeShadowFilter;
 import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.core.platform.NativeGl;
 
@@ -91,6 +92,14 @@ final class DepthTileAtlas
 
     /** Both layers on a backend other than OpenGL; the ids above stay 0 there. */
     private NativeDepthAtlas nativeLayers;
+
+    /** The filter on a backend other than OpenGL, or null with OpenGL. */
+    static NativeShadowFilter nativeFilter(NativeShadowFilter.Kind kind)
+    {
+        NativeLightBackend backend = CalRenderBackend.nativeBackend();
+
+        return backend == null ? null : backend.shadows().filter(kind);
+    }
 
     /** Largest texture side the device supports. */
     static int maxTextureSize()

@@ -1,6 +1,6 @@
 # Stage C — Native Vulkan lighting on Minecraft 26.4
 
-Status: **C0–C3 done (2026-12-22). C4 and C5 pending**. Follows Stages A and B of
+Status: **C0–C4 done (2026-12-22). C5 pending**. Follows Stages A and B of
 [mc-26.4-port-plan.md](mc-26.4-port-plan.md).
 
 Everything below comes from reading Minecraft 26.4, Iris 1.12.5+26.4.1, BBS CML
@@ -188,16 +188,19 @@ match OpenGL. On 26.4 with **OpenGL**, BBS CML models cast no shadow: CML no
 longer draws into the framebuffer CAL binds. Not fixed, since CML only supports
 Vulkan there.
 
-#### C4 — Shadow filters
+#### C4 — Shadow filters (done)
 
-- Spot pyramid and EVSM as fragment passes into mip views (2D, RenderPearl).
-- Point pyramid and moments need array images: our Vulkan adapter, or a 2D
-  atlas layout.
-- `samplerCubeArray` needs the `imageCubeArray` device feature. We found no
-  sign that Minecraft or Iris enables it **(unverified)**. Alternative: sample
-  a 2D array with manual face selection, which changes the GLSL.
+- RenderPearl has no compute, so `PearlSpot*` and `PearlPoint*` redo the four
+  filters as fragment passes. `NativeShadowFilter` is the seam.
+- A pass may not read the texture it draws to, not even another mip, nor draw
+  to a texture with layers. Those parts are drawn to a flat scratch image and
+  copied; the six faces of a point light go in one pass, laid out 3x2.
+- `samplerCubeArray` works on the GPU we tested (NVIDIA). Others are untested.
+- Iris merges equal samplers into one slot when the pack loads, so the filter of
+  an `irl_*` sampler is fixed by name in `VulkanSamplers` and never changes.
 
-**Result:** same soft shadow quality and cost profile as OpenGL.
+**Result:** in the wide penumbra scene the mean difference from OpenGL is 2.4
+of 255. GPU cost was not measured.
 
 #### C5 — BBS parity and cleanup
 

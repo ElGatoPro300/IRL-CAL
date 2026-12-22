@@ -3,8 +3,6 @@ package elgatopro300.irlcal.core.platform.pearl;
 import elgatopro300.irlcal.core.gpu.NativeDepthAtlas;
 import elgatopro300.irlcal.core.platform.vulkan.VulkanSamplers;
 
-import net.irisshaders.iris.gl.sampler.GlSampler;
-
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.GpuTexture;
@@ -43,7 +41,7 @@ final class PearlDepthAtlas implements NativeDepthAtlas
         if (this.live == null)
         {
             this.live = this.create("live");
-            VulkanSamplers.set(this.sampler, this.live, GlSampler.NEAREST, null);
+            VulkanSamplers.set(this.sampler, this.live);
         }
 
         return this.live;

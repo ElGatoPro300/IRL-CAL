@@ -19,10 +19,9 @@ public interface NativeLightBackend
      * Creates a single-channel 8-bit image and binds it to the named sampler.
      *
      * @param layers 0 for a plain 2D image, otherwise the layer count of a 2D array
-     * @param tiled  true to repeat with nearest filtering, false for linear filtering
      *               with black outside the image
      */
-    NativeMask createMask(String sampler, int size, int layers, boolean tiled);
+    NativeMask createMask(String sampler, int size, int layers);
 
     NativeShadows shadows();
 }

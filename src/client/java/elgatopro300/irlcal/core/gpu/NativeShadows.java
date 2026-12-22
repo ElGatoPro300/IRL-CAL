@@ -40,6 +40,8 @@ public interface NativeShadows
 
     void end();
 
-    /** Frees everything but atlases and meshes. */
+    NativeShadowFilter filter(NativeShadowFilter.Kind kind);
+
+    /** Frees everything but atlases, filters and meshes. */
     void releaseScratch();
 }

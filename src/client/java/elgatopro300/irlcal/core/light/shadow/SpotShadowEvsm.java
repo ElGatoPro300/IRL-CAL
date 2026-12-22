@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.core.gpu.NativeShadowFilter;
 import elgatopro300.irlcal.core.platform.NativeGl;
 
 import org.lwjgl.opengl.GL11;
@@ -155,13 +156,23 @@ public final class SpotShadowEvsm
     private SpotShadowEvsm()
     {}
 
+    private static NativeShadowFilter nativeFilter()
+    {
+        return DepthTileAtlas.nativeFilter(NativeShadowFilter.Kind.SPOT_MOMENTS);
+    }
+
     /** Lazy — 0 until the first flush; bound by name via the host mod's sampler mixin. */
     public static int getGlTextureId()
     {
         return texId;
     }
 
-    static boolean readyForReuse() { return texId != 0 && progConvert != 0 && progBlur != 0 && progMip != 0; }
+    static boolean readyForReuse()
+    {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        return nativeFilter == null ? texId != 0 && progConvert != 0 && progBlur != 0 && progMip != 0 : nativeFilter.ready(0, 0);
+    }
 
     /** range = the light's far plane, needed to linearize depth before the warp. */
     public static void markDirty(int tile, float range)
@@ -199,6 +210,14 @@ public final class SpotShadowEvsm
         long mask = dirtyMask;
         dirtyMask = 0L;
         System.arraycopy(dirtyRect, 0, flushRect, 0, dirtyRect.length);
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            nativeFilter.rebuild(mask, flushRect, tileFar);
+            return;
+        }
+
         int depthTex = SpotlightDepthAtlas.getGlTextureId();
         if (depthTex == 0)
         {
@@ -505,6 +524,13 @@ public final class SpotShadowEvsm
      *  — feeds the preset-flip budget's "about to be freed" accounting. */
     static long allocatedBytes()
     {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            return nativeFilter.allocatedBytes();
+        }
+
         long total = 0;
         int shift = SpotlightDepthAtlas.evsmShift();
         if (texId != 0)
@@ -529,6 +555,14 @@ public final class SpotShadowEvsm
     public static void delete()
     {
         ShadowBaker.invalidateOverlays();
+
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            nativeFilter.delete();
+        }
+
         if (texId != 0)
         {
             NativeGl._deleteTexture(texId);

@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.core.light.shadow;
 
+import elgatopro300.irlcal.core.gpu.NativeShadowFilter;
 import elgatopro300.irlcal.core.platform.NativeGl;
 
 import org.lwjgl.opengl.GL11;
@@ -200,6 +201,11 @@ public final class PointShadowEvsm
     private PointShadowEvsm()
     {}
 
+    private static NativeShadowFilter nativeFilter()
+    {
+        return DepthTileAtlas.nativeFilter(NativeShadowFilter.Kind.POINT_MOMENTS);
+    }
+
     /** The CUBE_MAP_ARRAY view — sampling crosses face edges seamlessly in hardware
      *  (the 2D-array fetch needed manual clamp margins that plateaued into visible
      *  ±45° bands at coarse mips). Compute passes keep writing the 2D-array storage. */
@@ -244,6 +250,14 @@ public final class PointShadowEvsm
         }
         long mask = dirtyMask;
         dirtyMask = 0L;
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            nativeFilter.rebuild(mask, null, blockFar);
+            return;
+        }
+
         int depthTex = PointDepthAtlas.getGlTextureId();
         if (depthTex == 0)
         {
@@ -397,11 +411,25 @@ public final class PointShadowEvsm
     /** Blocks of tier {@code t} the array physically backs (0 = none). */
     static int allocatedBlocks(int t)
     {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            return nativeFilter.allocatedTiles(t);
+        }
+
         return capBlocks[t];
     }
 
     static boolean readyForReuse(int tier, int local)
     {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            return nativeFilter.ready(tier, local);
+        }
+
         return capBlocks[tier] > local && texId[tier] != 0 && tempId != 0
             && progConvert != 0 && progBlur != 0 && progMip != 0;
     }
@@ -417,6 +445,13 @@ public final class PointShadowEvsm
      *  preset-flip budget's "about to be freed" accounting. */
     static long allocatedBytes()
     {
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            return nativeFilter.allocatedBytes();
+        }
+
         long total = 0;
         for (int t = 0; t < 3; t++)
         {
@@ -637,6 +672,14 @@ public final class PointShadowEvsm
     public static void delete()
     {
         ShadowBaker.invalidateOverlays();
+
+        NativeShadowFilter nativeFilter = nativeFilter();
+
+        if (nativeFilter != null)
+        {
+            nativeFilter.delete();
+        }
+
         for (int t = 0; t < 3; t++)
         {
             if (viewId[t] != 0)
