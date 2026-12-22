@@ -56,7 +56,8 @@ public final class IrliteMixinPlugin implements IMixinConfigPlugin
     @Override
     public List<String> getMixins()
     {
-        return IrisMixinSet.IRLITE;
+        /* Mixin never asks shouldApplyMixin about the entries returned here */
+        return BBS_LOADED ? IrisMixinSet.IRLITE : List.of();
     }
 
     @Override
