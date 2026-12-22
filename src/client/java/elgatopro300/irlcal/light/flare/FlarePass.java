@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.light.flare;
 
+import elgatopro300.irlcal.core.gpu.NativeOverlay;
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.graphics.GlProgram;
 
 import org.lwjgl.opengl.GL11;
@@ -26,6 +28,7 @@ public final class FlarePass
     private int styleLoc;
     private int colorLoc;
     private boolean failed;
+    private NativeOverlay overlay;
     private float aspect = 1F;
 
     private int prevProgram;
@@ -47,6 +50,13 @@ public final class FlarePass
      */
     public boolean begin()
     {
+        this.overlay = CalRenderBackend.overlay();
+
+        if (this.overlay != null)
+        {
+            return true;
+        }
+
         if (!this.ensureProgram())
         {
             return false;
@@ -79,6 +89,13 @@ public final class FlarePass
     {
         float peak = Math.max(1.0E-4F, Math.max(r, Math.max(g, b)));
 
+        if (this.overlay != null)
+        {
+            this.overlay.flare(u, v, strength, styleOrdinal, scale, r / peak, g / peak, b / peak);
+
+            return;
+        }
+
         GL20.glUniform4f(this.lightLoc, u, v, this.aspect, strength);
         GL20.glUniform4f(this.styleLoc, styleOrdinal, scale, 0F, 0F);
         GL20.glUniform3f(this.colorLoc, r / peak, g / peak, b / peak);
@@ -90,6 +107,13 @@ public final class FlarePass
      */
     public void end()
     {
+        if (this.overlay != null)
+        {
+            this.overlay.flush();
+
+            return;
+        }
+
         GL14.glBlendFuncSeparate(this.prevSrcRgb, this.prevDstRgb, this.prevSrcAlpha, this.prevDstAlpha);
         GL20.glBlendEquationSeparate(this.prevEqRgb, this.prevEqAlpha);
         setEnabled(GL11.GL_BLEND, this.prevBlend);

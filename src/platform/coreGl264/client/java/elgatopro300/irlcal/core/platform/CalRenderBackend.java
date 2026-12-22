@@ -1,6 +1,8 @@
 package elgatopro300.irlcal.core.platform;
 
 import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.gpu.NativeOverlay;
+import elgatopro300.irlcal.core.platform.pearl.PearlOverlay;
 import elgatopro300.irlcal.core.platform.vulkan.VulkanLightBackend;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -13,6 +15,7 @@ import com.mojang.renderpearl.api.device.GpuDevice;
 public final class CalRenderBackend
 {
     private static final String OPENGL = "OpenGL";
+    private static final NativeOverlay OVERLAY = new PearlOverlay();
 
     private static GpuDevice probedDevice;
     private static NativeLightBackend nativeBackend;
@@ -41,5 +44,11 @@ public final class CalRenderBackend
         }
 
         return nativeBackend;
+    }
+
+    /** Overlays drawn through Minecraft's graphics API, or null to draw them with raw OpenGL. */
+    public static NativeOverlay overlay()
+    {
+        return OVERLAY;
     }
 }

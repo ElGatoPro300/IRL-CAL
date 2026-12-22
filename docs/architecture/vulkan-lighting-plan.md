@@ -1,6 +1,6 @@
 # Stage C — Native Vulkan lighting on Minecraft 26.4
 
-Status: **C0 and C2 done (2026-12-22). C1 and C3–C5 pending**. Follows Stages A and B of
+Status: **C0, C1 and C2 done (2026-12-22). C3–C5 pending**. Follows Stages A and B of
 [mc-26.4-port-plan.md](mc-26.4-port-plan.md).
 
 Everything below comes from reading Minecraft 26.4, Iris 1.12.5+26.4.1, BBS CML
@@ -140,11 +140,19 @@ The spike also exposed a crash unrelated to Vulkan: `IrliteMixinPlugin` applied
 `ReplayDrawUniformMixin` without BBS CML installed. The fix is on this branch and
 belongs on `master`.
 
-#### C1 — Editor overlays
+#### C1 — Editor overlays (done)
 
-Port `GlDraw`, the gizmo passes, light guides and flares to RenderPearl
-pipelines. Independent of Iris and of C0. **Result:** the editor is fully
-usable on Vulkan, and shaders off still shows guides and gizmo.
+- `NativeOverlay` (common) is the seam; `core/platform/pearl` in `coreGl264`
+  implements it with RenderPearl pipelines. `OverlayStyle` replaces the raw
+  depth, blend and cull calls, and `OverlayScope` saves OpenGL state or flushes.
+- 26.4 uses it on **both** backends: with raw OpenGL the flares and guides did
+  not reach the screen on this version.
+- 26.4 builds the interface before the world, so the gizmo is drawn after the
+  world there instead of from the editor screen.
+- Lines are one pixel wide.
+
+**Result:** gizmo, light icons, guides and flares work on Vulkan with shaders,
+and without shaders and BBS CML. Flares and guides also checked on OpenGL.
 
 #### C2 — Lights without shadows (done)
 

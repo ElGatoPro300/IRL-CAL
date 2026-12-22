@@ -4,6 +4,7 @@ import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.gizmo.LightGizmoState;
 import elgatopro300.irlcal.graphics.GlDraw;
+import elgatopro300.irlcal.graphics.OverlayScope;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
@@ -64,18 +65,8 @@ public final class LightGuideRenderer
         Matrix4f m = gizmoState.capturedModelView;
         Matrix4f proj = gizmoState.lastProjectionMatrix;
 
-        boolean prevDepth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
-        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
-        boolean prevCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
-
-        try
+        try (OverlayScope scope = new OverlayScope())
         {
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            GL11.glDisable(GL11.GL_DEPTH_TEST);
-            GL11.glDisable(GL11.GL_CULL_FACE);
-            GL11.glLineWidth(2F);
-
             GlDraw.ColorBuffer buf = GlDraw.beginColor();
 
             for (LightInstance l : LightManager.INSTANCE.getPointLights())
@@ -114,14 +105,9 @@ public final class LightGuideRenderer
                 AreaWireframe.draw(buf, m, (float) (l.x - c.x), (float) (l.y - c.y), (float) (l.z - c.z), l, MAX_CONE_LEN, r, g, b, 1F);
             }
 
+            GlDraw.lineWidth(2F);
             buf.draw(GL11.GL_LINES, proj, 1F, 1F, 1F, 1F);
-        }
-        finally
-        {
-            GL11.glLineWidth(1F);
-            if (prevCull) GL11.glEnable(GL11.GL_CULL_FACE); else GL11.glDisable(GL11.GL_CULL_FACE);
-            if (prevDepth) GL11.glEnable(GL11.GL_DEPTH_TEST); else GL11.glDisable(GL11.GL_DEPTH_TEST);
-            if (prevBlend) GL11.glEnable(GL11.GL_BLEND); else GL11.glDisable(GL11.GL_BLEND);
+            GlDraw.lineWidth(1F);
         }
     }
 

@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.gizmo;
 
+import elgatopro300.irlcal.core.gpu.OverlayStyle;
 import elgatopro300.irlcal.graphics.GlDraw;
 
 import org.joml.Matrix3f;
@@ -35,21 +36,10 @@ final class GizmoGeometryPass
         float opacity = settings.opacity;
         Matrix4f projection = state.lastProjectionMatrix;
 
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glDepthMask(true);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-
-        GL11.glDepthRange(1D, 1D);
-        GL11.glDepthFunc(GL11.GL_ALWAYS);
-        GL11.glColorMask(false, false, false, false);
+        GlDraw.style(OverlayStyle.DEPTH_RESET);
         drawAxes(stack, projection, state, layout, settings, rings, primitives, 1F);
 
-        GL11.glDepthRange(0D, 1D);
-        GL11.glColorMask(true, true, true, true);
-        GL11.glDepthFunc(GL11.GL_LEQUAL);
-
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GlDraw.style(OverlayStyle.DEPTH_WRITE);
         drawAxes(stack, projection, state, layout, settings, rings, primitives, opacity);
 
         if (layout.showSphere)
@@ -57,14 +47,9 @@ final class GizmoGeometryPass
             drawFrostedTrackball(stack, state, layout, settings, rings);
         }
 
-        GL11.glDepthMask(false);
-        GL11.glDepthFunc(GL11.GL_ALWAYS);
+        GlDraw.style(OverlayStyle.FLAT);
         GizmoPiePass.draw(stack, projection, state, layout);
-        GL11.glDepthMask(true);
-
-        GL11.glDepthFunc(GL11.GL_LEQUAL);
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glEnable(GL11.GL_CULL_FACE);
+        GlDraw.style(OverlayStyle.FLAT_CULLED);
     }
 
     /**
@@ -119,11 +104,7 @@ final class GizmoGeometryPass
 
         if (!builder.isEmpty())
         {
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            GL11.glDepthFunc(GL11.GL_ALWAYS);
             builder.draw(GL11.GL_TRIANGLES, state.lastProjectionMatrix, 1F, 1F, 1F, 1F);
-            GL11.glDepthFunc(GL11.GL_LEQUAL);
         }
 
         stack.popMatrix();
@@ -305,9 +286,7 @@ final class GizmoGeometryPass
         float alpha = lit ? 0.48F : 0.14F;
         float shade = lit ? 1F : 0.92F;
 
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glDepthMask(false);
+        GlDraw.style(OverlayStyle.DEPTH_READ);
         rings.drawSphere(
             stack,
             state.lastProjectionMatrix,
@@ -327,8 +306,6 @@ final class GizmoGeometryPass
             rings.drawBillboard(stack, state.lastProjectionMatrix, trackballRadius * 1.02F, 0.008F * layout.scale * layout.thickness, 1F, 1F, 1F, 0.75F * settings.opacity);
             stack.popMatrix();
         }
-
-        GL11.glDepthMask(true);
     }
 
     private static void fillColoredBox(

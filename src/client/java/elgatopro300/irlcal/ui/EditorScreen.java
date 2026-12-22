@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.ui;
 
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.light.LightBackendGate;
 import elgatopro300.irlcal.platform.CalInputKeys;
@@ -223,7 +224,7 @@ public class EditorScreen extends UIScreen
          * Draw the 3D gizmo/billboards directly via GlDraw in the GUI phase
          * (over the composited world, under the UI panels) so they survive Iris shader pipelines.
          */
-        if (LightBackendGate.openGl())
+        if (LightBackendGate.available() && CalRenderBackend.overlay() == null)
         {
             LightGizmo.INSTANCE.renderOverlay();
         }

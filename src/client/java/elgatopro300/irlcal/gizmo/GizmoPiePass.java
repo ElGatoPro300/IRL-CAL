@@ -98,11 +98,6 @@ public final class GizmoPiePass
         float b = GizmoConstants.colorB(color);
         float fanAlpha = 0.25F;
 
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glDepthFunc(GL11.GL_ALWAYS);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-
         GlDraw.ColorBuffer fan = GlDraw.beginColor();
         int segments = Math.max(12, (int) (Math.abs(sweepDeg) / 360F * 64F));
         float step = sweepDeg / segments;

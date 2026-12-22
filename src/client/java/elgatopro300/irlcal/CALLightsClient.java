@@ -115,18 +115,11 @@ public class CALLightsClient implements ClientModInitializer
             LOGGER.info("Initializing IRL CAL Icons...");
             Icons.init();
 
-            if (!LightBackendGate.openGl())
-            {
-                LOGGER.info("Skipping the IRL CAL gizmo: it needs the OpenGL graphics API.");
-            }
-            else
+            if (LightBackendGate.available())
             {
                 LOGGER.info("Initializing IRL CAL 3D Gizmo...");
                 LightGizmo.INSTANCE.init();
-            }
 
-            if (LightBackendGate.available())
-            {
                 LOGGER.info("Initializing IRL CAL cookie array...");
                 CookieArray.init();
             }

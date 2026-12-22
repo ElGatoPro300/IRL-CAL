@@ -1,5 +1,9 @@
 package elgatopro300.irlcal.graphics;
 
+import elgatopro300.irlcal.core.gpu.NativeOverlay;
+import elgatopro300.irlcal.core.gpu.OverlayStyle;
+import elgatopro300.irlcal.core.platform.CalRenderBackend;
+
 import org.joml.Matrix4f;
 
 import org.lwjgl.opengl.GL11;
@@ -70,6 +74,8 @@ public final class GlDraw
         }
         """;
 
+    private static final Matrix4f IDENTITY = new Matrix4f();
+
     private static boolean initialized;
     private static int colorProgram;
     private static int colorMvpLoc;
@@ -80,6 +86,7 @@ public final class GlDraw
     private static int streamVao;
     private static int streamVbo;
     private static final float[] MVP_BUF = new float[16];
+    private static OverlayStyle style = OverlayStyle.FLAT;
 
     private GlDraw()
     {}
@@ -94,6 +101,49 @@ public final class GlDraw
     public static TexBuffer beginTextured()
     {
         return new TexBuffer();
+    }
+
+    /** Sets the state of the color draws that follow. Bracket the calls with an {@link OverlayScope}. */
+    public static void style(OverlayStyle next)
+    {
+        style = next;
+
+        if (CalRenderBackend.overlay() != null)
+        {
+            return;
+        }
+
+        boolean reset = next == OverlayStyle.DEPTH_RESET;
+
+        toggle(GL11.GL_DEPTH_TEST, next.depthTest || next.depthWrite);
+        toggle(GL11.GL_CULL_FACE, next.cull);
+        GL11.glDepthMask(next.depthWrite);
+        GL11.glDepthRange(reset ? 1D : 0D, 1D);
+        GL11.glDepthFunc(next.depthTest ? GL11.GL_LEQUAL : GL11.GL_ALWAYS);
+        GL11.glColorMask(next.colorWrite, next.colorWrite, next.colorWrite, next.colorWrite);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+    }
+
+    /** Line width in pixels; backends without wide lines keep one pixel. */
+    public static void lineWidth(float width)
+    {
+        if (CalRenderBackend.overlay() == null)
+        {
+            GL11.glLineWidth(width);
+        }
+    }
+
+    static void toggle(int capability, boolean enabled)
+    {
+        if (enabled)
+        {
+            GL11.glEnable(capability);
+        }
+        else
+        {
+            GL11.glDisable(capability);
+        }
     }
 
     private static void ensureInit()
@@ -186,6 +236,15 @@ public final class GlDraw
                 return;
             }
 
+            NativeOverlay overlay = CalRenderBackend.overlay();
+
+            if (overlay != null)
+            {
+                overlay.color(style, glMode, this.data, this.count, IDENTITY, projection, tr, tg, tb, ta);
+
+                return;
+            }
+
             ensureInit();
             int prevProg = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
             int prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
@@ -226,6 +285,11 @@ public final class GlDraw
         /** Uploads all buffered vertices into a persistent VBO mesh. */
         public Mesh toMesh(int glMode)
         {
+            if (CalRenderBackend.overlay() != null)
+            {
+                return new Mesh(Arrays.copyOf(this.data, this.count * 7), glMode, this.count);
+            }
+
             ensureInit();
             int prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
             int prevVbo = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
@@ -289,10 +353,19 @@ public final class GlDraw
         }
 
         /** Draws immediately with a 2D texture bound on unit 0. */
-        public void draw(int glMode, Matrix4f projection, int textureId)
+        public void draw(int glMode, Matrix4f projection, Texture texture)
         {
             if (this.count == 0)
             {
+                return;
+            }
+
+            NativeOverlay overlay = CalRenderBackend.overlay();
+
+            if (overlay != null)
+            {
+                overlay.textured(glMode, this.data, this.count, projection, texture.handle);
+
                 return;
             }
 
@@ -304,7 +377,7 @@ public final class GlDraw
             int prevTex = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
 
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, textureId);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture.id);
 
             GL20.glUseProgram(texProgram);
             projection.get(MVP_BUF);
@@ -333,6 +406,8 @@ public final class GlDraw
         private int vbo;
         private final int glMode;
         private final int vertexCount;
+        /* Only set with a NativeOverlay, which uploads the vertices with each frame */
+        private final float[] vertices;
 
         private Mesh(int vao, int vbo, int glMode, int vertexCount)
         {
@@ -340,11 +415,28 @@ public final class GlDraw
             this.vbo = vbo;
             this.glMode = glMode;
             this.vertexCount = vertexCount;
+            this.vertices = null;
+        }
+
+        private Mesh(float[] vertices, int glMode, int vertexCount)
+        {
+            this.vertices = vertices;
+            this.glMode = glMode;
+            this.vertexCount = vertexCount;
         }
 
         /** Draws the cached mesh with explicit model-view, projection, and RGBA tint. */
         public void draw(Matrix4f modelView, Matrix4f projection, float tr, float tg, float tb, float ta)
         {
+            NativeOverlay overlay = CalRenderBackend.overlay();
+
+            if (overlay != null && this.vertices != null)
+            {
+                overlay.color(style, this.glMode, this.vertices, this.vertexCount, modelView, projection, tr, tg, tb, ta);
+
+                return;
+            }
+
             if (this.vao == 0 || this.vertexCount == 0)
             {
                 return;

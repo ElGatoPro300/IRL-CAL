@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.core.platform;
 
 import elgatopro300.irlcal.core.gpu.NativeLightBackend;
+import elgatopro300.irlcal.core.gpu.NativeOverlay;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.device.GpuDevice;
@@ -27,6 +28,12 @@ public final class CalRenderBackend
 
     /** This Minecraft line has no lighting backend other than OpenGL. */
     public static NativeLightBackend nativeBackend()
+    {
+        return null;
+    }
+
+    /** Overlays drawn through Minecraft's graphics API, or null to draw them with raw OpenGL. */
+    public static NativeOverlay overlay()
     {
         return null;
     }

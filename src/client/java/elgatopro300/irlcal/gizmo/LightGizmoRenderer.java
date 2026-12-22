@@ -4,6 +4,7 @@ import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.graphics.GlDraw;
 import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
+import elgatopro300.irlcal.graphics.OverlayScope;
 import elgatopro300.irlcal.graphics.Texture;
 import elgatopro300.irlcal.light.AreaWireframe;
 import elgatopro300.irlcal.manager.LightInstance;
@@ -60,18 +61,8 @@ public class LightGizmoRenderer
         Vec3d camPos = RenderApi.cameraPosition(camera);
         Quaternionf camRot = RenderApi.cameraRotation(camera);
 
-        boolean prevDepth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
-        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
-        boolean prevCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
-        boolean prevDepthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
-        int prevDepthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
-
-        try
+        try (OverlayScope scope = new OverlayScope())
         {
-            GL11.glDisable(GL11.GL_DEPTH_TEST);
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-
             Matrix4fStack stack = new Matrix4fStack(12);
             stack.set(state.capturedModelView);
 
@@ -84,16 +75,6 @@ public class LightGizmoRenderer
                 this.drawLightIndicators(state, stack, camPos, state.selectedLight);
                 this.drawGizmo3D(state, stack, camPos, state.selectedLight);
             }
-        }
-        finally
-        {
-            GL11.glColorMask(true, true, true, true);
-            GL11.glDepthRange(0D, 1D);
-            GL11.glDepthMask(prevDepthMask);
-            GL11.glDepthFunc(prevDepthFunc);
-            if (prevDepth) GL11.glEnable(GL11.GL_DEPTH_TEST); else GL11.glDisable(GL11.GL_DEPTH_TEST);
-            if (prevBlend) GL11.glEnable(GL11.GL_BLEND); else GL11.glDisable(GL11.GL_BLEND);
-            if (prevCull) GL11.glEnable(GL11.GL_CULL_FACE); else GL11.glDisable(GL11.GL_CULL_FACE);
         }
     }
 
@@ -110,8 +91,6 @@ public class LightGizmoRenderer
         {
             return;
         }
-
-        GL11.glDisable(GL11.GL_CULL_FACE);
 
         for (LightInstance light : lights)
         {
@@ -147,8 +126,6 @@ public class LightGizmoRenderer
 
             stack.popMatrix();
         }
-
-        GL11.glEnable(GL11.GL_CULL_FACE);
     }
 
     private void drawBillboardQuad(
@@ -178,17 +155,13 @@ public class LightGizmoRenderer
         builder.vertex(mat, size, size, 0F, u2, v1, color);
         builder.vertex(mat, -size, size, 0F, u1, v1, color);
 
-        builder.draw(GL11.GL_TRIANGLES, projection, texture.id);
+        builder.draw(GL11.GL_TRIANGLES, projection, texture);
     }
 
     private void drawLightIndicators(LightGizmoState state, Matrix4fStack stack, Vec3d camPos, LightInstance light)
     {
         stack.pushMatrix();
         stack.translate((float) (light.x - camPos.x), (float) (light.y - camPos.y), (float) (light.z - camPos.z));
-
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glDisable(GL11.GL_CULL_FACE);
 
         GlDraw.ColorBuffer builder = GlDraw.beginColor();
         float r = light.r;
@@ -216,7 +189,6 @@ public class LightGizmoRenderer
         }
 
         builder.draw(GL11.GL_LINES, state.lastProjectionMatrix, 1F, 1F, 1F, 1F);
-        GL11.glEnable(GL11.GL_CULL_FACE);
         stack.popMatrix();
     }
 
