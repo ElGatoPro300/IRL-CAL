@@ -67,4 +67,11 @@ public interface OccluderSink
      */
     void emitBounds(Object caster, int type, boolean isStatic,
                     float cx, float cy, float cz, float radius, float halfWidth, float halfHeight, long staticHash);
+
+    /**
+     * Same as {@link #emit}, for a caster that does not turn and knows its box at rest. The box only
+     * tells which spots the caster may reach; the redrawn part of a spot tile still uses {@code radius}.
+     */
+    void emitBox(Object caster, int type, boolean isStatic,
+                 float cx, float cy, float cz, float radius, float halfX, float halfY, float halfZ, long staticHash);
 }

@@ -56,6 +56,7 @@ final class ShadowCasterCollector
     private static final int[] shortFaceMask = new int[MAX_OCCLUDERS];
     private static final Matrix4f dynRectMatrix = new Matrix4f();
     private static final Vector4f dynRectVec = new Vector4f();
+    private static final SpotCasterCull spotCull = new SpotCasterCull(MAX_OCCLUDERS);
 
     static int occCount;
     static boolean dynamicInRangeScratch;
@@ -115,7 +116,35 @@ final class ShadowCasterCollector
             long staticHash
         )
         {
-            put(caster, type, isStatic, cx, cy, cz, radius, halfWidth, halfHeight, staticHash);
+            int slot = put(caster, type, isStatic, cx, cy, cz, radius, halfWidth, halfHeight, staticHash);
+
+            if (slot >= 0)
+            {
+                spotCull.setBox(slot, radius, halfWidth, halfHeight, halfWidth, poseReach());
+            }
+        }
+
+        @Override
+        public void emitBox(
+            Object caster,
+            int type,
+            boolean isStatic,
+            float cx,
+            float cy,
+            float cz,
+            float radius,
+            float halfX,
+            float halfY,
+            float halfZ,
+            long staticHash
+        )
+        {
+            int slot = put(caster, type, isStatic, cx, cy, cz, radius, radius, radius, staticHash);
+
+            if (slot >= 0)
+            {
+                spotCull.setBox(slot, radius, halfX, halfY, halfZ, poseReach());
+            }
         }
     };
 
@@ -262,6 +291,11 @@ final class ShadowCasterCollector
         long sig = 0L;
         int dynFaces = 0;
 
+        if (cone)
+        {
+            spotCull.aim(dirX, dirY, dirZ, coneTheta, reachBase);
+        }
+
         for (int k = 0; k < occCount; k++)
         {
             float ddx = ox[k] - lx;
@@ -303,6 +337,11 @@ final class ShadowCasterCollector
                     ShadowClipTelemetry.noteConeMiss(occType[k], ox[k], oy[k], oz[k]);
                 }
 
+                continue;
+            }
+
+            if (cone && !spotCull.reaches(k, ddx, ddy, ddz))
+            {
                 continue;
             }
 
@@ -352,6 +391,13 @@ final class ShadowCasterCollector
         staticOccSigScratch = sig;
         staticInRangeScratch = statics;
         return sc;
+    }
+
+    private static float poseReach()
+    {
+        float poseReach = ShadowEngine.config().shadowPoseReach();
+
+        return poseReach >= 0F ? poseReach : 1F;
     }
 
     static void renderInRangeCone(int filter, float tickDelta)
@@ -435,12 +481,7 @@ final class ShadowCasterCollector
             .perspective((float) Math.toRadians(fovDeg), 1F, 0.05F, far)
             .lookAt(ex, ey, ez, ex + ndx, ey + ndy, ez + ndz, 0F, zUp ? 0F : 1F, zUp ? 1F : 0F);
 
-        float poseReach = ShadowEngine.config().shadowPoseReach();
-
-        if (!(poseReach >= 0F))
-        {
-            poseReach = 1F;
-        }
+        float poseReach = poseReach();
 
         float minU = Float.POSITIVE_INFINITY;
         float minV = Float.POSITIVE_INFINITY;
@@ -627,7 +668,8 @@ final class ShadowCasterCollector
         return faceMask;
     }
 
-    private static void put(
+    /** Takes a slot for a caster, or returns -1 when it is left out. */
+    private static int put(
         Object caster,
         int type,
         boolean isStatic,
@@ -647,7 +689,7 @@ final class ShadowCasterCollector
 
         if (!Float.isFinite(d2) || !Float.isFinite(radius) || radius < 0F)
         {
-            return;
+            return -1;
         }
 
         if (!(rh >= 0F) || !(hv >= 0F))
@@ -662,7 +704,7 @@ final class ShadowCasterCollector
 
         if (!LightRegistry.shadowLightReaches(cx, cy, cz, reach))
         {
-            return;
+            return -1;
         }
 
         int idx;
@@ -681,7 +723,7 @@ final class ShadowCasterCollector
 
             if (d2 >= farthestOccDist2)
             {
-                return;
+                return -1;
             }
 
             idx = farthestOccIdx;
@@ -699,6 +741,7 @@ final class ShadowCasterCollector
         ohv[idx] = hv;
         ostatichash[idx] = staticHash;
         odist2[idx] = d2;
+        spotCull.setSphere(idx, radius);
 
         if (!replacedFarthest)
         {
@@ -708,11 +751,13 @@ final class ShadowCasterCollector
                 farthestOccDist2 = d2;
             }
 
-            return;
+            return idx;
         }
 
         farthestOccIdx = farthestOccHeap.afterReplace();
         farthestOccDist2 = odist2[farthestOccIdx];
+
+        return idx;
     }
 
     private static boolean casterMatches(int filter, boolean isStatic)

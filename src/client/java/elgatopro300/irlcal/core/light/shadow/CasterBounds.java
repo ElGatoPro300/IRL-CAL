@@ -122,7 +122,7 @@ final class CasterBounds
             ? modelBlockHash((float) cx, (float) cy, (float) cz, t, System.identityHashCode(form))
             : 0L;
 
-        sink.emit(mbe, CasterType.MODEL_BLOCK, isStatic, (float) cx, (float) cy, (float) cz, radius, staticHash);
+        sink.emitBox(mbe, CasterType.MODEL_BLOCK, isStatic, (float) cx, (float) cy, (float) cz, radius, ehx, ehy, ehz, staticHash);
     }
 
     /**
@@ -246,9 +246,9 @@ final class CasterBounds
 
     void expandInnerBox(Transform ft, FormExtents extents)
     {
-        float ihx = extents.halfWidth() * this.foldScale[0];
+        float ihx = extents.halfX() * this.foldScale[0];
         float ihy = extents.halfHeight() * this.foldScale[1];
-        float ihz = extents.halfWidth() * this.foldScale[2];
+        float ihz = extents.halfZ() * this.foldScale[2];
         float sy = extents.centerY() * this.foldScale[1] * this.foldSignY;
         if (ft == null)
         {
