@@ -3,7 +3,6 @@ $packs = @{
     'bsl'                     = 'BSL'
     'bliss'                   = 'Bliss'
     'complementaryreimagined' = 'ComplementaryReimagined'
-    'iterationrp'             = 'IterationRP'
     'photon'                  = 'Photon'
     'solas'                   = 'Solas'
 }
@@ -23,4 +22,4 @@ foreach ($patchKey in ($packs.Keys | Sort-Object)) {
         Write-Host "OK  $patchKey.irlights"
     }
 }
-if ($allOk) { Write-Host "`nAll 6 patches: no lineage words found." }
+if ($allOk) { Write-Host "`nAll 5 patches: no lineage words found." }

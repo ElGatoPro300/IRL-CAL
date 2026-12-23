@@ -6,7 +6,7 @@ import re
 
 REPO = Path(__file__).resolve().parent.parent
 PACKS = {'Solas': 'solas', 'BSL': 'bsl', 'RethinkingVoxels': 'rethinkingvoxels',
-         'Bliss': 'bliss', 'IterationRP': 'iterationrp', 'Photon': 'photon'}
+         'Bliss': 'bliss', 'Photon': 'photon'}
 TEXT = {'.glsl', '.fsh', '.vsh', '.gsh', '.csh', '.properties', '.lang', '.txt', '.json'}
 
 

@@ -23,7 +23,6 @@ public final class ShaderPatcherHost implements PatcherHost {
         "bsl.irlights",
         "complementaryreimagined.irlights",
         "euphoriapatches.irlights",
-        "iterationrp.irlights",
         "photon.irlights",
         "rethinkingvoxels.irlights",
         "solas.irlights"
