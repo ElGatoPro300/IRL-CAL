@@ -10,7 +10,6 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GL43;
 
 import java.nio.ByteBuffer;
 
@@ -296,12 +295,35 @@ final class DepthTileAtlas
         {
             this.initStatic();
         }
-        GL43.glCopyImageSubData(
-            this.staticTextureId, GL11.GL_TEXTURE_2D, 0, x, y, 0,
-            this.glTextureId, GL11.GL_TEXTURE_2D, 0, x, y, 0,
-            w, h, 1
-        );
+        this.blitStaticToLive(x, y, w, h);
         ShadowTint.SHARED.copyStaticToLive(this.tint, x, y, w, h, this.getAtlasWidth());
+    }
+
+    /**
+     * A blit and not {@code glCopyImageSubData}: that one writes behind the coarse depth the GPU keeps to skip
+     * hidden triangles, and with the stale values it dropped 8x8 pieces of the casters drawn on top.
+     */
+    private void blitStaticToLive(int x, int y, int w, int h)
+    {
+        int read = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int draw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        boolean scissored = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+
+        if (scissored)
+        {
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        }
+
+        NativeGl._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, this.staticFboId);
+        NativeGl._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, this.glFboId);
+        GL30.glBlitFramebuffer(x, y, x + w, y + h, x, y, x + w, y + h, GL11.GL_DEPTH_BUFFER_BIT, GL11.GL_NEAREST);
+        NativeGl._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, read);
+        NativeGl._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, draw);
+
+        if (scissored)
+        {
+            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        }
     }
 
     private void init()
