@@ -3,6 +3,7 @@ package elgatopro300.irlcal.core.light.shadow;
 import elgatopro300.irlcal.bbs.client.adapter.cml.CmlFilmAccess;
 import elgatopro300.irlcal.bbs.client.light.BbsModelSilhouette;
 import elgatopro300.irlcal.bbs.client.light.LightCollector;
+import elgatopro300.irlcal.bbs.client.light.ModelBlockPlacement;
 import elgatopro300.irlcal.bbs.client.light.ModelBlockScan;
 import elgatopro300.irlcal.bbs.forms.LightForm;
 
@@ -78,13 +79,13 @@ final class CasterCollector
         }
 
         // --- Arm 2: BBS model blocks (BlockEntity, not in world.getEntities()) ---
-        collectModelBlocks(world, camX, camY, camZ, sink);
+        collectModelBlocks(world, camX, camY, camZ, tickDelta, sink);
 
         // --- Arm 3: BBS film replays (non-actor stubs; actors come via Arm 1) ---
         collectFilmReplays(camX, camY, camZ, tickDelta, sink);
     }
 
-    private void collectModelBlocks(ClientWorld world, double camX, double camY, double camZ, OccluderSink sink)
+    private void collectModelBlocks(ClientWorld world, double camX, double camY, double camZ, float tickDelta, OccluderSink sink)
     {
         // INVARIANT 4 scoping: all BBS reflection/accessor try/catch stays INSIDE
         // this collect arm (the shared scan swallows its own failures). A throwing
@@ -109,7 +110,7 @@ final class CasterCollector
             {
                 continue;
             }
-            Transform t = props.getTransform();
+            Transform t = ModelBlockPlacement.of(mbe, tickDelta);
             this.bounds.emitModelBlock(sink, mbe, form, t);
             collected++;
         }

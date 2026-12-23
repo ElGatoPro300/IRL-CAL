@@ -5,6 +5,7 @@
   "plugin": "elgatopro300.irlcal.bbs.mixin.client.IrliteMixinPlugin",
   "compatibilityLevel": "JAVA_${java_version}",
   "client": [
+    "bbs.ModelBlockLookAccess",
     "bbs.StructureSizeAccess",
     "iris.CompositeRendererTimerMixin",
     "iris.ReplayUniformMixin",

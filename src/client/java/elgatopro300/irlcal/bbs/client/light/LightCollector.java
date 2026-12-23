@@ -3,6 +3,8 @@ package elgatopro300.irlcal.bbs.client.light;
 import elgatopro300.irlcal.bbs.client.adapter.cml.CmlFilmAccess;
 
 import mchorse.bbs_mod.forms.entities.IEntity;
+import mchorse.bbs_mod.forms.forms.BodyPart;
+import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.forms.renderers.FormRenderType;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
 import mchorse.bbs_mod.ui.film.controller.FilmEditorController;
@@ -86,6 +88,23 @@ public final class LightCollector
                 return false;
             }
         }
+        return false;
+    }
+
+    /**
+     * Whether the form hangs from a bone, by its own body part or by the one of a form it is inside of. The scanner has no
+     * pose, so its walk stops at such a part and everything below it is left to the render path.
+     */
+    public static boolean hangsFromBone(Form form)
+    {
+        for (Form current = form; current != null; current = current.getParentForm())
+        {
+            if (current.getParent() instanceof BodyPart part && !part.bone.get().isEmpty())
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 
