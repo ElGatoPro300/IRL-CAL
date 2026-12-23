@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.core.platform.vulkan;
 
 import elgatopro300.irlcal.core.light.IrlSamplers;
+import elgatopro300.irlcal.core.light.shadow.ShadowTintRegion;
 
 import net.irisshaders.iris.gl.sampler.GlSampler;
 import net.irisshaders.iris.gl.sampler.SamplerHolder;
@@ -81,7 +82,7 @@ public final class VulkanSamplers
         {
             case "irl_blueNoise" -> GlSampler.NEAREST_REPEAT;
             case "irl_spotEvsm", "irl_pointEvsm", "irl_pointEvsm1", "irl_pointEvsm2" -> GlSampler.MIPPED_LINEAR;
-            case COOKIES -> GlSampler.LINEAR;
+            case COOKIES, ShadowTintRegion.SAMPLER -> GlSampler.LINEAR;
             default -> GlSampler.NEAREST;
         };
     }

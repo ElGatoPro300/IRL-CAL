@@ -8,6 +8,7 @@ import elgatopro300.irlcal.core.light.shadow.PearlPointPyramid;
 import elgatopro300.irlcal.core.light.shadow.PearlSpotMoments;
 import elgatopro300.irlcal.core.light.shadow.PearlSpotPyramid;
 import elgatopro300.irlcal.core.light.shadow.ShadowPattern;
+import elgatopro300.irlcal.core.light.shadow.ShadowTintRegion;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -96,7 +97,7 @@ public final class PearlShadows implements NativeShadows
         }
         """;
 
-    private static final String MERGE_VERT = """
+    static final String FULLSCREEN_VERT = """
         #version 450
         void main()
         {
@@ -135,6 +136,7 @@ public final class PearlShadows implements NativeShadows
         NativeShadowFilter.Kind.POINT_PYRAMID, new PearlPointPyramid(),
         NativeShadowFilter.Kind.POINT_MOMENTS, new PearlPointMoments()
     );
+    private final PearlShadowTint tint = new PearlShadowTint();
     private int lastMesh;
 
     private CompiledRenderPipeline solid;
@@ -163,9 +165,9 @@ public final class PearlShadows implements NativeShadows
     }
 
     @Override
-    public NativeDepthAtlas createAtlas(String sampler, int width, int height)
+    public NativeDepthAtlas createAtlas(String sampler, ShadowTintRegion tint, int width, int height)
     {
-        return new PearlDepthAtlas(sampler, width, height);
+        return new PearlDepthAtlas(sampler, tint, this.tint, width, height);
     }
 
     @Override
@@ -275,7 +277,10 @@ public final class PearlShadows implements NativeShadows
         {
             if (this.clear || !this.casters.isEmpty() || !this.queue.isEmpty())
             {
-                this.draw(RenderSystem.getDevice().createCommandEncoder());
+                CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+
+                this.draw(encoder);
+                this.tint.draw(encoder, this.atlas.region(), this.toStatic, new int[] {this.x, this.y, this.size, this.size}, this.scissor, this.atlas.size(), this.clear, this.softCasters());
             }
         }
         finally
@@ -284,6 +289,11 @@ public final class PearlShadows implements NativeShadows
             this.atlas = null;
             this.casters.clear();
         }
+    }
+
+    private List<CasterTarget> softCasters()
+    {
+        return this.casters.size() < 2 ? List.of() : this.casters.subList(1, this.casters.size());
     }
 
     private void draw(CommandEncoder encoder)
@@ -395,7 +405,7 @@ public final class PearlShadows implements NativeShadows
             .build(), LAYOUT, VERT, FRAG);
         this.merge = PearlPipelines.compile(pipeline("shadow/merge", 16)
             .withBindGroupLayout(BindGroupLayout.builder().withUniform("uDepth", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("uColor", UniformType.COMBINED_IMAGE_SAMPLER).build())
-            .build(), LAYOUT, MERGE_VERT, MERGE_FRAG);
+            .build(), LAYOUT, FULLSCREEN_VERT, MERGE_FRAG);
     }
 
     /* No culling: the depth test keeps the surface nearest to the light whatever its winding */
@@ -423,6 +433,7 @@ public final class PearlShadows implements NativeShadows
         }
 
         this.casterTargets.clear();
+        this.tint.release();
     }
 
     private record Draw(GpuBuffer mesh, float[] vertices, int count, boolean textured, Matrix4f viewProjection)

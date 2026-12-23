@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.core.gpu;
 
+import elgatopro300.irlcal.core.light.shadow.ShadowTintRegion;
+
 import org.joml.Matrix4f;
 
 import java.nio.FloatBuffer;
@@ -14,7 +16,7 @@ public interface NativeShadows
     int maxTextureSize();
 
     /** The live image is shown through the named sampler until the atlas is closed. */
-    NativeDepthAtlas createAtlas(String sampler, int width, int height);
+    NativeDepthAtlas createAtlas(String sampler, ShadowTintRegion tint, int width, int height);
 
     /**
      * Uploads triangles that stay on the GPU.

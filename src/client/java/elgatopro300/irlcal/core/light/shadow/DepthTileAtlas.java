@@ -64,6 +64,7 @@ import java.nio.ByteBuffer;
 final class DepthTileAtlas
 {
     private final String debugName;
+    private final ShadowTintRegion tint;
     private final int gridX;
     private final int gridY;
     private final int cellAspectX;
@@ -109,11 +110,12 @@ final class DepthTileAtlas
         return backend == null ? GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE) : backend.shadows().maxTextureSize();
     }
 
-    DepthTileAtlas(String debugName, int gridX, int gridY,
+    DepthTileAtlas(String debugName, ShadowTintRegion tint, int gridX, int gridY,
                    int cellAspectX, int cellAspectY,
                    int[] tierCells, int initialTileSize)
     {
         this.debugName = debugName;
+        this.tint = tint;
         this.gridX = gridX;
         this.gridY = gridY;
         this.cellAspectX = cellAspectX;
@@ -210,7 +212,7 @@ final class DepthTileAtlas
 
         if (this.nativeLayers == null && backend != null)
         {
-            this.nativeLayers = backend.shadows().createAtlas("irl_" + this.debugName + "ShadowAtlas", this.getAtlasWidth(), this.getAtlasHeight());
+            this.nativeLayers = backend.shadows().createAtlas("irl_" + this.debugName + "ShadowAtlas", this.tint, this.getAtlasWidth(), this.getAtlasHeight());
         }
 
         return this.nativeLayers;
@@ -299,6 +301,7 @@ final class DepthTileAtlas
             this.glTextureId, GL11.GL_TEXTURE_2D, 0, x, y, 0,
             w, h, 1
         );
+        ShadowTint.SHARED.copyStaticToLive(this.tint, x, y, w, h, this.getAtlasWidth());
     }
 
     private void init()

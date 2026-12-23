@@ -159,7 +159,7 @@ public final class ShadowRenderer
         float ey = (float) (lpy - currentOriginY);
         float ez = (float) (lpz - currentOriginZ);
 
-        openTile(SpotlightDepthAtlas.nativeLayers(), SpotlightDepthAtlas::getFboId, toStatic,
+        openTile(ShadowTintRegion.SPOT, SpotlightDepthAtlas.nativeLayers(), SpotlightDepthAtlas::getFboId, SpotlightDepthAtlas.getAtlasWidth(), toStatic,
             SpotlightDepthAtlas.tilePixelX(tile), SpotlightDepthAtlas.tilePixelY(tile), SpotlightDepthAtlas.tileSizePx(tile), clear);
 
         float fovDeg = Math.max(outerDeg, 1.0F);
@@ -189,7 +189,7 @@ public final class ShadowRenderer
     }
 
     /** Targets one square tile of an atlas layer, optionally clearing it to the far plane. */
-    private static void openTile(NativeDepthAtlas nativeLayers, Boolean2IntFunction fbo, boolean toStatic, int x, int y, int size, boolean clear)
+    private static void openTile(ShadowTintRegion tint, NativeDepthAtlas nativeLayers, Boolean2IntFunction fbo, int atlasSize, boolean toStatic, int x, int y, int size, boolean clear)
     {
         NativeShadows shadows = nativeShadows();
 
@@ -201,6 +201,7 @@ public final class ShadowRenderer
         }
 
         savePassState();
+        ShadowTint.SHARED.begin(tint, toStatic, x, y, size, atlasSize, clear);
         NativeGl._glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo.get(toStatic));
         GL11.glViewport(x, y, size, size);
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
@@ -274,7 +275,7 @@ public final class ShadowRenderer
         float ey = (float) (lpy - currentOriginY);
         float ez = (float) (lpz - currentOriginZ);
 
-        openTile(PointDepthAtlas.nativeLayers(), PointDepthAtlas::getFboId, toStatic,
+        openTile(ShadowTintRegion.POINT, PointDepthAtlas.nativeLayers(), PointDepthAtlas::getFboId, PointDepthAtlas.getAtlasWidth(), toStatic,
             PointDepthAtlas.facePixelX(block, face), PointDepthAtlas.facePixelY(block, face), PointDepthAtlas.faceSizePx(block), clear);
 
         float far = Math.max(radius, NEAR + 0.1F);

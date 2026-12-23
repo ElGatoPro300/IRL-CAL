@@ -50,7 +50,7 @@ public final class SpotlightDepthAtlas
     private static final int[] TIER_CELLS = { 8, 6, 2 };
 
     private static final DepthTileAtlas INSTANCE =
-        new DepthTileAtlas("spot", 4, 4, 1, 1, TIER_CELLS, 1024);
+        new DepthTileAtlas("spot", ShadowTintRegion.SPOT, 4, 4, 1, 1, TIER_CELLS, 1024);
 
     static
     {

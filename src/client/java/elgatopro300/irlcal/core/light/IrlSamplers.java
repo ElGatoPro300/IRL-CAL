@@ -3,6 +3,8 @@ package elgatopro300.irlcal.core.light;
 import elgatopro300.irlcal.core.light.shadow.PointDepthAtlas;
 import elgatopro300.irlcal.core.light.shadow.PointShadowEvsm;
 import elgatopro300.irlcal.core.light.shadow.PointShadowPyramid;
+import elgatopro300.irlcal.core.light.shadow.ShadowTint;
+import elgatopro300.irlcal.core.light.shadow.ShadowTintRegion;
 import elgatopro300.irlcal.core.light.shadow.SpotShadowEvsm;
 import elgatopro300.irlcal.core.light.shadow.SpotShadowPyramid;
 import elgatopro300.irlcal.core.light.shadow.SpotlightDepthAtlas;
@@ -91,6 +93,8 @@ public final class IrlSamplers
         // VL CP2: bundled 128x128 R8 spatial blue noise for the VL march-start
         // dither (VlGlobalsBuffer flags bit2). Plain 2D, no target rebind.
         register("irl_blueNoise", BlueNoiseTexture::getId, GL11.GL_TEXTURE_2D);
+        // Color of the light that crosses translucent casters, for both atlases.
+        register(ShadowTintRegion.SAMPLER, ShadowTint::getGlTextureId, GL11.GL_TEXTURE_2D);
     }
 
     private IrlSamplers()

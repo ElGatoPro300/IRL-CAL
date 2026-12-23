@@ -70,7 +70,7 @@ public final class PointDepthAtlas
     public static final int[] FACE_ROW = { 0, 0, 0, 1, 1, 1 };
 
     private static final DepthTileAtlas INSTANCE =
-        new DepthTileAtlas("point", GRID_X, GRID_Y, 3, 2, TIER_SUPERCELLS, 1024);
+        new DepthTileAtlas("point", ShadowTintRegion.POINT, GRID_X, GRID_Y, 3, 2, TIER_SUPERCELLS, 1024);
 
     static
     {

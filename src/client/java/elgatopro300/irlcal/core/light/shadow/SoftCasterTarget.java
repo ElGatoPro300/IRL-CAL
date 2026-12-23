@@ -18,7 +18,7 @@ import java.nio.ByteBuffer;
  * Lets a translucent caster block only part of the light. A depth map has no opacity, so the caster is drawn
  * to a color and depth pair the size of the tile, whatever shader it uses, and its depth goes to the tile
  * through an ordered pattern that keeps as many texels as the caster is opaque. The shadow filters then blur
- * the pattern into a gray shadow.
+ * the pattern into a gray shadow, which {@link ShadowTint} colors.
  */
 final class SoftCasterTarget
 {
@@ -150,6 +150,7 @@ final class SoftCasterTarget
         GL20.glUniform2i(this.originLocation, this.viewport[0], this.viewport[1]);
         GL30.glBindVertexArray(this.vao);
         GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 3);
+        ShadowTint.SHARED.add(this.viewport, this.scissor);
         GL30.glBindVertexArray(previousVao);
         GL20.glUseProgram(previousProgram);
         GL11.glDepthMask(previousMask);
@@ -270,6 +271,7 @@ final class SoftCasterTarget
     /** Frees the images; they come back with the next translucent caster. */
     void release()
     {
+        ShadowTint.SHARED.release();
         this.deleteImages();
     }
 

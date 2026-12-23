@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.core.platform.pearl;
 
 import elgatopro300.irlcal.core.gpu.NativeDepthAtlas;
+import elgatopro300.irlcal.core.light.shadow.ShadowTintRegion;
 import elgatopro300.irlcal.core.platform.vulkan.VulkanSamplers;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -14,14 +15,18 @@ final class PearlDepthAtlas implements NativeDepthAtlas
     private static final int USAGE = GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT;
 
     private final String sampler;
+    private final ShadowTintRegion region;
+    private final PearlShadowTint tint;
     private final int width;
     private final int height;
     private GpuTextureView live;
     private GpuTextureView fixed;
 
-    PearlDepthAtlas(String sampler, int width, int height)
+    PearlDepthAtlas(String sampler, ShadowTintRegion region, PearlShadowTint tint, int width, int height)
     {
         this.sampler = sampler;
+        this.region = region;
+        this.tint = tint;
         this.width = width;
         this.height = height;
     }
@@ -47,6 +52,16 @@ final class PearlDepthAtlas implements NativeDepthAtlas
         return this.live;
     }
 
+    ShadowTintRegion region()
+    {
+        return this.region;
+    }
+
+    int size()
+    {
+        return this.width;
+    }
+
     /** The live image, or null before its first tile. */
     GpuTextureView liveOrNull()
     {
@@ -66,6 +81,7 @@ final class PearlDepthAtlas implements NativeDepthAtlas
     public void copyStaticToLive(int x, int y, int width, int height)
     {
         RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(this.view(true).texture(), this.view(false).texture(), 0, x, y, x, y, width, height);
+        this.tint.copyStaticToLive(this.region, x, y, width, height, this.width);
     }
 
     @Override

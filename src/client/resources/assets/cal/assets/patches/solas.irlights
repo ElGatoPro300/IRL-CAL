@@ -659,6 +659,7 @@ float irlite_cookie(vec3 fragWorld, IrliteLight light)
 // ---- baked shadow samplers, bound by the mod by exact name; tile/block = int(vlParams.w + 0.5), -1 = no baked map ----
 uniform sampler2D        irl_spotShadowAtlas;    // 4x4 atlas of perspective depth tiles, one per spot
 uniform sampler2D        irl_pointShadowAtlas;   // flat 6Tx6T point atlas: 2x3 supercells of 3x2-face blocks, one block per light (PointDepthAtlas.java)
+uniform sampler2D        irl_shadowTint;         // color of the translucent casters: spot atlas in the left half, point atlas in a 1536 px corner of the right one (ShadowTintRegion.java)
 #ifdef IRLITE_SHADOW_PYRAMID
 uniform sampler2D        irl_spotShadowPyramid;  // RG32F min/max mips of the atlas (base = atlas/2), rebuilt on every tile bake
 uniform sampler2DArray   irl_pointShadowPyramid; // RG32F min/max mips, face-major per tier (layer = LOCAL block*6+face, base = face/2); Iris has no 2D-array type: registered as 2D, the mod rebinds the GL target at runtime
@@ -1403,6 +1404,64 @@ float irlite_pointShadow(vec3 fragWorld, vec3 normal, IrliteLight light, bool fa
 #endif
 }
 
+#ifdef IRLITE_SURFACE_PASS
+// Color a translucent caster gives to the light that crosses it, 1 where there is none.
+// vis = the shadow at this point: a lit point is not behind the caster, and a dark one gets no light to tint.
+vec3 irlite_shadowTint(vec3 fragWorld, IrliteLight light, float vis)
+{
+    float strength = min(IRLITE_TRANSLUCENCY_LIVE, 1.0);
+    vec2 size = vec2(textureSize(irl_shadowTint, 0));
+    if (vis >= 1.0 || strength <= 0.0 || light.vlParams.w < 0.0 || size.x < 4096.0) return vec3(1.0);
+
+    int tile = int(light.vlParams.w + 0.5);
+    vec3 fromLight = fragWorld - light.posRadius.xyz;
+    vec2 uv, lo, hi;       // in pixels of the image
+    if (light.dirType.w > 0.5)
+    {
+        // Same tile and projection as irlite_spotShadow.
+        int cell, sub, div;
+        if (tile < IRL_SPOT_END0)      { cell = tile;                 sub = 0;        div = 1; }
+        else if (tile < IRL_SPOT_END1) { int j = tile - IRL_SPOT_END0;   cell = IRL_SPOT_CELL1 + j / 4;  sub = j % 4;  div = 2; }
+        else                           { int j = tile - IRL_SPOT_END1;   cell = IRL_SPOT_CELL2 + j / 16; sub = j % 16; div = 4; }
+        vec3 ld = normalize(light.dirType.xyz);
+        vec3 up = abs(ld.y) > 0.99 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+        vec3 s = normalize(cross(ld, up));
+        vec3 u = cross(s, ld);
+        float ahead = dot(ld, fromLight);
+        if (ahead < 0.05) return vec3(1.0);
+        float outer = max(acos(clamp(light.cone.x, -1.0, 1.0)) * 2.0, radians(1.0));
+        vec2 ndc = vec2(dot(s, fromLight), dot(u, fromLight)) / (tan(outer * 0.5) * ahead);
+        float px = 512.0 / float(div);
+        lo = vec2(float(cell % 4), float(cell / 4)) * 512.0 + vec2(float(sub % div), float(sub / div)) * px;
+        hi = lo + px;
+        uv = lo + (ndc * 0.5 + 0.5) * px;
+    }
+    else
+    {
+        int face;
+        uv = irlite_pointAtlasUV(tile, fromLight, vec2(1536.0), face, lo, hi) * 1536.0;
+        lo = lo * 1536.0 - 0.5;
+        hi = hi * 1536.0 + 0.5;
+        uv.x += 2048.0;
+        lo.x += 2048.0;
+        hi.x += 2048.0;
+    }
+
+    // Four bilinear taps, kept inside the tile.
+    vec4 tint = vec4(0.0);
+    for (int i = 0; i < 4; i++)
+    {
+        vec2 tap = uv + vec2(float(i & 1), float(i >> 1)) * 2.0 - 1.0;
+        tint += textureLod(irl_shadowTint, clamp(tap, lo + 0.5, hi - 0.5) / size, 0.0) * 0.25;
+    }
+    float peak = max(tint.r, max(tint.g, tint.b));
+    if (tint.a < 0.004 || peak <= 0.0) return vec3(1.0);
+
+    vec3 hue = tint.rgb / peak;
+    strength *= clamp(2.0 * tint.a, 0.0, 1.0) * clamp((1.0 - vis) / tint.a, 0.0, 1.0);
+    return mix(vec3(1.0), hue * hue, strength);
+}
+#endif
 #endif // IRLITE_COMPILE_SHADOWS
 
 // ---- outline (IRLITE_COMPOSITE_PASS) ----
@@ -1732,6 +1791,7 @@ void irlite_lightSurface(vec3 playerPos, vec3 normalV, vec3 viewPos,
             #endif
         }
 
+        vec3 irlTint = vec3(1.0);
         #ifdef IRLITE_SHADOWS
             // ONE shadow visibility shared by diffuse + specular.
             #ifdef IRLITE_SHADOW_LOD
@@ -1745,15 +1805,18 @@ void irlite_lightSurface(vec3 playerPos, vec3 normalV, vec3 viewPos,
             {
                 // a back-lit surface starts on its lit side, or it would shadow itself
                 vec3 irlShadowN = irlBack > 0.0 ? -n : (hasNormal ? n : L);
-                attenuation *= (light.dirType.w > 0.5)
+                float irlVis = (light.dirType.w > 0.5)
                     ? irlite_spotShadow(fragWorld, irlShadowN, light, irlShFast)
                     : irlite_pointShadow(fragWorld, irlShadowN, light, irlShFast);
+                attenuation *= irlVis;
                 if (attenuation <= 0.0) continue;
+                irlTint = irlite_shadowTint(fragWorld, light, irlVis);
             }
         #endif
 
         // RAW LINEAR colour.
         vec3 lightCol = max(light.colorIntensity.rgb, vec3(0.0)) * light.colorIntensity.a;
+        lightCol *= irlTint;
 
         if (irlDiffuseOn)
         {

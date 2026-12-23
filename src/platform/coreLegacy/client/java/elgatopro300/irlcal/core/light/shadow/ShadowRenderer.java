@@ -153,6 +153,7 @@ public final class ShadowRenderer
         int px = SpotlightDepthAtlas.tilePixelX(tile);
         int py = SpotlightDepthAtlas.tilePixelY(tile);
         int ts = SpotlightDepthAtlas.tileSizePx(tile);
+        ShadowTint.SHARED.begin(ShadowTintRegion.SPOT, toStatic, px, py, ts, SpotlightDepthAtlas.getAtlasWidth(), clear);
         GL11.glViewport(px, py, ts, ts);
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
         GL11.glScissor(px, py, ts, ts);
@@ -240,6 +241,7 @@ public final class ShadowRenderer
         int px = PointDepthAtlas.facePixelX(block, face);
         int py = PointDepthAtlas.facePixelY(block, face);
         int ts = PointDepthAtlas.faceSizePx(block);
+        ShadowTint.SHARED.begin(ShadowTintRegion.POINT, toStatic, px, py, ts, PointDepthAtlas.getAtlasWidth(), clear);
         GL11.glViewport(px, py, ts, ts);
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
         GL11.glScissor(px, py, ts, ts);
