@@ -22,7 +22,10 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 
+import org.joml.Matrix3x2f;
+
 import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import org.lwjgl.glfw.GLFW;
@@ -263,14 +266,15 @@ public final class CalPlatform
             ctx.fillGradient(x1, y1, x2, y2, color1, color3);
             return;
         }
-        int span = x2 - x1;
-        for (int i = 0; i < span; i++)
+        GuiElements elements = (GuiElements) ctx;
+        elements.irlite$addElement(new GradientQuad(new Matrix3x2f(ctx.getMatrices()), elements.irlite$clipArea(), x1, y1, x2, y2, color1, color2, color3, color4)
         {
-            float t = span == 1 ? 0F : (float) i / (span - 1);
-            int top = lerpArgb(color1, color2, t);
-            int bottom = lerpArgb(color3, color4, t);
-            ctx.fillGradient(x1 + i, y1, x1 + i + 1, y2, top, bottom);
-        }
+            @Override
+            public RenderPipeline pipeline()
+            {
+                return RenderPipelines.GUI;
+            }
+        });
     }
 
     public static void texturedRect(Object ctxObj, Object texHandle, Object texKey, int glId, int texWidth, int texHeight, boolean nearest, int texX, int texY, int texW, int texH, float x, float y, int color)
@@ -374,23 +378,6 @@ public final class CalPlatform
             mc.onResolutionChanged();
         }
         return currentGuiScale;
-    }
-
-    private static int lerpArgb(int a, int b, float t)
-    {
-        int aa = (a >>> 24) & 0xFF;
-        int ar = (a >>> 16) & 0xFF;
-        int ag = (a >>> 8) & 0xFF;
-        int ab = a & 0xFF;
-        int ba = (b >>> 24) & 0xFF;
-        int br = (b >>> 16) & 0xFF;
-        int bg = (b >>> 8) & 0xFF;
-        int bb = b & 0xFF;
-        int ca = Math.round(aa + (ba - aa) * t);
-        int cr = Math.round(ar + (br - ar) * t);
-        int cg = Math.round(ag + (bg - ag) * t);
-        int cb = Math.round(ab + (bb - ab) * t);
-        return (ca << 24) | (cr << 16) | (cg << 8) | cb;
     }
 
     public static final class EditorSessionBackup
