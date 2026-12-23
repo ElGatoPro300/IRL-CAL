@@ -45,6 +45,7 @@ public abstract class CalScreenBase extends Screen
     public void added()
     {
         super.added();
+        CalInputKeys.startTextInput(this);
         this.onScreenDisplayed();
     }
 
@@ -52,6 +53,7 @@ public abstract class CalScreenBase extends Screen
     public void removed()
     {
         this.onScreenRemoved();
+        CalInputKeys.stopTextInput(this);
         super.removed();
     }
 
@@ -89,19 +91,19 @@ public abstract class CalScreenBase extends Screen
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled)
     {
-        return this.onScreenMouseClicked(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubled);
+        return this.onScreenMouseClicked(event.x(), event.y(), CalInputKeys.editorButton(event.button())) || super.mouseClicked(event, doubled);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event)
     {
-        return this.onScreenMouseReleased(event.x(), event.y(), event.button()) || super.mouseReleased(event);
+        return this.onScreenMouseReleased(event.x(), event.y(), CalInputKeys.editorButton(event.button())) || super.mouseReleased(event);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy)
     {
-        return this.onScreenMouseDragged(event.x(), event.y(), event.button(), dx, dy) || super.mouseDragged(event, dx, dy);
+        return this.onScreenMouseDragged(event.x(), event.y(), CalInputKeys.editorButton(event.button()), dx, dy) || super.mouseDragged(event, dx, dy);
     }
 
     @Override

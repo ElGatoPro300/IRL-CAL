@@ -3,11 +3,13 @@ package elgatopro300.irlcal.ui;
 import elgatopro300.irlcal.gizmo.GizmoSettingsSnapshot;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.ui.keys.KeybindRegistry;
+import elgatopro300.irlcal.ui.keys.SavedKeyCodes;
 
 import net.minecraft.client.MinecraftClient;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.io.File;
@@ -16,7 +18,11 @@ import java.io.FileOutputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.IntUnaryOperator;
 
 public class EditorSettings {
     public static final EditorSettings INSTANCE = new EditorSettings();
@@ -55,7 +61,7 @@ public class EditorSettings {
     // Premium BBS-style Timeline preferences
     public String durationMode = "ticks"; // "ticks" or "seconds"
     
-    // Remappable hotkeys (stored as GLFW key codes)
+    // Remappable hotkeys (key codes of this Minecraft version; the file holds GLFW ones)
     public int keyPlayPause = CalInputKeys.KEY_SPACE;       // Space
     public int keyAddKeyframe = CalInputKeys.KEY_V;         // V
     public int keyDeleteKeyframe = CalInputKeys.KEY_DELETE; // Delete
@@ -102,6 +108,44 @@ public class EditorSettings {
         );
     }
 
+    private static void fromSavedKeys(JsonObject json)
+    {
+        boolean scancodes = false;
+
+        for (Map.Entry<String, JsonElement> entry : json.entrySet())
+        {
+            scancodes |= isKeyCode(entry) && SavedKeyCodes.isScancode(entry.getValue().getAsInt());
+        }
+
+        if (scancodes != CalInputKeys.SCANCODES)
+        {
+            convertKeys(json, scancodes ? SavedKeyCodes::toGlfw : SavedKeyCodes::toScancode);
+        }
+    }
+
+    private static void convertKeys(JsonObject json, IntUnaryOperator operator)
+    {
+        List<Map.Entry<String, JsonElement>> entries = new ArrayList<>(json.entrySet());
+
+        for (Map.Entry<String, JsonElement> entry : entries)
+        {
+            if (isKeyCode(entry))
+            {
+                json.addProperty(entry.getKey(), operator.applyAsInt(entry.getValue().getAsInt()));
+            }
+        }
+
+        if (json.has("keybindsData"))
+        {
+            json.addProperty("keybindsData", SavedKeyCodes.convert(json.get("keybindsData").getAsString(), operator));
+        }
+    }
+
+    private static boolean isKeyCode(Map.Entry<String, JsonElement> entry)
+    {
+        return entry.getKey().startsWith("key") && entry.getValue().isJsonPrimitive() && entry.getValue().getAsJsonPrimitive().isNumber();
+    }
+
     private File getConfigFile()
     {
         return new File(MinecraftClient.getInstance().runDirectory, "config/irlcal/settings.json");
@@ -145,6 +189,8 @@ public class EditorSettings {
         try (InputStreamReader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
             JsonObject json = new Gson().fromJson(reader, JsonObject.class);
             if (json != null) {
+                fromSavedKeys(json);
+
                 if (json.has("guiScale")) {
                     this.guiScale = json.get("guiScale").getAsInt();
                 }
@@ -324,6 +370,11 @@ public class EditorSettings {
             json.addProperty("keyInterpElastic", this.keyInterpElastic);
             json.addProperty("keyInterpBounce", this.keyInterpBounce);
             
+            if (CalInputKeys.SCANCODES)
+            {
+                convertKeys(json, SavedKeyCodes::toGlfw);
+            }
+
             new GsonBuilder().setPrettyPrinting().create().toJson(json, writer);
         } catch (Throwable t) {
             t.printStackTrace();

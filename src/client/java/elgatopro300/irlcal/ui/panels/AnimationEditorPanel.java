@@ -259,7 +259,7 @@ public class AnimationEditorPanel extends UIElement
         }
 
         LightAnimation anim = this.getOrCreateAnimation();
-        boolean altDown = (modifiers & 4) != 0;
+        boolean altDown = (modifiers & CalInputKeys.MOD_ALT) != 0;
 
         if (KeybindRegistry.matches(KeybindRegistry.TOGGLE_CURVE_MODE, keyCode, CalPlatform.hasControlDown(), CalPlatform.hasShiftDown(), altDown))
         {

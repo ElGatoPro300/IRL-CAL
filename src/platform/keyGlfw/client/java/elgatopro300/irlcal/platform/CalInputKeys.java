@@ -3,7 +3,7 @@ package elgatopro300.irlcal.platform;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Compile-time constant key and modifier codes backed by GLFW for Minecraft 1.20.1 through 26.2.
+ * Compile-time constant key and modifier codes, and the other input differences, of GLFW for Minecraft 1.20.1 through 26.2.
  */
 public final class CalInputKeys
 {
@@ -61,7 +61,23 @@ public final class CalInputKeys
     public static final int KEY_PRINT_SCREEN = GLFW.GLFW_KEY_PRINT_SCREEN;
     public static final int MOD_SHIFT = GLFW.GLFW_MOD_SHIFT;
     public static final int MOD_CONTROL = GLFW.GLFW_MOD_CONTROL;
+    public static final int MOD_ALT = GLFW.GLFW_MOD_ALT;
+    /** Whether key codes are SDL scancodes rather than GLFW codes. */
+    public static final boolean SCANCODES = false;
 
     private CalInputKeys()
+    {}
+
+    /** The mouse button as the editor counts it: 0 left, 1 right, 2 middle. */
+    public static int editorButton(int button)
+    {
+        return button;
+    }
+
+    /** Lets a screen receive typed characters, which GLFW always sends. */
+    public static void startTextInput(Object owner)
+    {}
+
+    public static void stopTextInput(Object owner)
     {}
 }

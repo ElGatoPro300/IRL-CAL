@@ -1,9 +1,11 @@
 package elgatopro300.irlcal.platform;
 
+import net.minecraft.client.Minecraft;
+
 import com.mojang.blaze3d.platform.InputConstants;
 
 /**
- * Compile-time constant key and modifier codes backed by SDL/InputConstants for Minecraft 26.3+.
+ * Compile-time constant key and modifier codes, and the other input differences, of SDL for Minecraft 26.3+.
  */
 public final class CalInputKeys
 {
@@ -61,7 +63,33 @@ public final class CalInputKeys
     public static final int KEY_PRINT_SCREEN = InputConstants.KEY_PRINTSCREEN;
     public static final int MOD_SHIFT = InputConstants.MOD_SHIFT;
     public static final int MOD_CONTROL = InputConstants.MOD_CONTROL;
+    public static final int MOD_ALT = InputConstants.MOD_ALT;
+    /** Whether key codes are SDL scancodes rather than GLFW codes. */
+    public static final boolean SCANCODES = true;
 
     private CalInputKeys()
     {}
+
+    /** The mouse button as the editor counts it: 0 left, 1 right, 2 middle. SDL counts from 1, with the middle one second. */
+    public static int editorButton(int button)
+    {
+        return switch (button)
+        {
+            case InputConstants.MOUSE_BUTTON_LEFT -> 0;
+            case InputConstants.MOUSE_BUTTON_RIGHT -> 1;
+            case InputConstants.MOUSE_BUTTON_MIDDLE -> 2;
+            default -> button - 1;
+        };
+    }
+
+    /** Lets a screen receive typed characters, which SDL only sends on request. */
+    public static void startTextInput(Object owner)
+    {
+        Minecraft.getInstance().textInputManager().startTextInput(owner);
+    }
+
+    public static void stopTextInput(Object owner)
+    {
+        Minecraft.getInstance().textInputManager().stopTextInput(owner);
+    }
 }
