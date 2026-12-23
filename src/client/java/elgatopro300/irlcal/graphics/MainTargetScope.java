@@ -21,6 +21,10 @@ public final class MainTargetScope implements AutoCloseable
     private final int[] viewport = new int[4];
 
     private int framebuffer;
+    /** Private depth, so the gizmo can occlude itself without touching the depth of the world. */
+    private int depth;
+    private int depthWidth;
+    private int depthHeight;
     private boolean active;
     private int prevDraw;
     private int prevRead;
@@ -52,6 +56,7 @@ public final class MainTargetScope implements AutoCloseable
         NativeGl._glBindFramebuffer(GL30.GL_FRAMEBUFFER, this.framebuffer);
         /* Attached every time: a resize can hand the same id to a new texture */
         GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, color.texture(), 0);
+        this.attachDepth(color);
         GL11.glViewport(0, 0, color.width(), color.height());
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
         GL11.glColorMask(true, true, true, true);
@@ -74,6 +79,29 @@ public final class MainTargetScope implements AutoCloseable
         GL11.glViewport(this.viewport[0], this.viewport[1], this.viewport[2], this.viewport[3]);
         GL11.glColorMask(this.maskRed, this.maskGreen, this.maskBlue, this.maskAlpha);
         GlDraw.toggle(GL11.GL_SCISSOR_TEST, this.prevScissor);
+    }
+
+    private void attachDepth(MainColor color)
+    {
+        if (this.depth != 0 && this.depthWidth == color.width() && this.depthHeight == color.height())
+        {
+            return;
+        }
+
+        int previous = GL11.glGetInteger(GL30.GL_RENDERBUFFER_BINDING);
+
+        if (this.depth == 0)
+        {
+            this.depth = GL30.glGenRenderbuffers();
+        }
+
+        GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, this.depth);
+        GL30.glRenderbufferStorage(GL30.GL_RENDERBUFFER, GL30.GL_DEPTH_COMPONENT32F, color.width(), color.height());
+        GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, previous);
+        GL30.glFramebufferRenderbuffer(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL30.GL_RENDERBUFFER, this.depth);
+
+        this.depthWidth = color.width();
+        this.depthHeight = color.height();
     }
 
     private void saveState()

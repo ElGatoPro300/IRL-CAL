@@ -374,9 +374,12 @@ public final class GlDraw
             int prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
             int prevVbo = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
             int prevActive = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+
+            /* The binding belongs to the active unit, so select the unit before reading it */
+            GL13.glActiveTexture(GL13.GL_TEXTURE0);
+
             int prevTex = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
 
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture.id);
 
             GL20.glUseProgram(texProgram);

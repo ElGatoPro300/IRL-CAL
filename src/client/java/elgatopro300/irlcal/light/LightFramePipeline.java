@@ -3,6 +3,7 @@ package elgatopro300.irlcal.light;
 import elgatopro300.irlcal.bbs.client.BbsRuntimeBridge;
 import elgatopro300.irlcal.bbs.client.diag.VlProfiler;
 import elgatopro300.irlcal.bbs.client.runtime.ClientRuntime;
+import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.core.light.FramePipeline;
 import elgatopro300.irlcal.core.light.iris.IrisShadersState;
 import elgatopro300.irlcal.core.platform.CalRenderBackend;
@@ -114,6 +115,16 @@ public final class LightFramePipeline
     }
 
     /**
+     * Whether {@link #afterWorld()} draws the gizmo instead of the editor screen. Versions that
+     * render through passes only collect the interface when the screen runs, and most of them
+     * do it before the world, which would cover the gizmo.
+     */
+    public static boolean drawsGizmoAfterWorld()
+    {
+        return CalRenderBackend.overlay() != null || RenderApi.mainColor() != null;
+    }
+
+    /**
      * Runs after the world is composited and before the HUD: lens flares first (they
      * belong to the image, so they reach the film preview and export), then the
      * in-world wireframe light guides and BBS deferred form guides.
@@ -129,12 +140,11 @@ public final class LightFramePipeline
         {
             FlareRenderer.INSTANCE.render(frameTickDelta);
             LightGuideRenderer.renderIfOutsideEditor();
-        }
 
-        /* These versions build the interface before the world, so the editor screen is too early for the gizmo */
-        if (CalRenderBackend.overlay() != null)
-        {
-            LightGizmo.INSTANCE.renderOverlay();
+            if (drawsGizmoAfterWorld())
+            {
+                LightGizmo.INSTANCE.renderOverlay();
+            }
         }
 
         if (BBS_LOADED)

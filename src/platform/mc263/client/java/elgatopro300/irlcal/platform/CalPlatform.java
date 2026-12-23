@@ -230,7 +230,8 @@ public final class CalPlatform
         }
 
         GlStateManager._activeTexture(GL13.GL_TEXTURE0);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
+        /* Through the game: it skips rebinding what it believes is bound, and would upload glyphs into this texture */
+        GlStateManager._bindTexture(id);
         int filter = nearest ? GL11.GL_NEAREST : GL11.GL_LINEAR;
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, filter);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, filter);
