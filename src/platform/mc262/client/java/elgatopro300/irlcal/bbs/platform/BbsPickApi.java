@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.bbs.platform;
 
+import elgatopro300.irlcal.graphics.Texture;
+
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.forms.CustomVertexConsumerProvider;
 import mchorse.bbs_mod.forms.FormUtilsClient;
@@ -76,8 +78,9 @@ public final class BbsPickApi
         ImmediateDraw.draw(builder.buildOrThrow(), (stencil ? Draw.getPositionColorNoDepthLayer() : Draw.getPositionColorLayer()).pipeline());
     }
 
-    public static void drawTextured(BufferBuilder builder)
+    public static void drawTextured(BufferBuilder builder, Texture texture)
     {
+        texture.bind();
         ImmediateDraw.draw(builder.buildOrThrow(), RenderPipelines.GUI_TEXTURED);
     }
 

@@ -200,8 +200,6 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
 
     private void drawQuad3D(Matrix4f matrix, Texture texture, float x1, float y1, float x2, float y2, float z, float r, float g, float b)
     {
-        texture.bind();
-
         BufferBuilder builder = RenderApi.begin(VertexFormats.POSITION_TEXTURE_COLOR);
 
         RenderApi.textureVertex(builder, matrix, x1, y1, z, 0F, 1F, r, g, b);
@@ -211,13 +209,11 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
         RenderApi.textureVertex(builder, matrix, x2, y2, z, 1F, 0F, r, g, b);
         RenderApi.textureVertex(builder, matrix, x1, y2, z, 0F, 0F, r, g, b);
 
-        BbsPickApi.drawTextured(builder);
+        BbsPickApi.drawTextured(builder, texture);
     }
 
     private void drawQuad2D(Matrix4f matrix, Texture texture, float x1, float y1, float x2, float y2, float r, float g, float b)
     {
-        texture.bind();
-
         BufferBuilder builder = RenderApi.begin(VertexFormats.POSITION_TEXTURE_COLOR);
 
         RenderApi.textureVertex(builder, matrix, x1, y2, 0F, 0F, 1F, r, g, b);
@@ -227,7 +223,7 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
         RenderApi.textureVertex(builder, matrix, x2, y1, 0F, 1F, 0F, r, g, b);
         RenderApi.textureVertex(builder, matrix, x1, y1, 0F, 0F, 0F, r, g, b);
 
-        BbsPickApi.drawTextured(builder);
+        BbsPickApi.drawTextured(builder, texture);
     }
 
     private Color tintedColor(FormRenderingContext context)

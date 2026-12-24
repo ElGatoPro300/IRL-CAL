@@ -4,6 +4,7 @@ import elgatopro300.irlcal.core.gpu.NativeLightBackend;
 import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.core.platform.pearl.CasterTarget;
 import elgatopro300.irlcal.core.platform.pearl.PearlShadows;
+import elgatopro300.irlcal.graphics.Texture;
 
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.forms.CustomVertexConsumerProvider;
@@ -22,6 +23,7 @@ import mchorse.bbs_mod.utils.colors.Color;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
 
 import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
@@ -113,8 +115,10 @@ public final class BbsPickApi
         ImmediateDraw.draw(builder.buildOrThrow(), RenderPipelineUtils.pipeline(stencil ? Draw.getPositionColorNoDepthLayer() : Draw.getPositionColorLayer()));
     }
 
-    public static void drawTextured(BufferBuilder builder)
+    public static void drawTextured(BufferBuilder builder, Texture texture)
     {
+        /* CML samples the handle bound in its own scope here, not the texture bound in OpenGL */
+        ShaderDrawScope.setShaderTexture(0, (Identifier) texture.key);
         ImmediateDraw.draw(builder.buildOrThrow(), GuiPipeline.TEXTURED.pipeline());
     }
 

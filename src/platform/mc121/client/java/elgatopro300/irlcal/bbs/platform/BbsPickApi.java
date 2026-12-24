@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.bbs.platform;
 
+import elgatopro300.irlcal.graphics.Texture;
+
 import mchorse.bbs_mod.client.BBSShaders;
 import mchorse.bbs_mod.forms.CustomVertexConsumerProvider;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
@@ -82,8 +84,9 @@ public final class BbsPickApi
         BufferRenderer.drawWithGlobalProgram(builder.end());
     }
 
-    public static void drawTextured(BufferBuilder builder)
+    public static void drawTextured(BufferBuilder builder, Texture texture)
     {
+        texture.bind();
         textureShader();
         BufferRenderer.drawWithGlobalProgram(builder.end());
     }
