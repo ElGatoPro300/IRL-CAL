@@ -19,7 +19,7 @@ import java.nio.ByteBuffer;
  *       vec4 cone;            // x = cos(outerAngle/2), y = cos(innerAngle/2), z = lightMask (0 all, 1 entities only, 2 blocks only), w = bulbSize (0 = use global)
  *       vec4 vlParams;        // x = anisotropy (HG g), y = vlDensity, z = beamStrength, w = shadowTile (-1 = none; spot: atlas tile, point: PointDepthAtlas block)
  *       vec4 cookie;          // x = gobo layer (-1 = none), y = rotation (rad), z = scale, w = flags (bit0 = invert) — spot-only projected mask
- *       vec4 area;            // contract v2: x = tan(half width), y = tan(half height) seen from the spot apex, z = apex-to-rectangle distance, w = edge softness (0..1); x <= 0 = not an area light
+ *       vec4 area;            // contract v2: x = tan(half width), y = tan(half height) seen from the spot apex, z = apex-to-rectangle distance, w = edge softness (0..1); x <= 0 = not an area light: y = its own fade (0 = usual curve), z = soft cone (0 or 1)
  *                             // an area light has no inner cone: its cone.y carries the rectangle roll (radians)
  *   };
  *
@@ -85,7 +85,7 @@ public final class LightBuffer
         scratch.position(HEADER_BYTES);
     }
 
-    public static void addPoint(float x, float y, float z, float r, float g, float b, float intensity, float radius, float lightMask, float anisotropy, float density, float beam, float shadowTile, float bulbSize)
+    public static void addPoint(float x, float y, float z, float r, float g, float b, float intensity, float radius, float lightMask, float anisotropy, float density, float beam, float shadowTile, float bulbSize, float fade)
     {
         if (count >= MAX_LIGHTS)
         {
@@ -98,7 +98,7 @@ public final class LightBuffer
         scratch.putFloat(1F).putFloat(1F).putFloat(lightMask).putFloat(bulbSize);  // cone: full, z=lightMask (0 all/1 entities/2 blocks), w=bulbSize
         scratch.putFloat(anisotropy).putFloat(density).putFloat(beam).putFloat(shadowTile);
         scratch.putFloat(-1F).putFloat(0F).putFloat(1F).putFloat(0F);  // cookie: none (gobo is spot-only)
-        scratch.putFloat(0F).putFloat(0F).putFloat(0F).putFloat(0F);   // area: none
+        scratch.putFloat(0F).putFloat(fade).putFloat(0F).putFloat(0F);   // area: none, only the fade
 
         count++;
     }
@@ -108,7 +108,7 @@ public final class LightBuffer
         addSpot(x, y, z, dx, dy, dz, r, g, b, intensity, radius, cosOuter, cosInner, lightMask, anisotropy, density, beam, shadowTile, bulbSize, cookieLayer, cookieRot, cookieScale, cookieFlags, 0F, 0F, 0F, 0F);
     }
 
-    /** Spot overload carrying the area vec4; all-zero area = a plain spot. */
+    /** Spot overload carrying the area vec4; a plain spot has only its fade and its soft cone there. */
     public static void addSpot(float x, float y, float z, float dx, float dy, float dz, float r, float g, float b, float intensity, float radius, float cosOuter, float cosInner, float lightMask, float anisotropy, float density, float beam, float shadowTile, float bulbSize, float cookieLayer, float cookieRot, float cookieScale, float cookieFlags, float areaTanW, float areaTanH, float areaApexDist, float areaSoftness)
     {
         if (count >= MAX_LIGHTS)

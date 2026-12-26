@@ -24,6 +24,7 @@ public final class LightKeyframeRanges
     /* LightProfile.write clamps these before GPU upload; anisotropy is clamped in GLSL.
      * Thickness additionally reserves zero for inheritance from the global setting. */
     private static final Map<String, Range> RANGES = Map.ofEntries(
+        Map.entry("fade", new Range(0, 1)),
         Map.entry("anisotropy", new Range(-.95, .95)),
         Map.entry("spread", new Range(5, 140)),
         Map.entry("softness", new Range(.01, 1)),

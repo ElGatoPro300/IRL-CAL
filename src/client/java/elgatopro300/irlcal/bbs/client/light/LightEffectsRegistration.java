@@ -4,6 +4,8 @@ import elgatopro300.irlcal.bbs.IrliteConfig;
 import elgatopro300.irlcal.bbs.domain.replay.ReplaySelections;
 import elgatopro300.irlcal.bbs.forms.LightEffects;
 import elgatopro300.irlcal.bbs.forms.LightForm;
+import elgatopro300.irlcal.bbs.forms.PointLightForm;
+import elgatopro300.irlcal.bbs.forms.SpotlightForm;
 import elgatopro300.irlcal.bbs.forms.ValueReplaySelection;
 import elgatopro300.irlcal.core.light.LightProfile;
 import elgatopro300.irlcal.core.light.LightRegistry;
@@ -85,6 +87,15 @@ public final class LightEffectsRegistration
     {
         LightEffects e = form.effects;
         long id = System.identityHashCode(form);
+
+        if (form instanceof PointLightForm point)
+        {
+            LightRegistry.setFade(id, point.fade.get(), false);
+        }
+        else if (form instanceof SpotlightForm spot)
+        {
+            LightRegistry.setFade(id, spot.fade.get(), spot.softCone.get());
+        }
 
         /* BBS writes runtime values on the rendered form (also for animation states).
          * A numeric track overrides inheritance for its section without mutating the

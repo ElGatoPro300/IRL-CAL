@@ -109,7 +109,7 @@ struct IrliteLight
     vec4 cone;            // x cos(outer/2), y cos(inner/2), z lightMask (0 all/1 entities/2 blocks), w bulbSize (0 = use global)
     vec4 vlParams;        // x anisotropy(HG g), y vlDensity, z beamStrength, w shadowTile/layer (-1 none)
     vec4 cookie;          // x gobo layer (-1 none), y rotation(rad), z scale, w flags (bit0 invert)
-    vec4 area;            // contract v2: x tan(halfW), y tan(halfH) seen from the apex, z apex->rectangle distance, w edge softness; x <= 0 = not an area light; cone.y = rectangle roll (rad)
+    vec4 area;            // contract v2: x tan(halfW), y tan(halfH) seen from the apex, z apex->rectangle distance, w edge softness; x <= 0 = plain light: y own fade, z soft cone (0 or 1); area cone.y = rectangle roll (rad)
 };
 
 // The mod only ever writes this buffer from the CPU side. Plain `buffer` on purpose: readonly/restrict need
@@ -191,6 +191,27 @@ float irlite_areaMask(vec3 rel, IrliteLight light, out float planeDist)
 
 // Reach of an area emitter past its rectangle (posRadius.w spans apex -> far end).
 float irlite_areaReach(IrliteLight light) { return max(light.posRadius.w - light.area.z, 1e-3); }
+// Own fade of a plain light: area.y is the part of its reach in which it fades, in a straight
+// line for a point light and smoothly for a spotlight; 0 = the usual curve.
+bool irlite_hasFade(IrliteLight light) { return light.area.x <= 0.0 && light.area.y > 0.0; }
+float irlite_falloff(float dr, IrliteLight light) {
+    if (!irlite_hasFade(light)) {
+        float dr4 = dr * dr * dr * dr;
+        float falloff = max(1.0 - dr4, 0.0);
+        return falloff * falloff;
+    }
+    float t = clamp((dr - 1.0) / light.area.y + 1.0, 0.0, 1.0);
+    return light.dirType.w > 0.5 ? 1.0 - t * t * (3.0 - 2.0 * t) : 1.0 - t;
+}
+// Cone of a plain spotlight. area.z = soft: smooth along the radius of the lit disc, not along the cosine.
+float irlite_spotCone(float theta, IrliteLight light) {
+    if (light.area.z <= 0.0)
+        return clamp((theta - light.cone.x) / max(light.cone.y - light.cone.x, 1e-6), 0.0, 1.0);
+    vec3 c = clamp(vec3(theta, light.cone.xy), 1e-4, 1.0);
+    vec3 r = sqrt(1.0 - c * c) / c;   // distance to the axis one block away: here, outer edge, inner edge
+    float t = clamp((r.x - r.z) / max(r.y - r.z, 1e-6), 0.0, 1.0);
+    return 1.0 - t * t * (3.0 - 2.0 * t);
+}
 // Replay linking. A replay tag of 0 is "no replay" (terrain, untagged draws) and matches
 // no list; a light whose list is enabled but empty therefore touches nobody.
 bool irlite_matchesTargets(uint offset, uint count, uint replay) {
@@ -1288,9 +1309,7 @@ vec3 irlite_outlineInk(vec3 playerPos, vec3 flatNormal, bool isEntity, uint repl
         float ndl = max(dot(n, L), 0.0);
 
         float dr = dist / radius;
-        float dr4 = dr * dr * dr * dr;
-        float falloff = max(1.0 - dr4, 0.0);
-        float attenuation = falloff * falloff;
+        float attenuation = irlite_falloff(dr, light);
 
         if (light.dirType.w > 0.5)
         {
@@ -1308,7 +1327,7 @@ vec3 irlite_outlineInk(vec3 playerPos, vec3 flatNormal, bool isEntity, uint repl
             {
                 vec3 spotDir = normalize(light.dirType.xyz);
                 float theta = dot(-L, spotDir);
-                float spotCone = clamp((theta - light.cone.x) / max(light.cone.y - light.cone.x, 1e-6), 0.0, 1.0);
+                float spotCone = irlite_spotCone(theta, light);
                 if (spotCone <= 0.0) continue;
                 attenuation *= spotCone;
             }
@@ -1439,9 +1458,7 @@ void irlite_lightSurface(vec3 playerPos, vec3 normalM, vec3 nViewPos, float smoo
 
         // Frostbite radial window (1-(d/r)^4)^2.
         float dr = dist / radius;
-        float dr4 = dr * dr * dr * dr;
-        float falloff = max(1.0 - dr4, 0.0);
-        float attenuation = falloff * falloff;
+        float attenuation = irlite_falloff(dr, light);
 
         if (light.dirType.w > 0.5)
         {
@@ -1459,7 +1476,7 @@ void irlite_lightSurface(vec3 playerPos, vec3 normalM, vec3 nViewPos, float smoo
             {
                 vec3 spotDir = normalize(light.dirType.xyz);
                 float theta = dot(-L, spotDir);
-                float spotCone = clamp((theta - light.cone.x) / max(light.cone.y - light.cone.x, 1e-6), 0.0, 1.0);
+                float spotCone = irlite_spotCone(theta, light);
                 if (spotCone <= 0.0) continue;
                 attenuation *= spotCone;
             }
@@ -1880,6 +1897,8 @@ vec3 irlite_volumetricFrom(vec3 startWorld, vec3 endWorld, vec3 worldDir, float 
         bool isSpot = light.dirType.w > 0.5;
         bool isArea = isSpot && light.area.x > 0.0;
         float areaReach = isArea ? irlite_areaReach(light) : 1.0;
+        bool ownFade = irlite_hasFade(light);
+        bool softCone = !isArea && light.area.z > 0.0;
 
         vec3 axis = vec3(0.0, 0.0, 1.0);
         float cosOuter = 1.0;
@@ -2110,7 +2129,7 @@ vec3 irlite_volumetricFrom(vec3 startWorld, vec3 endWorld, vec3 worldDir, float 
             if (dist > range) continue;
             vec3 L = toLight / max(dist, 1e-6);
 
-            float falloff = max(1.0 - dist / range, 0.0);
+            float falloff = ownFade ? irlite_falloff(dist / range, light) : max(1.0 - dist / range, 0.0);
             float atten;
             float phase;
             float scatterDist = dist;
@@ -2128,7 +2147,7 @@ vec3 irlite_volumetricFrom(vec3 startWorld, vec3 endWorld, vec3 worldDir, float 
                 else
                 {
                     float theta = dot(-L, axis);
-                    float spotAtten = clamp((theta - cosOuter) / epsilon, 0.0, 1.0);
+                    float spotAtten = softCone ? irlite_spotCone(theta, light) : clamp((theta - cosOuter) / epsilon, 0.0, 1.0);
                     if (spotAtten <= 0.0) continue;
                     atten = falloff * spotAtten;
                 }
@@ -2145,7 +2164,7 @@ vec3 irlite_volumetricFrom(vec3 startWorld, vec3 endWorld, vec3 worldDir, float 
             }
             else
             {
-                atten = falloff * falloff;
+                atten = ownFade ? falloff : falloff * falloff;
                 phase = irlite_phaseHG(dot(worldDir, -L), g);
             }
 

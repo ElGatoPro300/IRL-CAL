@@ -12,6 +12,10 @@ public class SpotlightForm extends LightForm
     public final ValueFloat range = new ValueFloat("range", 12F, 0.1F, 128F);
     public final ValueFloat radius = new ValueFloat("radius", 35F, 1F, 179F);
     public final ValueFloat innerRadius = new ValueFloat("inner_radius", 25F, 1F, 179F);
+    /** The part of the range, at its end, in which the light fades smoothly. 0 is the usual curve. */
+    public final ValueFloat fade = new ValueFloat("fade", 0F, 0F, 1F);
+    /** The edge fades smoothly along the radius of the lit disc, and not along the cosine of the angle. */
+    public final ValueBoolean softCone = new ValueBoolean("soft_cone", false);
 
     /**
      * Gobo / light-cookie: a grayscale image projected from the cone as a light
@@ -31,6 +35,8 @@ public class SpotlightForm extends LightForm
         this.addLightValue(this.range);
         this.addLightValue(this.radius);
         this.addLightValue(this.innerRadius);
+        this.addLightValue(this.fade);
+        this.addLightValue(this.softCone);
         this.addCommonLightValues();
         this.addLightValue(this.cookie);
         this.addLightValue(this.cookieRotation);

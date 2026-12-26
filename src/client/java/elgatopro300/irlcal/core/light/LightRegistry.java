@@ -54,6 +54,9 @@ public final class LightRegistry
     private static final float[] areaTanH = new float[MAX];
     private static final float[] areaApexDist = new float[MAX];
     private static final float[] areaSoftness = new float[MAX];
+    // Own fade and soft cone of plain lights: they ride in the same vec4, which plain lights leave empty.
+    private static final float[] fade = new float[MAX];
+    private static final boolean[] softCone = new boolean[MAX];
     private static final boolean[] shadows = new boolean[MAX];
     private static final int[] shadowTile = new int[MAX];
     private static final long[] id = new long[MAX];
@@ -214,6 +217,8 @@ public final class LightRegistry
         areaTanH[i] = 0F;
         areaApexDist[i] = 0F;
         areaSoftness[i] = 0F;
+        fade[i] = 0F;
+        softCone[i] = false;
     }
 
     private static void writeSpot(int i, double x, double y, double z, float ndx, float ndy, float ndz, float r, float g, float b, float in, float range, float cosO, float cosI, boolean eOnly, boolean bOnly, float aniso, float dens, float bm, float bulb, boolean castsShadows, float cLayer, float cRot, float cScale, float cFlags)
@@ -305,22 +310,45 @@ public final class LightRegistry
     /** Copies overrides into an already registered source, including deduplicated registrations. */
     public static void setProfile(long identity, LightProfile profile)
     {
+        int i = find(identity);
+        if (i < 0)
+        {
+            return;
+        }
+
+        hasProfile[i] = profile != null;
+        if (profile != null)
+        {
+            if (profiles[i] == null) profiles[i] = new LightProfile();
+            profiles[i].copyFrom(profile);
+        }
+    }
+
+    /** How an already registered point or spot light ends. 0 and false are the usual curves; area lights ignore them. */
+    public static void setFade(long identity, float size, boolean soft)
+    {
+        int i = find(identity);
+        if (i >= 0)
+        {
+            fade[i] = size;
+            softCone[i] = soft;
+        }
+    }
+
+    /** The slot of a light registered this frame, or -1. */
+    private static int find(long identity)
+    {
         int j = mix64(identity) & (HASH_CAP - 1);
         for (int probe = 0; probe < HASH_CAP && stamp[j] == generation; probe++)
         {
             if (keys[j] == identity)
             {
-                int i = slots[j];
-                hasProfile[i] = profile != null;
-                if (profile != null)
-                {
-                    if (profiles[i] == null) profiles[i] = new LightProfile();
-                    profiles[i].copyFrom(profile);
-                }
-                return;
+                return slots[j];
             }
             j = (j + 1) & (HASH_CAP - 1);
         }
+
+        return -1;
     }
 
     // --- accessors for the shadow baker (iterate spots, assign tiles) ---
@@ -645,11 +673,15 @@ public final class LightRegistry
 
             if (type[i] == 0)
             {
-                LightBuffer.addPoint(rx, ry, rz, cr[i], cg[i], cb[i], intensity[i], radius[i], lightMask, anisotropy[i], density[i], beam[i], (float) shadowTile[i], bulbSize[i]);
+                LightBuffer.addPoint(rx, ry, rz, cr[i], cg[i], cb[i], intensity[i], radius[i], lightMask, anisotropy[i], density[i], beam[i], (float) shadowTile[i], bulbSize[i], fade[i]);
             }
             else
             {
-                LightBuffer.addSpot(rx, ry, rz, dx[i], dy[i], dz[i], cr[i], cg[i], cb[i], intensity[i], radius[i], cosOuter[i], cosInner[i], lightMask, anisotropy[i], density[i], beam[i], (float) shadowTile[i], bulbSize[i], cookieLayer[i], cookieRot[i], cookieScale[i], cookieFlags[i], areaTanW[i], areaTanH[i], areaApexDist[i], areaSoftness[i]);
+                boolean area = areaTanW[i] > 0F;
+                float areaY = area ? areaTanH[i] : fade[i];
+                float areaZ = area ? areaApexDist[i] : (softCone[i] ? 1F : 0F);
+
+                LightBuffer.addSpot(rx, ry, rz, dx[i], dy[i], dz[i], cr[i], cg[i], cb[i], intensity[i], radius[i], cosOuter[i], cosInner[i], lightMask, anisotropy[i], density[i], beam[i], (float) shadowTile[i], bulbSize[i], cookieLayer[i], cookieRot[i], cookieScale[i], cookieFlags[i], areaTanW[i], areaY, areaZ, areaSoftness[i]);
             }
 
             // Snapshot this light for Phase 3 clustering: uploadedCount is the SAME

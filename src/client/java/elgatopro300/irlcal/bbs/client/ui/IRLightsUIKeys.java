@@ -75,6 +75,10 @@ public final class IRLightsUIKeys
     public static final IKey FORM_RANGE = L10n.lang("irlights.form.range");
     public static final IKey FORM_RADIUS = L10n.lang("irlights.form.radius");
     public static final IKey FORM_INNER_RADIUS = L10n.lang("irlights.form.inner_radius");
+    public static final IKey FORM_FADE = L10n.lang("irlights.form.fade");
+    public static final IKey FORM_FADE_TOOLTIP = L10n.lang("irlights.form.fade_tooltip");
+    public static final IKey FORM_SOFT_CONE = L10n.lang("irlights.form.soft_cone");
+    public static final IKey FORM_SOFT_CONE_TOOLTIP = L10n.lang("irlights.form.soft_cone_tooltip");
     public static final IKey FORM_WIDTH = L10n.lang("irlights.form.width");
     public static final IKey FORM_HEIGHT = L10n.lang("irlights.form.height");
     public static final IKey FORM_SPREAD = L10n.lang("irlights.form.spread");

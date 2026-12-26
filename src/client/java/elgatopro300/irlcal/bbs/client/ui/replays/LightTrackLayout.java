@@ -70,13 +70,16 @@ public final class LightTrackLayout
     );
 
     private static final Map<String, Style> POINT = Map.ofEntries(
-        Map.entry("radius", new Style(0xff9a3c, Icons.SPHERE, "irlights.form.radius"))
+        Map.entry("radius", new Style(0xff9a3c, Icons.SPHERE, "irlights.form.radius")),
+        Map.entry("fade", new Style(0xffb070, Icons.FADING, "irlights.form.fade"))
     );
 
     private static final Map<String, Style> SPOT = Map.ofEntries(
         Map.entry("range", new Style(0xff9a3c, Icons.LINE, "irlights.form.range")),
         Map.entry("radius", new Style(0xffc06a, Icons.FRUSTUM, "irlights.form.radius")),
         Map.entry("inner_radius", new Style(0xffcf8a, Icons.FRUSTUM, "irlights.form.inner_radius")),
+        Map.entry("fade", new Style(0xffb070, Icons.FADING, "irlights.form.fade")),
+        Map.entry("soft_cone", new Style(0xffd9a0, Icons.FRUSTUM, "irlights.form.soft_cone")),
         Map.entry("cookie", new Style(0x7ddc5a, Icons.IMAGE, "irlights.form.cookie_texture")),
         Map.entry("cookie_rotation", new Style(0x9be877, Icons.ORBIT, "irlights.form.cookie_rotation")),
         Map.entry("cookie_scale", new Style(0x8fe066, Icons.SCALE, "irlights.form.cookie_scale")),
@@ -107,6 +110,8 @@ public final class LightTrackLayout
         reg(event, "range", "irlights.form.range", 0xff9a3c, GROUP_LIGHT, "irlights.form.section.light", "", 20);
         reg(event, "radius", "irlights.form.radius", 0xffc06a, GROUP_LIGHT, "irlights.form.section.light", "", 30);
         reg(event, "inner_radius", "irlights.form.inner_radius", 0xffcf8a, GROUP_LIGHT, "irlights.form.section.light", "", 40);
+        reg(event, "fade", "irlights.form.fade", 0xffb070, GROUP_LIGHT, "irlights.form.section.light", "", 42);
+        reg(event, "soft_cone", "irlights.form.soft_cone", 0xffd9a0, GROUP_LIGHT, "irlights.form.section.light", "", 44);
         reg(event, "spread", "irlights.form.spread", 0xffb85c, GROUP_LIGHT, "irlights.form.section.light", "", 50);
         reg(event, "softness", "irlights.form.softness", 0xffd699, GROUP_LIGHT, "irlights.form.section.light", "", 60);
         reg(event, "roll", "irlights.form.roll", 0xffe0b3, GROUP_LIGHT, "irlights.form.section.light", "", 70);

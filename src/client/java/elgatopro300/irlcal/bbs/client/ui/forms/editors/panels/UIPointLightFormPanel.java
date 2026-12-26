@@ -16,6 +16,7 @@ public class UIPointLightFormPanel extends UIFormPanel<PointLightForm>
     public UIColor color;
     public UITrackpad intensity;
     public UITrackpad radius;
+    public UITrackpad fade;
     public UITrackpad beamStrength;
     public UITrackpad anisotropy;
     public UITrackpad vlDensity;
@@ -31,7 +32,9 @@ public class UIPointLightFormPanel extends UIFormPanel<PointLightForm>
 
         this.color = new UIColor((c) -> this.form.color.set(Color.rgba(c))).withAlpha();
         this.intensity = IrliteTrackpads.create((v) -> this.form.intensity.set(v.floatValue()), 0, 20);
-        this.radius = IrliteTrackpads.create((v) -> this.form.radius.set(v.floatValue()), 0.1, 64);
+        this.radius = IrliteTrackpads.create((v) -> this.form.radius.set(v.floatValue()), 0.1, 128);
+        this.fade = IrliteTrackpads.create((v) -> this.form.fade.set(v.floatValue()), 0, 1);
+        this.fade.tooltip(IRLightsUIKeys.FORM_FADE_TOOLTIP);
         this.beamStrength = IrliteTrackpads.create((v) -> this.form.beamStrength.set(v.floatValue()), 0, 50);
         this.anisotropy = IrliteTrackpads.create((v) -> this.form.anisotropy.set(v.floatValue()), -0.95, 0.95);
         this.vlDensity = IrliteTrackpads.create((v) -> this.form.vlDensity.set(v.floatValue()), 0.005, 0.5);
@@ -66,7 +69,8 @@ public class UIPointLightFormPanel extends UIFormPanel<PointLightForm>
                 IrliteFormSections.section(IRLightsUIKeys.FORM_SECTION_LIGHT,
                     UI.label(IRLightsUIKeys.FORM_COLOR), this.color,
                     UI.label(IRLightsUIKeys.FORM_INTENSITY), this.intensity,
-                    UI.label(IRLightsUIKeys.FORM_RADIUS), this.radius
+                    UI.label(IRLightsUIKeys.FORM_RADIUS), this.radius,
+                    UI.label(IRLightsUIKeys.FORM_FADE), this.fade
                 ),
                 IrliteFormSections.spaced(IRLightsUIKeys.FORM_SECTION_VOLUMETRIC,
                     UI.label(IRLightsUIKeys.FORM_BEAM_STRENGTH), this.beamStrength,
@@ -86,6 +90,7 @@ public class UIPointLightFormPanel extends UIFormPanel<PointLightForm>
             this.options.add(UI.label(IRLightsUIKeys.FORM_COLOR), this.color);
             this.options.add(UI.label(IRLightsUIKeys.FORM_INTENSITY), this.intensity);
             this.options.add(UI.label(IRLightsUIKeys.FORM_RADIUS), this.radius);
+            this.options.add(UI.label(IRLightsUIKeys.FORM_FADE), this.fade);
             this.options.add(UI.label(IRLightsUIKeys.FORM_BEAM_STRENGTH), this.beamStrength);
             this.options.add(UI.label(IRLightsUIKeys.FORM_ANISOTROPY), this.anisotropy);
             this.options.add(UI.label(IRLightsUIKeys.FORM_VL_DENSITY), this.vlDensity);
@@ -105,6 +110,7 @@ public class UIPointLightFormPanel extends UIFormPanel<PointLightForm>
         this.color.setColor(form.color.get().getARGBColor());
         this.intensity.setValue(form.intensity.get());
         this.radius.setValue(form.radius.get());
+        this.fade.setValue(form.fade.get());
         this.beamStrength.setValue(form.beamStrength.get());
         this.anisotropy.setValue(form.anisotropy.get());
         this.vlDensity.setValue(form.vlDensity.get());

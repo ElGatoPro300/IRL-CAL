@@ -21,6 +21,8 @@ public class UISpotlightFormPanel extends UIFormPanel<SpotlightForm>
     public UITrackpad range;
     public UITrackpad radius;
     public UITrackpad innerRadius;
+    public UITrackpad fade;
+    public UIToggle softCone;
     public UITrackpad beamStrength;
     public UITrackpad anisotropy;
     public UITrackpad vlDensity;
@@ -44,6 +46,10 @@ public class UISpotlightFormPanel extends UIFormPanel<SpotlightForm>
         this.range = IrliteTrackpads.create((v) -> this.form.range.set(v.floatValue()), 0.1, 128);
         this.radius = IrliteTrackpads.create((v) -> this.form.radius.set(v.floatValue()), 1, 179);
         this.innerRadius = IrliteTrackpads.create((v) -> this.form.innerRadius.set(v.floatValue()), 1, 179);
+        this.fade = IrliteTrackpads.create((v) -> this.form.fade.set(v.floatValue()), 0, 1);
+        this.fade.tooltip(IRLightsUIKeys.FORM_FADE_TOOLTIP);
+        this.softCone = new UIToggle(IRLightsUIKeys.FORM_SOFT_CONE, (b) -> this.form.softCone.set(b.getValue()));
+        this.softCone.tooltip(IRLightsUIKeys.FORM_SOFT_CONE_TOOLTIP);
         this.beamStrength = IrliteTrackpads.create((v) -> this.form.beamStrength.set(v.floatValue()), 0, 50);
         this.anisotropy = IrliteTrackpads.create((v) -> this.form.anisotropy.set(v.floatValue()), -0.95, 0.95);
         this.vlDensity = IrliteTrackpads.create((v) -> this.form.vlDensity.set(v.floatValue()), 0.005, 0.5);
@@ -88,7 +94,9 @@ public class UISpotlightFormPanel extends UIFormPanel<SpotlightForm>
                     UI.label(IRLightsUIKeys.FORM_INTENSITY), this.intensity,
                     UI.label(IRLightsUIKeys.FORM_RANGE), this.range,
                     UI.label(IRLightsUIKeys.FORM_RADIUS), this.radius,
-                    UI.label(IRLightsUIKeys.FORM_INNER_RADIUS), this.innerRadius
+                    UI.label(IRLightsUIKeys.FORM_INNER_RADIUS), this.innerRadius,
+                    UI.label(IRLightsUIKeys.FORM_FADE), this.fade,
+                    this.softCone
                 ),
                 IrliteFormSections.spaced(IRLightsUIKeys.FORM_SECTION_VOLUMETRIC,
                     UI.label(IRLightsUIKeys.FORM_BEAM_STRENGTH), this.beamStrength,
@@ -116,6 +124,8 @@ public class UISpotlightFormPanel extends UIFormPanel<SpotlightForm>
             this.options.add(UI.label(IRLightsUIKeys.FORM_RANGE), this.range);
             this.options.add(UI.label(IRLightsUIKeys.FORM_RADIUS), this.radius);
             this.options.add(UI.label(IRLightsUIKeys.FORM_INNER_RADIUS), this.innerRadius);
+            this.options.add(UI.label(IRLightsUIKeys.FORM_FADE), this.fade);
+            this.options.add(this.softCone);
             this.options.add(UI.label(IRLightsUIKeys.FORM_BEAM_STRENGTH), this.beamStrength);
             this.options.add(UI.label(IRLightsUIKeys.FORM_ANISOTROPY), this.anisotropy);
             this.options.add(UI.label(IRLightsUIKeys.FORM_VL_DENSITY), this.vlDensity);
@@ -156,6 +166,8 @@ public class UISpotlightFormPanel extends UIFormPanel<SpotlightForm>
         this.range.setValue(form.range.get());
         this.radius.setValue(form.radius.get());
         this.innerRadius.setValue(form.innerRadius.get());
+        this.fade.setValue(form.fade.get());
+        this.softCone.setValue(form.softCone.get());
         this.beamStrength.setValue(form.beamStrength.get());
         this.anisotropy.setValue(form.anisotropy.get());
         this.vlDensity.setValue(form.vlDensity.get());
