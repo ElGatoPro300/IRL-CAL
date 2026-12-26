@@ -7,6 +7,7 @@ import elgatopro300.irlcal.bbs.forms.SpotlightForm;
 import mchorse.bbs_mod.api.film.ImportedLight;
 import mchorse.bbs_mod.api.film.ImportedLightForm;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
+import mchorse.bbs_mod.utils.colors.Color;
 
 import java.util.function.ToDoubleFunction;
 
@@ -15,6 +16,11 @@ final class ImportedLightForms
 {
     /** The shaders light a surface with five times the intensity; a light of strength 1 there shows its plain colors. */
     private static final double INTENSITY = 0.2D;
+    /**
+     * The shaders add a light to the light that is there before they make both linear, which washes its color out: this power gives the floor
+     * the color it has there (measured in game).
+     */
+    private static final double DEPTH = 2D;
     /** 0 would be the usual curve and the usual size of the lamp, and there it is a hard edge. */
     private static final double HARD = 0.01D;
     private static final double SMALL = 0.005D;
@@ -51,7 +57,7 @@ final class ImportedLightForms
 
     private static ImportedLightForm createCommon(LightForm form)
     {
-        ImportedLightForm imported = new ImportedLightForm(form).color(form.color).choice(form.shadows, ImportedLight::shadows);
+        ImportedLightForm imported = new ImportedLightForm(form).color(form.color, ImportedLightForms::getColor).choice(form.shadows, ImportedLight::shadows);
 
         amount(imported, form.intensity, (light) -> light.strength() * INTENSITY, SMALL);
         amount(imported, form.beamStrength, ImportedLight::volume, SMALL);
@@ -64,6 +70,18 @@ final class ImportedLightForms
     private static void amount(ImportedLightForm imported, ValueFloat property, ToDoubleFunction<ImportedLight> source, double tolerance)
     {
         imported.amount(property, (light) -> Math.max(property.getMin(), Math.min(property.getMax(), source.applyAsDouble(light))), tolerance);
+    }
+
+    private static Color getColor(ImportedLight light)
+    {
+        Color color = light.color();
+
+        return new Color(deepen(color.r), deepen(color.g), deepen(color.b), color.a);
+    }
+
+    private static float deepen(float channel)
+    {
+        return (float) Math.pow(channel, DEPTH);
     }
 
     private static double getFade(ImportedLight light)
