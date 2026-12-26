@@ -10,6 +10,7 @@ import mchorse.bbs_mod.api.Subscribe;
 import mchorse.bbs_mod.api.events.RegisterFormsEvent;
 import mchorse.bbs_mod.api.events.RegisterSettingsEvent;
 import mchorse.bbs_mod.api.events.RegisterSourcePacksEvent;
+import mchorse.bbs_mod.api.film.ImportedLights;
 import mchorse.bbs_mod.data.DataToString;
 import mchorse.bbs_mod.data.types.BaseType;
 import mchorse.bbs_mod.data.types.MapType;
@@ -49,6 +50,7 @@ public class IrlightsAddon implements BBSAddonMod
         event.register(PointLightForm.FORM_ID, PointLightForm.class);
         event.register(SpotlightForm.FORM_ID, SpotlightForm.class);
         event.register(AreaLightForm.FORM_ID, AreaLightForm.class);
+        ImportedLights.register(ImportedLightForms::create);
     }
 
     @Subscribe

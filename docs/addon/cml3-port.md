@@ -40,3 +40,9 @@ The Core `main` sources support `build -Pmc=1.20.1` and `build -Pmc=1.20.4`, wit
 - The former BBS 2.7 custom Light tab and custom section titles need a CML-native presentation design. Colors/icons already use native sheets.
 - Settings, preset controls and patcher messages now use centralized localization keys and resources for all 22 CML locales. The constructor-based English fallback mixin has been removed. Some translations still need native linguistic review; legacy form-editor strings outside this settings migration remain separate work.
 - A later host-side development run produced `crash-2026-10-08_01.25.46-client.txt`: `NoSuchMethodError` for `ModelBlockEntity.method_11016()` in `IRLiteBbsCasterSource.emitModelBlock`, reached through `ShadowBaker.collect`. This runtime linkage issue remains unresolved in this port snapshot; the settings smoke test does not establish complete shadow compatibility.
+
+## Lights of imported projects
+
+BBS 3.1 asks `ImportedLightForms` for the form of each light of a Mine-imator project (`ImportedLights` in its `docs/ADDONS.md`). Point lights and spotlights have a `fade` and spotlights a `soft_cone`, which are the curves of Mine-imator; both are off in new lights. The strength is multiplied by 0.2, because the shaders light a surface with 5 times the intensity. This number has not been compared with a render yet.
+
+Packs patched before these settings have to be patched again to show them.
