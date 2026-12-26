@@ -1,13 +1,9 @@
 package elgatopro300.irlcal.bbs.client.light;
 
-import elgatopro300.irlcal.bbs.mixin.client.bbs.ModelBlockLookAccess;
-
+import mchorse.bbs_mod.api.client.render.ModelBlockApi;
 import mchorse.bbs_mod.blocks.entities.ModelBlockEntity;
 import mchorse.bbs_mod.blocks.entities.ModelProperties;
-import mchorse.bbs_mod.client.renderer.ModelBlockEntityRenderer;
 import mchorse.bbs_mod.utils.pose.Transform;
-
-import net.minecraft.client.MinecraftClient;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -18,8 +14,6 @@ import java.util.Map;
  */
 public final class ModelBlockPlacement
 {
-    /** The host method reads nothing of its renderer; the host itself calls it on one without a context. */
-    private static final ModelBlockEntityRenderer RENDERER = new ModelBlockEntityRenderer(null);
     /** The turned transforms of this frame: every light that casts the shadow of a block asks again. */
     private static final Map<ModelBlockEntity, Transform> LOOKING = new IdentityHashMap<>();
 
@@ -45,7 +39,7 @@ public final class ModelBlockPlacement
 
         if (transform == null)
         {
-            transform = ((ModelBlockLookAccess) RENDERER).irlite$applyLookingAnimation(MinecraftClient.getInstance(), block, properties, tickDelta);
+            transform = ModelBlockApi.getDrawnTransform(block, tickDelta);
             LOOKING.put(block, transform);
         }
 

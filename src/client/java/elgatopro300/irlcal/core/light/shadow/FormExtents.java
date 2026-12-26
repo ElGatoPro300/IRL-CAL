@@ -1,12 +1,11 @@
 package elgatopro300.irlcal.core.light.shadow;
 
 import elgatopro300.irlcal.bbs.forms.LightForm;
-import elgatopro300.irlcal.bbs.mixin.client.bbs.StructureSizeAccess;
 
 import mchorse.bbs_mod.BBSModClient;
+import mchorse.bbs_mod.api.client.render.FormBoundsApi;
 import mchorse.bbs_mod.cubic.ModelInstance;
 import mchorse.bbs_mod.effects.color.render.ModelColorBounds;
-import mchorse.bbs_mod.forms.FormUtilsClient;
 import mchorse.bbs_mod.forms.forms.BodyPart;
 import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.forms.forms.ModelForm;
@@ -92,10 +91,15 @@ record FormExtents(float halfX, float halfZ, float minY, float maxY)
             return new FormExtents((float) halfX, (float) halfZ, (float) box.minY(), (float) box.maxY());
         }
 
-        if (form instanceof StructureForm && FormUtilsClient.getRenderer(form) instanceof StructureSizeAccess structure)
+        if (form instanceof StructureForm structure)
         {
             /* A structure is drawn centered on its feet */
-            ColorBounds box = structure.irlite$surfaceBounds();
+            ColorBounds box = FormBoundsApi.getStructure(structure);
+
+            if (box == null)
+            {
+                return null;
+            }
 
             float width = (float) Math.max(box.maxX(), box.maxZ()) * 0.5F;
 
