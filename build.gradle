@@ -54,7 +54,7 @@ if (officialNamespace) {
             'src/platform/blendSetup/client/java', 'src/platform/coreModern/client/java',
             'src/platform/coreMc12111/client/java', 'src/platform/coreIrisModern/client/java',
             'src/platform/coreGlModern/client/java', 'src/platform/coreIrisShared/client/java'].collect { fileTree(it) { include '**/*.java' } })
-        inputs.files(fileTree('tools/source_bridge') { include '*.py' }, fileTree('gradle/source-bridge') { include '*.gradle', 'gradle.properties' })
+        inputs.files(fileTree('tools/src') { include '**/*.rs' }, file('tools/Cargo.toml'), fileTree('gradle/source-bridge') { include '*.gradle', 'gradle.properties' })
         inputs.file 'gradle/minecraft-targets.json'
         def bridgeLibraries = new File(file(providers.gradleProperty('libDir').getOrElse('lib')), '1.21.11')
         inputs.files fileTree(bridgeLibraries) { include '*.jar' }

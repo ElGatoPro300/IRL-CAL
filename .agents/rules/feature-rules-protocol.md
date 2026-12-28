@@ -70,8 +70,8 @@ AI agents **must** present these questions to the developer and wait for answers
 - Compile and build verification via `./gradlew compileClientJava` / `./gradlew build`.
 - **In-game testing** via `./gradlew runClient` is mandatory for behavioral/UI/rendering changes.
 - If rendering or shaders are touched, test **with and without shaders** (Iris/Sodium).
-- Run `python tools/organize_imports.py` on every modified Java file to maintain strict import ordering.
-- Run `python tools/organize_lang.py --parity` whenever translation keys change.
+- Run `tools/target/release/cal-tools organize-imports` on every modified Java file to maintain strict import ordering (if Rust is not installed, ask the user whether they want you to install it or do it manually).
+- Run `tools/target/release/cal-tools organize-lang --parity` whenever translation keys change.
 - Verify that changes strictly adhere to the ~600–800 LOC class limit and ~150 LOC method limit.
 
 ---
@@ -129,8 +129,8 @@ Before any commit or PR:
 - [ ] Clarified all ambiguities and edge cases beforehand.
 - [ ] Searched codebase for existing reusable helpers before adding new ones.
 - [ ] Verified no monolithic copy-paste or duplicate logic was introduced.
-- [ ] Organized imports on all modified files (`python tools/organize_imports.py`).
-- [ ] Verified localization parity (`python tools/organize_lang.py --parity`).
+- [ ] Organized imports on all modified files (`tools/target/release/cal-tools organize-imports`).
+- [ ] Verified localization parity (`tools/target/release/cal-tools organize-lang --parity`).
 - [ ] Compiled cleanly (`./gradlew build` / `./gradlew compileClientJava`) and tested in-game (`./gradlew runClient`).
 - [ ] Validated rendering with shaders ON and shaders OFF (if rendering touched).
 - [ ] Confirmed compliance with Part 2 (Architecture Standards).

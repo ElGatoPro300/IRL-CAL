@@ -79,7 +79,8 @@ There is no automated in-game test suite yet — runtime verification is done vi
 - No `var` keyword; no redundant generic type args: use `new ArrayList<>()` not `new ArrayList<String>()`
 - Comments in English; inline body comments use `/* */` not `//`
 - Field/method order per class: constants → static fields → instance fields → static constructor → static methods → constructors → instance methods → nested types
-- Mandatory import organization: always run `python tools/organize_imports.py` on every code change to enforce strict import ordering.
+- Mandatory import organization: always run `tools/target/release/cal-tools organize-imports` (built from `tools/Cargo.toml`) on every code change to enforce strict import ordering.
+- **Rust developer tools (`tools/`):** Developer CLI utilities (`organize-imports`, `organize-lang`, `verify-target-bundles`, `source-bridge-mappings`, `verify-domain`, etc.) live in the standalone Rust crate at `tools/Cargo.toml` (`cal-tools`). Build once with `cargo build --release --manifest-path tools/Cargo.toml`. If Rust (`cargo`/`rustc`) is not found in `PATH` (nor in `~/.cargo/bin`), **do not** install it silently and do not recreate Python scripts — ask the user whether they want you to install Rust or if they prefer to install it manually.
 - No pure AI-generated unreviewed code (must be understood, architected, and tested).
 
 ## Mandatory Localization Rule — All AI Assistants
@@ -89,7 +90,7 @@ This rule applies to all AI assistants and developers, including UI widgets, too
 - All developer-authored user-facing labels, tooltips, dialogs, notifications, default content, and enum descriptions must use centralized `CALKeys` / `IKey` (`L10n`) backed by localization JSON files under `src/client/resources/assets/cal/assets/strings/` (for editor UI) and `src/main/resources/assets/cal/lang/` (for Minecraft keybinds/registry strings). Never hardcode displayed English or other natural-language text in Java or concatenate translated sentence fragments.
 - Every added or changed translation key must be supplied in **every supported language** in the same change (`en_us`, `es_es`, `fr_fr`, `pt_br`, `pt_pt`, `ru_ru` in `assets/cal/assets/strings/`, and every language file present in `assets/cal/lang/`). English-only fallback copies, empty translations, and placeholders in non-English locales are prohibited.
 - Review each translation in its actual target language: meaning, terminology, grammar, native script, formatting, and substitution placeholders. Parity checks do not establish linguistic correctness. If a translation cannot be verified confidently, explicitly report the uncertainty; never mark an English copy as a completed translation.
-- Run `python tools/organize_lang.py --parity`, check JSON validity and placeholder parity, and inspect the changed strings for accidental English contamination. Verify language switching and translated UI labels in the client before reporting a localization change complete.
+- Run `tools/target/release/cal-tools organize-lang --parity`, check JSON validity and placeholder parity, and inspect the changed strings for accidental English contamination. Verify language switching and translated UI labels in the client before reporting a localization change complete.
 - Proper names, standard technical identifiers, file paths, serialized keys, and text supplied or imported by the user are data rather than developer-authored UI messages. Preserve these values; localize the surrounding labels and built-in defaults.
 
 ## Core Architectural Boundaries

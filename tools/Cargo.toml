@@ -1,0 +1,28 @@
+[package]
+name = "cal-tools"
+version = "0.1.0"
+edition = "2021"
+description = "IRL CAL Editor developer CLI tools"
+
+[[bin]]
+name = "cal-tools"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+rayon = "1"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha1 = "0.10"
+sha2 = "0.10"
+similar = "2"
+ureq = "2"
+walkdir = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

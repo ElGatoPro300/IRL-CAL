@@ -76,7 +76,7 @@ def groups = [
 tasks.register('prepareOfficialSources') {
     dependsOn tasks.named('compileClientJava')
     inputs.files(groups.values().collect { fileTree(it) { include '**/*.java' } })
-    inputs.files(fileTree(new File(addon, 'tools/source_bridge')) { include '*.py' })
+    inputs.files(fileTree(new File(addon, 'tools/src')) { include '**/*.rs' }, new File(addon, 'tools/Cargo.toml'))
     if (cmlJarOverride != null) {
         inputs.files(localCmlJar)
     } else {
@@ -84,10 +84,18 @@ tasks.register('prepareOfficialSources') {
     }
     outputs.dir generated
     doLast {
+        def calToolsExe = new File(addon, System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows') ? 'tools/target/release/cal-tools.exe' : 'tools/target/release/cal-tools')
         providers.exec {
-            commandLine 'python', new File(addon, 'tools/source_bridge/mappings.py').absolutePath,
-                '--cache', new File(gradle.gradleUserHomeDir, 'caches/fabric-loom').absolutePath,
-                '--output', symbols.absolutePath
+            if (calToolsExe.isFile()) {
+                commandLine calToolsExe.absolutePath, 'source-bridge-mappings',
+                    '--cache', new File(gradle.gradleUserHomeDir, 'caches/fabric-loom').absolutePath,
+                    '--output', symbols.absolutePath
+            } else {
+                commandLine 'cargo', 'run', '--release', '--manifest-path', new File(addon, 'tools/Cargo.toml').absolutePath, '--',
+                    'source-bridge-mappings',
+                    '--cache', new File(gradle.gradleUserHomeDir, 'caches/fabric-loom').absolutePath,
+                    '--output', symbols.absolutePath
+            }
         }.result.get().assertNormalExitValue()
         def mapping = MappingSet.create()
         new JsonSlurper().parse(symbols).each { entry ->

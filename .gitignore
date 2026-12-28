@@ -55,6 +55,7 @@ lib/
 
 translation_workspace/
 scratch/
+tools/target/
 
 # AI assistant memory and local config - not for publication
 /memory/

@@ -78,7 +78,7 @@ public class LightGizmoRenderer /* Adapter layer handles MatrixStack/BufferBuild
 
 ### §3.4 — Import Organization (Mandatory)
 - **Strict Import Ordering**: Every modified or newly created Java file **must** have its imports formatted and ordered according to project standards.
-- **Enforcement**: Always run `python tools/organize_imports.py` on every code modification. Never commit unorganized or unused imports.
+- **Enforcement**: Always run `tools/target/release/cal-tools organize-imports` (built from `tools/Cargo.toml`) on every code modification. Never commit unorganized or unused imports. If Rust (`cargo`/`rustc`) is not installed, ask the user whether they want you to install Rust or if they prefer to install it manually.
 
 ---
 
@@ -99,6 +99,6 @@ Before any commit or PR:
 - [ ] No duplicated mapping, ray math, or UI row blocks across classes.
 - [ ] No `public static` mutable variables used for passing UI or runtime state (outside explicitly documented compatibility shims if needed).
 - [ ] All user-facing UI strings use `CALKeys` / `IKey` (`L10n`) with full multi-language parity.
-- [ ] Imports organized cleanly on every changed file (`python tools/organize_imports.py`).
+- [ ] Imports organized cleanly on every changed file (`tools/target/release/cal-tools organize-imports`).
 - [ ] Methods are under ~150 lines; classes under ~800 lines.
 - [ ] Panel classes act as orchestrators rather than monoliths.
