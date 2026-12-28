@@ -1,5 +1,29 @@
 # IRL CAL
 
+**IRL CAL** is a lighting engine and light editor for Minecraft (Fabric), made for animation. It has the IRL lights of **[BBS CML 3.0](https://github.com/ElGatoPro300/BBS-CML-3.0)** (formerly the IRLights addon): point lights, spotlights and area lights with shadows and volumetric light. It also works without BBS CML, with its own editor.
+
+Its lights are only seen with [Iris](https://modrinth.com/mod/iris) and a shader pack that supports them: the vanilla one that is included, or another one patched with IRL CAL.
+
+## Compatibility
+
+All the versions are built from the **`master`** branch.
+
+| Minecraft Version | BBS CML | Java |
+|-------------------|---------|------|
+| 1.20.1 | 3.1 or later | 17 |
+| 1.20.4 | 3.1 or later | 17 |
+| **1.21.1** (base version) | 3.1 or later | 21 |
+| 1.21.4 | 3.1 or later | 21 |
+| 1.21.11 | 3.1 or later | 21 |
+| 26.1.2 | 3.1 or later | 25 |
+| 26.2 | 3.1 or later | 25 |
+| 26.3 | 3.1 or later | 25 |
+| 26.4.1 | 3.1 or later | 25 |
+
+BBS CML is optional, but IRL CAL does not start with a version of it older than 3.1. On 26.4.1 the lights need OpenGL: with Vulkan they stay off.
+
+## License
+
 See `LICENSE.md` for information about the license.
 
 ## Acknowledgements

@@ -4,7 +4,7 @@ This file provides guidance to all AI assistants (Cursor, Antigravity, Claude Co
 
 ## Project Overview
 
-**IRL CAL** (`irlcal`, mod ID `cal`) is a standalone client-focused lighting graphics engine and visual light editor built on top of `irl-core` for Minecraft 1.21.1 (Fabric), with optional interoperability when `irlite` (BBS CML IRLIGHTS) is loaded.
+**IRL CAL** (`irlcal`, mod ID `cal`) is a standalone client-focused lighting graphics engine and visual light editor built on top of `irl-core` for Minecraft 1.21.1 (Fabric) and the other versions of `gradle/minecraft-targets.json`. It is also the IRL lights of [BBS CML 3.0](https://github.com/ElGatoPro300/BBS-CML-3.0) (formerly the IRLights addon, mod ID `irlite`), 3.1 or later.
 
 To eliminate legacy technical debt, monolithic UI panels, and mutable global state, the codebase follows the **BBS CML 3.0** engineering standards:
 1. Strict **Domain / Adapter** separation and modular class boundaries.
@@ -14,8 +14,18 @@ To eliminate legacy technical debt, monolithic UI panels, and mutable global sta
 ### Ecosystem & Compatibility
 
 - **Core Engine**: `irl-core` (packaged in `libs/irl-core-<version>-<mc>.jar`) owns the shared lighting pipeline (`FramePipeline`, `ShadowEngine`, `Patcher`, `IrlSamplers`).
-- **BBS Addon Interop**: When `irlite` is loaded, `CALLightsClient` defers shared `irl-core` installation and cookie initialization (`qualet.irlite.client.compat.IrliteCalCompat`) to `irlite`. Never break public compatibility surfaces relied upon by `irlite` without explicit coordination.
+- **BBS CML Interop**: The code of the former `irlite` addon is part of this mod (`elgatopro300.irlcal.bbs`) and uses the addon API of BBS CML. The `irlite:` ids of its forms and tracks are saved in films: never rename them.
 - **Reference Folder**: `open-source/` is kept purely as read-only reference material and is not part of the compiled source sets.
+
+### Changes that need both repositories
+
+IRL CAL and [BBS CML 3.0](https://github.com/ElGatoPro300/BBS-CML-3.0) work together, and some fixes or features need a change in each one (the addon API, the lights of imported projects, the shaders). When a task needs the other repository:
+
+1. **Ask the user** whether they already have BBS CML 3.0 on their PC, and whether you may look for it or they prefer to give you its folder. Do not ask again when the folder is already known.
+2. Do not guess the folder, search the disk or clone the repository before they answer.
+3. Read the `AGENTS.md` of the other repository before changing it, and follow its rules there.
+4. Keep the change of each repository in its own commit, and tell the user which one has to be updated first, or the lowest version that it needs.
+5. If they do not have it, finish what can be done here and tell them exactly what is left for the other side.
 
 ## ⚠️ Mandatory Engineering Standards (Read First)
 
