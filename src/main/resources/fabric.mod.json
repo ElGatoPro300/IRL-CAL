@@ -19,6 +19,9 @@
         "irlcal_editor"
     ],
     "entrypoints": {
+        "preLaunch": [
+            "elgatopro300.irlcal.CALRequiredMods"
+        ],
         "main": [
             "elgatopro300.irlcal.CALLights"
         ],

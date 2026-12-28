@@ -4,6 +4,10 @@
 
 Its lights are only seen with [Iris](https://modrinth.com/mod/iris) and a shader pack that supports them: the vanilla one that is included, or another one patched with IRL CAL.
 
+## Required mods
+
+The client needs [Fabric API](https://modrinth.com/mod/fabric-api), [Sodium](https://modrinth.com/mod/sodium) and [Iris](https://modrinth.com/mod/iris): without Sodium or Iris the game does not open and says which one is missing. Any version of them made for your Minecraft version is accepted. A dedicated server only needs Fabric API.
+
 ## Compatibility
 
 All the versions are built from the **`master`** branch.
