@@ -63,6 +63,8 @@ When the user explicitly asks for **CLI mode** / **CLI + Cursor** / **modo CLI**
 ./gradlew clean              # Clean build directory
 ```
 
+**Java version.** The build runs with the Java of `gradle/gradle-daemon-jvm.properties` (25, which Fabric Loom and the 26.x targets need), whatever `JAVA_HOME` is. Gradle finds it on the PC or downloads it. Each target still compiles for its own Java (17, 21 or 25, see `gradle/minecraft-targets.json`). `gradle/source-bridge/gradle/` has the same file: change both together. Never set `org.gradle.java.home` in the repository: it is a path that only exists on one PC.
+
 There is no automated in-game test suite yet — runtime verification is done via `./gradlew runClient` (with and without Iris shaders). Domain modules must still be designed as pure Java so they can be unit-tested independently later.
 
 **Do not modify gradle configuration** (`gradle/`, `gradlew`, `gradlew.bat`, `gradle.properties`, `build.gradle`) without explicit developer approval — this is an explicit rule from `CONTRIBUTING.md`.

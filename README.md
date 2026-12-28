@@ -26,6 +26,16 @@ All the versions are built from the **`master`** branch.
 
 BBS CML is optional, but IRL CAL does not start with a version of it older than 3.1. On 26.4.1 the lights need OpenGL: with Vulkan they stay off.
 
+## Building
+
+The Java that builds the project is set in `gradle/gradle-daemon-jvm.properties`: **Java 25**. Gradle finds it on your PC or downloads it, so it is the same for everyone. The mod itself is compiled for the Java of each Minecraft version (see the table above). To start Gradle you only need any Java 17 or later.
+
+```bash
+./gradlew build
+```
+
+Without options it builds Minecraft 1.21.1. Add `-Pmc=<version>` for another one, or use `./gradlew buildAll` for all of them.
+
 ## License
 
 See `LICENSE.md` for information about the license.
