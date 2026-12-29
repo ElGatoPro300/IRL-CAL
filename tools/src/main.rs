@@ -1,6 +1,9 @@
 mod addon_checks;
+mod hooks;
+mod lint;
 mod organize_imports;
 mod organize_lang;
+mod patches_check;
 mod replay_patches;
 mod source_bridge;
 mod verify_bundles;
@@ -50,9 +53,34 @@ enum Commands {
         /// Check key parity across all language files against en_us.json
         #[arg(long)]
         parity: bool,
+        /// Audit placeholders (%s, %d, {0}) and cross-check Java IKey.lang() keys
+        #[arg(long)]
+        audit: bool,
         /// Print status for all scanned files
         #[arg(short, long)]
         verbose: bool,
+    },
+    /// Run AST-based architectural & style linter (Domain/Adapter, LOC limits, static state)
+    Lint {
+        /// Optional Java files or directories to lint (defaults to src/)
+        targets: Vec<PathBuf>,
+        /// Fail (exit 1) on warnings as well as errors
+        #[arg(long)]
+        strict: bool,
+        /// Only report critical errors (e.g. Domain/Adapter violations)
+        #[arg(long)]
+        errors_only: bool,
+        /// Maximum number of findings to print (0 = unlimited)
+        #[arg(long, default_value_t = 50)]
+        limit: usize,
+    },
+    /// Validate all .irlights shader patch files (headers, balanced <<< >>> blocks)
+    CheckPatches,
+    /// Install a fast Git pre-commit hook for staged Java, translation & patch files
+    InstallHooks {
+        /// Overwrite an existing unmanaged pre-commit hook
+        #[arg(long)]
+        force: bool,
     },
     /// Verify exact host versions, bytecode, licenses and metadata in target artifacts
     VerifyTargetBundles {
@@ -156,8 +184,17 @@ fn main() -> ExitCode {
             dry_run,
             check,
             parity,
+            audit,
             verbose,
-        } => organize_lang::run(&root, &targets, dry_run, check, parity, verbose),
+        } => organize_lang::run(&root, &targets, dry_run, check, parity, audit, verbose),
+        Commands::Lint {
+            targets,
+            strict,
+            errors_only,
+            limit,
+        } => lint::run(&root, &targets, strict, errors_only, limit),
+        Commands::CheckPatches => patches_check::run(&root),
+        Commands::InstallHooks { force } => hooks::install(&root, force),
         Commands::VerifyTargetBundles { mc } => verify_bundles::verify_target_bundles(&root, &mc),
         Commands::SourceBridgeMappings { cache, output } => {
             source_bridge::build(&cache, &output).map(|_| 0)
