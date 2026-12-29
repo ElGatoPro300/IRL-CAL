@@ -295,6 +295,8 @@ public class Icons
     public static Icon INTERP_BOUNCE_IN;
     public static Icon INTERP_SINE_IN;
     public static Icon INTERP_CIRCLE_IN;
+    public static Icon INTERP_AUTO;
+    public static Icon INTERP_AUTO_CLAMPED;
 
     /* Extra 64x64 atlas (icons_extra.png) */
     public static Icon CHECKBOARD;
@@ -306,6 +308,10 @@ public class Icons
     public static Icon MOUSE_LMB;
     public static Icon MOUSE_RMB;
     public static Icon MOUSE_BODY;
+    public static Icon GAMEPAD_BTN_ROUND;
+    public static Icon GAMEPAD_BTN_PILL_LEFT;
+    public static Icon GAMEPAD_BTN_PILL_REPEATABLE;
+    public static Icon GAMEPAD_BTN_PILL_RIGHT;
 
     public static void init()
     {
@@ -622,6 +628,8 @@ public class Icons
         INTERP_BOUNCE_IN = reg("interp_bounce_in", 160, 240);
         INTERP_SINE_IN = reg("interp_sine_in", 176, 240);
         INTERP_CIRCLE_IN = reg("interp_circle_in", 192, 240);
+        INTERP_AUTO = reg("interp_auto", 208, 240);
+        INTERP_AUTO_CLAMPED = reg("interp_auto_clamped", 224, 240);
     }
 
     private static void initExtraIcons()
@@ -637,6 +645,11 @@ public class Icons
         MOUSE_LMB = new Icon(ICONS_EXTRA_TEXTURE, "mouse_lmb", 25, 20, 6, 7);
         MOUSE_RMB = new Icon(ICONS_EXTRA_TEXTURE, "mouse_rmb", 31, 20, 6, 7);
         MOUSE_BODY = new Icon(ICONS_EXTRA_TEXTURE, "mouse_body", 24, 28, 14, 18);
+
+        GAMEPAD_BTN_ROUND = new Icon(ICONS_EXTRA_TEXTURE, "gamepad_btn_round", 0, 46, 18, 18);
+        GAMEPAD_BTN_PILL_LEFT = new Icon(ICONS_EXTRA_TEXTURE, "gamepad_btn_pill_left", 20, 46, 6, 18);
+        GAMEPAD_BTN_PILL_REPEATABLE = new Icon(ICONS_EXTRA_TEXTURE, "gamepad_btn_pill_repeatable", 26, 46, 8, 18);
+        GAMEPAD_BTN_PILL_RIGHT = new Icon(ICONS_EXTRA_TEXTURE, "gamepad_btn_pill_right", 34, 46, 6, 18);
     }
 
     private static Icon reg(String id, int x, int y)
