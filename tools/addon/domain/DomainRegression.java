@@ -1,6 +1,6 @@
-import qualet.irlite.domain.guide.SpotGuideMath;
-import qualet.irlite.domain.replay.ReplayFrameState;
-import qualet.irlite.domain.replay.ReplaySelections;
+import elgatopro300.irlcal.bbs.domain.guide.SpotGuideMath;
+import elgatopro300.irlcal.bbs.domain.replay.ReplayFrameState;
+import elgatopro300.irlcal.bbs.domain.replay.ReplaySelections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Random;
