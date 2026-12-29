@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "Modified Pack:",
     "cal.ui.patcher_newpack": "Create new pack (don't overwrite)",
     "cal.ui.patcher_original": "Original Pack:",
+    "cal.ui.patcher_outdated": "This pack has an outdated patch. Patch the original pack again.",
+    "cal.ui.patcher_outdated_packs": "Packs to patch again: %s",
     "cal.ui.patcher_patch": "Apply Patch",
     "cal.ui.patcher_patches": "Compatibility Patches",
     "cal.ui.patcher_result_failalreadypatched": "Error: This shaderpack is already patched.",

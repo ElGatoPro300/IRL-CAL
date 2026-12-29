@@ -196,6 +196,8 @@
     "irlights.ui.medium": "Orta",
     "irlights.ui.open_packs": "Shaderpacks qovluğunu açın",
     "irlights.ui.open_patches": "Yamalar qovluğunu açın",
+    "irlights.ui.outdated": "Bu paketdə köhnə yamaq var. Orijinal paketi yenidən yamaqlayın.",
+    "irlights.ui.outdated_packs": "Yenidən yamaqlanmalı paketlər: %s",
     "irlights.ui.packs": "Şeyder paketləri",
     "irlights.ui.patch": "Yamaq tətbiq edin",
     "irlights.ui.patches": "Yamalar",

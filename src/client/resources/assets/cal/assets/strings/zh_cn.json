@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "已修改的光影包：",
     "cal.ui.patcher_newpack": "创建新光影包（不覆盖原包）",
     "cal.ui.patcher_original": "原始光影包：",
+    "cal.ui.patcher_outdated": "此光影包使用的是旧补丁。请重新为原始光影包打补丁。",
+    "cal.ui.patcher_outdated_packs": "需要重新打补丁的光影包：%s",
     "cal.ui.patcher_patch": "应用补丁",
     "cal.ui.patcher_patches": "兼容性补丁",
     "cal.ui.patcher_result_failalreadypatched": "错误：此光影包已打过补丁。",

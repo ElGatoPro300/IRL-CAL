@@ -196,6 +196,8 @@
     "irlights.ui.medium": "중간",
     "irlights.ui.open_packs": "셰이더팩 폴더 열기",
     "irlights.ui.open_patches": "패치 폴더 열기",
+    "irlights.ui.outdated": "이 팩에는 오래된 패치가 적용되어 있습니다. 원본 팩을 다시 패치하세요.",
+    "irlights.ui.outdated_packs": "다시 패치해야 하는 팩: %s",
     "irlights.ui.packs": "셰이더 팩",
     "irlights.ui.patch": "패치 적용",
     "irlights.ui.patches": "패치",

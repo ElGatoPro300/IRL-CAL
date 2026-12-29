@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "Gói đã chỉnh sửa:",
     "cal.ui.patcher_newpack": "Tạo gói mới (không ghi đè)",
     "cal.ui.patcher_original": "Gói gốc:",
+    "cal.ui.patcher_outdated": "Gói này dùng bản vá cũ. Hãy vá lại gói gốc.",
+    "cal.ui.patcher_outdated_packs": "Các gói cần vá lại: %s",
     "cal.ui.patcher_patch": "Áp dụng vá",
     "cal.ui.patcher_patches": "Bản vá tương thích",
     "cal.ui.patcher_result_failalreadypatched": "Lỗi: Gói shader này đã được vá rồi.",

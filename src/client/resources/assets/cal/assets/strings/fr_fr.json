@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "Pack Modifié:",
     "cal.ui.patcher_newpack": "Créer un nouveau pack (ne pas écraser)",
     "cal.ui.patcher_original": "Pack Original:",
+    "cal.ui.patcher_outdated": "Ce pack a un ancien patch. Patchez à nouveau le pack d'origine.",
+    "cal.ui.patcher_outdated_packs": "Packs à patcher à nouveau : %s",
     "cal.ui.patcher_patch": "Appliquer le Patch",
     "cal.ui.patcher_patches": "Patchs de Compatibilité",
     "cal.ui.patcher_result_failalreadypatched": "Erreur: Ce shaderpack est déjà patché.",

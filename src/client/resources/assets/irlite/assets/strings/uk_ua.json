@@ -196,6 +196,8 @@
     "irlights.ui.medium": "Середній",
     "irlights.ui.open_packs": "Відкрийте папку shaderpacks",
     "irlights.ui.open_patches": "Відкрити папку патчів",
+    "irlights.ui.outdated": "У цьому паку старий патч. Пропатчте оригінальний пак ще раз.",
+    "irlights.ui.outdated_packs": "Паки, які треба пропатчити ще раз: %s",
     "irlights.ui.packs": "Набори шейдерів",
     "irlights.ui.patch": "Застосувати пластир",
     "irlights.ui.patches": "Латки",

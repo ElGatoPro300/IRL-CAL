@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "Módosított csomag:",
     "cal.ui.patcher_newpack": "Új csomag létrehozása (ne írja felül)",
     "cal.ui.patcher_original": "Eredeti csomag:",
+    "cal.ui.patcher_outdated": "Ebben a csomagban régi folt van. Foltozd újra az eredeti csomagot.",
+    "cal.ui.patcher_outdated_packs": "Újra foltozandó csomagok: %s",
     "cal.ui.patcher_patch": "Folt alkalmazása",
     "cal.ui.patcher_patches": "Kompatibilitási foltok",
     "cal.ui.patcher_result_failalreadypatched": "Hiba: Ez a shadercsomag már foltozva van.",

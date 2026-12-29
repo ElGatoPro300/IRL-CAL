@@ -196,6 +196,8 @@
     "irlights.ui.medium": "متوسط",
     "irlights.ui.open_packs": "افتح مجلد Shaderpacks",
     "irlights.ui.open_patches": "افتح مجلد التصحيحات",
+    "irlights.ui.outdated": "هذه الحزمة تستخدم تصحيحًا قديمًا. صحّح الحزمة الأصلية مرة أخرى.",
+    "irlights.ui.outdated_packs": "حزم تحتاج إلى التصحيح مرة أخرى: %s",
     "irlights.ui.packs": "حزم التظليل",
     "irlights.ui.patch": "تطبيق التصحيح",
     "irlights.ui.patches": "التصحيحات",

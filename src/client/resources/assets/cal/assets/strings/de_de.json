@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "Geändertes Paket:",
     "cal.ui.patcher_newpack": "Neues Paket erstellen (nicht überschreiben)",
     "cal.ui.patcher_original": "Originalpaket:",
+    "cal.ui.patcher_outdated": "Dieses Paket hat einen veralteten Patch. Patche das Originalpaket erneut.",
+    "cal.ui.patcher_outdated_packs": "Erneut zu patchende Pakete: %s",
     "cal.ui.patcher_patch": "Patch anwenden",
     "cal.ui.patcher_patches": "Kompatibilitäts-Patches",
     "cal.ui.patcher_result_failalreadypatched": "Fehler: Dieses Shaderpaket ist bereits gepatcht.",

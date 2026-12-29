@@ -196,6 +196,8 @@
     "irlights.ui.medium": "Średni",
     "irlights.ui.open_packs": "Otwórz folder shaderpacks",
     "irlights.ui.open_patches": "Otwórz folder poprawek",
+    "irlights.ui.outdated": "Ta paczka ma starą łatkę. Załataj ponownie oryginalną paczkę.",
+    "irlights.ui.outdated_packs": "Paczki do ponownego załatania: %s",
     "irlights.ui.packs": "Paczki shaderów",
     "irlights.ui.patch": "Zastosuj łatkę",
     "irlights.ui.patches": "Łatki",

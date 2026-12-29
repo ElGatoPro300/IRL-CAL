@@ -196,6 +196,8 @@
     "irlights.ui.medium": "درمیانہ",
     "irlights.ui.open_packs": "شیڈرپیکس فولڈر کھولیں۔",
     "irlights.ui.open_patches": "پیچ فولڈر کھولیں۔",
+    "irlights.ui.outdated": "اس پیک میں پرانا پیچ ہے۔ اصل پیک کو دوبارہ پیچ کریں۔",
+    "irlights.ui.outdated_packs": "وہ پیک جنہیں دوبارہ پیچ کرنا ہے: %s",
     "irlights.ui.packs": "شیڈر پیک",
     "irlights.ui.patch": "پیچ لگائیں۔",
     "irlights.ui.patches": "پیوند",

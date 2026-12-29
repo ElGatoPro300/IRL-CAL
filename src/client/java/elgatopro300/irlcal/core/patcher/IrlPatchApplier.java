@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -26,6 +27,9 @@ import java.util.stream.Stream;
  */
 public final class IrlPatchApplier
 {
+    static final String MARKER_PATCH = "patch";
+    static final String MARKER_FINGERPRINT = "fingerprint";
+
     private IrlPatchApplier()
     {}
 
@@ -235,10 +239,43 @@ public final class IrlPatchApplier
         return engine.applied + " ops" + (engine.skipped > 0 ? ", " + engine.skipped + " skipped" : "");
     }
 
+    /** Entries of the marker of a pack; empty when this patcher did not make it. */
+    static Map<String, String> readMarker(Path pack) throws IOException
+    {
+        Map<String, String> entries = new HashMap<>();
+
+        try (SourceRoot source = SourceRoot.open(pack))
+        {
+            Path marker = source.root.resolve(PatchEngine.MARKER_FILE);
+
+            if (!Files.exists(marker))
+            {
+                return entries;
+            }
+
+            for (String line : Files.readAllLines(marker, StandardCharsets.UTF_8))
+            {
+                int separator = line.indexOf(": ");
+
+                if (separator > 0)
+                {
+                    entries.put(line.substring(0, separator), line.substring(separator + 2).trim());
+                }
+            }
+        }
+        catch (PatchException e)
+        {
+            throw new IOException(e);
+        }
+
+        return entries;
+    }
+
     private static void writeMarker(Path outputPack, IrlPatch patch) throws IOException
     {
         String text = "marker: " + patch.marker + "\n"
-            + "patch: " + patch.name + "\n"
+            + MARKER_PATCH + ": " + patch.name + "\n"
+            + MARKER_FINGERPRINT + ": " + patch.fingerprint + "\n"
             + "target: " + patch.target + (patch.packVersion.isEmpty() ? "" : " " + patch.packVersion) + "\n"
             + "applied: " + LocalDate.now() + "\n"
             + "Written by the IRLights shader patcher. Its presence blocks re-patching this pack;\n"

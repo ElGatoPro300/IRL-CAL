@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "แพ็กที่แก้ไขแล้ว:",
     "cal.ui.patcher_newpack": "สร้างแพ็กใหม่ (ไม่เขียนทับ)",
     "cal.ui.patcher_original": "แพ็กต้นฉบับ:",
+    "cal.ui.patcher_outdated": "แพ็กนี้ใช้แพตช์เก่า โปรดแพตช์แพ็กต้นฉบับอีกครั้ง",
+    "cal.ui.patcher_outdated_packs": "แพ็กที่ต้องแพตช์อีกครั้ง: %s",
     "cal.ui.patcher_patch": "ใช้แพตช์",
     "cal.ui.patcher_patches": "แพตช์ความเข้ากันได้",
     "cal.ui.patcher_result_failalreadypatched": "ข้อผิดพลาด: เชเดอร์แพ็กนี้ถูกแพตช์ไปแล้ว",

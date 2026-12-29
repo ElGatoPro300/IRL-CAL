@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "Dəyişdirilmiş Paket:",
     "cal.ui.patcher_newpack": "Yeni paket yarat (üzərinə yazma)",
     "cal.ui.patcher_original": "Orijinal Paket:",
+    "cal.ui.patcher_outdated": "Bu paketdə köhnə yamaq var. Orijinal paketi yenidən yamaqlayın.",
+    "cal.ui.patcher_outdated_packs": "Yenidən yamaqlanmalı paketlər: %s",
     "cal.ui.patcher_patch": "Yamaq Tətbiq Et",
     "cal.ui.patcher_patches": "Uyğunluq Yamaqları",
     "cal.ui.patcher_result_failalreadypatched": "Xəta: Bu şeyder paketi artıq yamaqlanıb.",

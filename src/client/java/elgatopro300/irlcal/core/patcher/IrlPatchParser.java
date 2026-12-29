@@ -1,6 +1,10 @@
 package elgatopro300.irlcal.core.patcher;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 
 /**
@@ -68,7 +72,27 @@ public final class IrlPatchParser
 
     public static IrlPatch parse(String text) throws ParseException
     {
-        return new IrlPatchParser(text).run();
+        IrlPatchParser parser = new IrlPatchParser(text);
+        IrlPatch patch = parser.run();
+
+        patch.fingerprint = fingerprint(String.join("\n", parser.lines));
+
+        return patch;
+    }
+
+    /** The same text with other line ends has the same one. */
+    private static String fingerprint(String text)
+    {
+        try
+        {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+
+            return HexFormat.of().formatHex(hash, 0, 8);
+        }
+        catch (NoSuchAlgorithmException e)
+        {
+            throw new IllegalStateException("Every Java has SHA-256", e);
+        }
     }
 
     private IrlPatch run() throws ParseException

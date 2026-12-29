@@ -196,6 +196,8 @@
     "irlights.ui.medium": "Sedang",
     "irlights.ui.open_packs": "Buka folder shaderpacks",
     "irlights.ui.open_patches": "Buka folder patch",
+    "irlights.ui.outdated": "Paket ini memakai tambalan lama. Tambal lagi paket aslinya.",
+    "irlights.ui.outdated_packs": "Paket yang perlu ditambal lagi: %s",
     "irlights.ui.packs": "Paket shader",
     "irlights.ui.patch": "Terapkan tambalan",
     "irlights.ui.patches": "Tambalan",

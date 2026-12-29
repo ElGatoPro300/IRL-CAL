@@ -30,6 +30,8 @@ public final class IRLightsUIKeys
     public static final IKey TARGET_CHOOSE = L10n.lang("irlights.ui.target_choose");
     public static final IKey TARGET_MISMATCH = L10n.lang("irlights.ui.target_mismatch");
     public static final IKey TARGET_MATCH = L10n.lang("irlights.ui.target_match");
+    public static final IKey OUTDATED = L10n.lang("irlights.ui.outdated");
+    public static final IKey OUTDATED_PACKS = L10n.lang("irlights.ui.outdated_packs");
     public static final IKey CREATED = L10n.lang("irlights.ui.created");
     public static final IKey PRESETS = L10n.lang("irlights.ui.presets");
     public static final IKey QUALITY = L10n.lang("irlights.ui.quality");

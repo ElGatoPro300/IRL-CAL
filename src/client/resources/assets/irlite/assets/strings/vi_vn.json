@@ -196,6 +196,8 @@
     "irlights.ui.medium": "Trung bình",
     "irlights.ui.open_packs": "Mở thư mục shaderpacks",
     "irlights.ui.open_patches": "Mở thư mục bản vá",
+    "irlights.ui.outdated": "Gói này dùng bản vá cũ. Hãy vá lại gói gốc.",
+    "irlights.ui.outdated_packs": "Các gói cần vá lại: %s",
     "irlights.ui.packs": "Gói đổ bóng",
     "irlights.ui.patch": "Áp dụng bản vá",
     "irlights.ui.patches": "Bản vá",

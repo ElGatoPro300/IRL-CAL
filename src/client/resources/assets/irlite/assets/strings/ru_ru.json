@@ -196,6 +196,8 @@
     "irlights.ui.medium": "Средний",
     "irlights.ui.open_packs": "Открыть папку шейдерных пакетов",
     "irlights.ui.open_patches": "Открыть папку патчей",
+    "irlights.ui.outdated": "В этом паке старый патч. Пропатчите исходный пак заново.",
+    "irlights.ui.outdated_packs": "Паки, которые нужно пропатчить заново: %s",
     "irlights.ui.packs": "Наборы шейдеров",
     "irlights.ui.patch": "Применить патч",
     "irlights.ui.patches": "Патчи",

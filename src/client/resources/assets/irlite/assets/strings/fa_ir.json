@@ -196,6 +196,8 @@
     "irlights.ui.medium": "متوسط",
     "irlights.ui.open_packs": "پوشه shaderpacks را باز کنید",
     "irlights.ui.open_patches": "پوشه patches را باز کنید",
+    "irlights.ui.outdated": "این بسته وصلهٔ قدیمی دارد. بستهٔ اصلی را دوباره وصله کنید.",
+    "irlights.ui.outdated_packs": "بسته‌هایی که باید دوباره وصله شوند: %s",
     "irlights.ui.packs": "بسته‌های سایه‌زن",
     "irlights.ui.patch": "پچ را اعمال کنید",
     "irlights.ui.patches": "وصله‌ها",

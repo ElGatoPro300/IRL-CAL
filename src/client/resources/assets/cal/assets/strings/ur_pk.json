@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "ترمیم شدہ پیک:",
     "cal.ui.patcher_newpack": "نیا پیک بنائیں (اوور رائٹ نہ کریں)",
     "cal.ui.patcher_original": "اصل پیک:",
+    "cal.ui.patcher_outdated": "اس پیک میں پرانا پیچ ہے۔ اصل پیک کو دوبارہ پیچ کریں۔",
+    "cal.ui.patcher_outdated_packs": "وہ پیک جنہیں دوبارہ پیچ کرنا ہے: %s",
     "cal.ui.patcher_patch": "پیچ لگائیں",
     "cal.ui.patcher_patches": "مطابقت کے پیچ",
     "cal.ui.patcher_result_failalreadypatched": "خرابی: یہ شیڈر پیک پہلے ہی پیچ ہو چکا ہے۔",

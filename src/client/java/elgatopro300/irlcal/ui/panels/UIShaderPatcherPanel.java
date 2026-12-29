@@ -19,10 +19,12 @@ import java.util.List;
 
 public class UIShaderPatcherPanel extends UIElement {
     private static final Logger LOG = LoggerFactory.getLogger("IRL CAL Patcher");
+    private static final int OUTDATED_COLOR = 0xFFFFAA00;
 
     private List<String> packs = List.of();
     private List<Path> patches = List.of();
     private List<String> patchLabels = List.of();
+    private PatchedPacks patchedPacks = PatchedPacks.scan(List.of(), List.of());
 
     private int selPack = -1;
     private int selPatch = -1;
@@ -58,6 +60,7 @@ public class UIShaderPatcherPanel extends UIElement {
 
         packs = Shaderpacks.list();
         patches = PatchLibrary.list();
+        patchedPacks = PatchedPacks.scan(packs, patches);
 
         List<String> labels = new ArrayList<>(patches.size());
         for (Path p : patches) {
@@ -93,19 +96,7 @@ public class UIShaderPatcherPanel extends UIElement {
         patchTargetDisplay = parsed.targetDisplay();
 
         if (selPack < 0 && patchTarget != null && !patchTarget.isEmpty()) {
-            int match = -1;
-            for (int i = 0; i < packs.size(); i++) {
-                if (packMatchesTarget(packs.get(i), patchTarget)) {
-                    if (match >= 0) {
-                        match = -1;
-                        break;
-                    }
-                    match = i;
-                }
-            }
-            if (match >= 0) {
-                selPack = match;
-            }
+            selPack = packs.indexOf(patchedPacks.findSource(packs, patchTarget));
         }
     }
 
@@ -291,7 +282,7 @@ public class UIShaderPatcherPanel extends UIElement {
             } else if (hoverItem) {
                 ctx.batcher.box(lx + 2, itemY, lx + lw - 2, itemY + itemH, UITheme.isSurfaceBlur() ? 0x26FFFFFF : UITheme.surfaceRaised());
             }
-            ctx.batcher.text(UITheme.trimToWidth(items.get(i), lw - 16), lx + 7, itemY + 4, (isSel || hoverItem) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(UITheme.trimToWidth(items.get(i), lw - 16), lx + 7, itemY + 4, patchedPacks.isOutdated(items.get(i)) ? OUTDATED_COLOR : (isSel || hoverItem) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
         }
 
         if (items.isEmpty()) {
@@ -320,7 +311,17 @@ public class UIShaderPatcherPanel extends UIElement {
             parseSelectedPatch();
         }
 
+        boolean packSelected = selPack >= 0 && selPack < packs.size();
+
+        if (packSelected && patchedPacks.isOutdated(packs.get(selPack))) {
+            ctx.batcher.text(L10n.get("cal.ui.patcher_outdated"), sx, sy, OUTDATED_COLOR);
+            return;
+        }
+
         if (selPatch < 0) {
+            if (!packSelected && patchedPacks.countOutdated() > 0) {
+                ctx.batcher.text(String.format(L10n.get("cal.ui.patcher_outdated_packs"), patchedPacks.countOutdated()), sx, sy, OUTDATED_COLOR);
+            }
             return;
         }
 
@@ -340,7 +341,7 @@ public class UIShaderPatcherPanel extends UIElement {
             ctx.batcher.text(msg, sx, sy, 0xFF888899);
         } else if (hasTarget && !packMatchesTarget(pack, patchTarget)) {
             String msg = String.format(L10n.get("cal.ui.patcher_meta_mismatch"), displayTarget);
-            ctx.batcher.text(msg, sx, sy, 0xFFFFAA00);
+            ctx.batcher.text(msg, sx, sy, OUTDATED_COLOR);
         } else {
             String msg = String.format(L10n.get("cal.ui.patcher_meta_match"), hasTarget ? displayTarget : pack);
             ctx.batcher.text(msg, sx, sy, 0xFF55FF55);
@@ -379,22 +380,22 @@ public class UIShaderPatcherPanel extends UIElement {
         int rightColX = x + w - colW - 15;
         int colY = y + 22 + 20;
 
-        int leftHeaderY = colY - 16;
-        int leftFolderX = leftColX + colW - 16;
-        int leftRefreshX = leftFolderX - 22;
+        int leftHeaderY = colY - 18;
+        int leftFolderX = leftColX + colW - 18;
+        int leftRefreshX = leftFolderX - 20;
 
-        if (mx >= leftRefreshX && mx < leftRefreshX + 16 && my >= leftHeaderY && my < leftHeaderY + 16) {
+        if (mx >= leftRefreshX && mx < leftRefreshX + 16 && my >= leftHeaderY && my < leftHeaderY + 18) {
             reload();
             return true;
         }
-        if (mx >= leftFolderX && mx < leftFolderX + 16 && my >= leftHeaderY && my < leftHeaderY + 16) {
+        if (mx >= leftFolderX && mx < leftFolderX + 16 && my >= leftHeaderY && my < leftHeaderY + 18) {
             Shaderpacks.openFolder();
             return true;
         }
 
-        int rightHeaderY = colY - 16;
-        int rightFolderX = rightColX + colW - 16;
-        if (mx >= rightFolderX && mx < rightFolderX + 16 && my >= rightHeaderY && my < rightHeaderY + 16) {
+        int rightHeaderY = colY - 18;
+        int rightFolderX = rightColX + colW - 18;
+        if (mx >= rightFolderX && mx < rightFolderX + 16 && my >= rightHeaderY && my < rightHeaderY + 18) {
             PatchLibrary.openFolder();
             return true;
         }
@@ -417,7 +418,7 @@ public class UIShaderPatcherPanel extends UIElement {
         int metaY = colY + colH + 10;
 
         int optY = metaY + 28;
-        if (mx >= x + 15 && mx < x + 150 && my >= optY && my < optY + 14) {
+        if (mx >= x + 15 && mx < x + 195 && my >= optY && my < optY + 16) {
             newPackEachTime = !newPackEachTime;
             return true;
         }

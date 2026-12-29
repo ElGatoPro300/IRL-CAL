@@ -196,6 +196,8 @@
     "irlights.ui.medium": "בינוני",
     "irlights.ui.open_packs": "פתח את תיקיית shaderpacks",
     "irlights.ui.open_patches": "פתח את תיקיית התיקונים",
+    "irlights.ui.outdated": "לחבילה זו יש תיקון ישן. תקן שוב את החבילה המקורית.",
+    "irlights.ui.outdated_packs": "חבילות שיש לתקן שוב: %s",
     "irlights.ui.packs": "חבילות הצללה",
     "irlights.ui.patch": "החל תיקון",
     "irlights.ui.patches": "טלאים",

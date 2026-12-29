@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "Paket Termodifikasi:",
     "cal.ui.patcher_newpack": "Buat paket baru (jangan timpa)",
     "cal.ui.patcher_original": "Paket Asli:",
+    "cal.ui.patcher_outdated": "Paket ini memakai tambalan lama. Tambal lagi paket aslinya.",
+    "cal.ui.patcher_outdated_packs": "Paket yang perlu ditambal lagi: %s",
     "cal.ui.patcher_patch": "Terapkan Patch",
     "cal.ui.patcher_patches": "Patch Kompatibilitas",
     "cal.ui.patcher_result_failalreadypatched": "Galat: Paket shader ini sudah di-patch.",

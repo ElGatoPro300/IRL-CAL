@@ -196,6 +196,8 @@
     "irlights.ui.medium": "Orta",
     "irlights.ui.open_packs": "Shaderpacks klasörünü aç",
     "irlights.ui.open_patches": "Yamalar klasörünü aç",
+    "irlights.ui.outdated": "Bu pakette eski bir yama var. Orijinal paketi yeniden yamalayın.",
+    "irlights.ui.outdated_packs": "Yeniden yamalanacak paketler: %s",
     "irlights.ui.packs": "Gölgelendirici paketleri",
     "irlights.ui.patch": "Yamayı uygula",
     "irlights.ui.patches": "Yamalar",

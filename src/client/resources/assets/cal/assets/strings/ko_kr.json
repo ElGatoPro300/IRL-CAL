@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "수정된 팩:",
     "cal.ui.patcher_newpack": "새 팩 생성 (덮어쓰지 않음)",
     "cal.ui.patcher_original": "원본 팩:",
+    "cal.ui.patcher_outdated": "이 팩에는 오래된 패치가 적용되어 있습니다. 원본 팩을 다시 패치하세요.",
+    "cal.ui.patcher_outdated_packs": "다시 패치해야 하는 팩: %s",
     "cal.ui.patcher_patch": "패치 적용",
     "cal.ui.patcher_patches": "호환성 패치",
     "cal.ui.patcher_result_failalreadypatched": "오류: 이 셰이더 팩은 이미 패치되었습니다.",

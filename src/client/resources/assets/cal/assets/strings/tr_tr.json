@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "Değiştirilen Paket:",
     "cal.ui.patcher_newpack": "Yeni paket oluştur (üzerine yazma)",
     "cal.ui.patcher_original": "Orijinal Paket:",
+    "cal.ui.patcher_outdated": "Bu pakette eski bir yama var. Orijinal paketi yeniden yamalayın.",
+    "cal.ui.patcher_outdated_packs": "Yeniden yamalanacak paketler: %s",
     "cal.ui.patcher_patch": "Yamayı Uygula",
     "cal.ui.patcher_patches": "Uyumluluk Yamaları",
     "cal.ui.patcher_result_failalreadypatched": "Hata: Bu gölgelendirici paketi zaten yamalanmış.",

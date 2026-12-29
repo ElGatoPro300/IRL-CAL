@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "Модифицированный Пак:",
     "cal.ui.patcher_newpack": "Создать новый пак (не перезаписывать)",
     "cal.ui.patcher_original": "Исходный Пак:",
+    "cal.ui.patcher_outdated": "В этом паке старый патч. Пропатчите исходный пак заново.",
+    "cal.ui.patcher_outdated_packs": "Паки, которые нужно пропатчить заново: %s",
     "cal.ui.patcher_patch": "Применить патч",
     "cal.ui.patcher_patches": "Патчи совместимости",
     "cal.ui.patcher_result_failalreadypatched": "Ошибка: Этот шейдерпак уже пропатчен.",

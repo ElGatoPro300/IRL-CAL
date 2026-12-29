@@ -196,6 +196,8 @@
     "irlights.ui.medium": "Medium",
     "irlights.ui.open_packs": "Open shaderpacks folder",
     "irlights.ui.open_patches": "Open patches folder",
+    "irlights.ui.outdated": "This pack has an outdated patch. Patch the original pack again.",
+    "irlights.ui.outdated_packs": "Packs to patch again: %s",
     "irlights.ui.packs": "Shaderpacks",
     "irlights.ui.patch": "Apply patch",
     "irlights.ui.patches": "Patches",

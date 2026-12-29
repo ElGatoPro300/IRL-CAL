@@ -5,6 +5,7 @@ import elgatopro300.irlcal.bbs.client.ui.IRLightsUIKeys;
 import elgatopro300.irlcal.core.patcher.IrlPatch;
 import elgatopro300.irlcal.core.patcher.PatchLibrary;
 import elgatopro300.irlcal.core.patcher.PatchResult;
+import elgatopro300.irlcal.core.patcher.PatchedPacks;
 import elgatopro300.irlcal.core.patcher.Shaderpacks;
 
 import mchorse.bbs_mod.l10n.keys.IKey;
@@ -24,7 +25,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 /** The IRLite shader patcher, rendered as controls inside the IRLite settings section. */
@@ -40,6 +40,7 @@ public final class PatcherController
     private final PatchOperations operations = new PatchOperations();
 
     // Selection persists across settings refreshes.
+    private PatchedPacks patchedPacks = PatchedPacks.scan(List.of(), List.of());
     private String selectedPack;
     private Path selectedPatch;
     private boolean createNew = false;
@@ -69,6 +70,8 @@ public final class PatcherController
 
         List<String> packs = Shaderpacks.list();
         List<Path> patches = PatchLibrary.list();
+
+        this.patchedPacks = PatchedPacks.scan(packs, patches);
 
         // --- shaderpack list (header row: label + refresh + open folder) ---
         UIIcon refresh = new UIIcon(Icons.REFRESH, (b) ->
@@ -157,9 +160,16 @@ public final class PatcherController
         {
             return;
         }
+        if (this.selectedPack != null && this.patchedPacks.isOutdated(this.selectedPack))
+        {
+            setMeta(IRLightsUIKeys.OUTDATED, WARN_COLOR);
+            return;
+        }
         if (this.selectedPatch == null)
         {
-            setMeta(IKey.EMPTY, META_COLOR);
+            int outdated = this.selectedPack == null ? this.patchedPacks.countOutdated() : 0;
+
+            setMeta(outdated > 0 ? IRLightsUIKeys.OUTDATED_PACKS.format(outdated) : IKey.EMPTY, outdated > 0 ? WARN_COLOR : META_COLOR);
             return;
         }
 
@@ -177,17 +187,10 @@ public final class PatcherController
 
         if (packList != null && this.selectedPack == null && !parsed.target.isEmpty())
         {
-            List<String> matching = new ArrayList<>();
-            for (String pack : Shaderpacks.list())
+            selectedPack = this.patchedPacks.findSource(Shaderpacks.list(), parsed.target);
+
+            if (this.selectedPack != null)
             {
-                if (Shaderpacks.packMatchesTarget(pack, parsed.target))
-                {
-                    matching.add(pack);
-                }
-            }
-            if (matching.size() == 1)
-            {
-                selectedPack = matching.get(0);
                 packList.setCurrentValue(this.selectedPack);
             }
         }

@@ -353,6 +353,8 @@
     "cal.ui.patcher_modified": "بسته ویرایش‌شده:",
     "cal.ui.patcher_newpack": "ساخت بسته جدید (بدون جایگزینی)",
     "cal.ui.patcher_original": "بسته اصلی:",
+    "cal.ui.patcher_outdated": "این بسته وصلهٔ قدیمی دارد. بستهٔ اصلی را دوباره وصله کنید.",
+    "cal.ui.patcher_outdated_packs": "بسته‌هایی که باید دوباره وصله شوند: %s",
     "cal.ui.patcher_patch": "اعمال پچ",
     "cal.ui.patcher_patches": "پچ‌های سازگاری",
     "cal.ui.patcher_result_failalreadypatched": "خطا: این شیدرپک قبلاً پچ شده است.",

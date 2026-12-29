@@ -196,6 +196,8 @@
     "irlights.ui.medium": "中等",
     "irlights.ui.open_packs": "打開著色器包資料夾",
     "irlights.ui.open_patches": "打開補丁資料夾",
+    "irlights.ui.outdated": "此光影包使用的是舊補丁。請重新為原始光影包打補丁。",
+    "irlights.ui.outdated_packs": "需要重新打補丁的光影包：%s",
     "irlights.ui.packs": "著色器包",
     "irlights.ui.patch": "應用補丁",
     "irlights.ui.patches": "修補程式",

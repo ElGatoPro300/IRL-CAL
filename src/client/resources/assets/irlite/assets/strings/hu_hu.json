@@ -196,6 +196,8 @@
     "irlights.ui.medium": "Közepes",
     "irlights.ui.open_packs": "Nyissa meg a shaderpacks mappát",
     "irlights.ui.open_patches": "Nyissa meg a javítások mappáját",
+    "irlights.ui.outdated": "Ebben a csomagban régi folt van. Foltozd újra az eredeti csomagot.",
+    "irlights.ui.outdated_packs": "Újra foltozandó csomagok: %s",
     "irlights.ui.packs": "Shadercsomagok",
     "irlights.ui.patch": "Helyezzen fel tapaszt",
     "irlights.ui.patches": "Javítások",

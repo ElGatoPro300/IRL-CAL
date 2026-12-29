@@ -196,6 +196,8 @@
     "irlights.ui.medium": "ปานกลาง",
     "irlights.ui.open_packs": "เปิดโฟลเดอร์ shaderpacks",
     "irlights.ui.open_patches": "เปิดโฟลเดอร์แพทช์",
+    "irlights.ui.outdated": "แพ็กนี้ใช้แพตช์เก่า โปรดแพตช์แพ็กต้นฉบับอีกครั้ง",
+    "irlights.ui.outdated_packs": "แพ็กที่ต้องแพตช์อีกครั้ง: %s",
     "irlights.ui.packs": "แพ็กเชดเดอร์",
     "irlights.ui.patch": "ใช้แพทช์",
     "irlights.ui.patches": "แพตช์",
