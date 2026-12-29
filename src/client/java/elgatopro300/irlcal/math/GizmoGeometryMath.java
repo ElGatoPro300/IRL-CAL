@@ -185,7 +185,7 @@ public final class GizmoGeometryMath
             return new Quaternionf();
         }
 
-        return new Quaternionf().setFromNormalized(basisForLight(light, GizmoSpace.LOCAL)).normalize();
+        return LightOrientationMath.quaternionFromEuler(light.rx, light.ry, light.rz);
     }
 
     /**
@@ -198,9 +198,11 @@ public final class GizmoGeometryMath
             return;
         }
 
-        Matrix3f rot = new Matrix3f().rotation(new Quaternionf(q).normalize());
+        float[] euler = LightOrientationMath.eulerFromQuaternion(q, new float[] {light.rx, light.ry, light.rz});
 
-        setEulerFromMatrix(light, rot);
+        light.rx = euler[0];
+        light.ry = euler[1];
+        light.rz = euler[2];
         LightOrientationMath.applyEulerToSpotDirection(light);
     }
 
@@ -219,36 +221,6 @@ public final class GizmoGeometryMath
         Quaternionf result = delta.mul(quaternionForLight(light)).normalize();
 
         applyQuaternionToLight(light, result);
-    }
-
-    /**
-     * Decomposes {@code Rz * Ry * Rx} column-major JOML {@link Matrix3f} back into degrees (rx, ry, rz).
-     * In JOML {@code m<col><row>}: R[2][0] = m02 = -sin(ry), R[2][1] = m12 = sin(rx)*cos(ry),
-     * R[2][2] = m22 = cos(rx)*cos(ry), R[1][0] = m01 = cos(ry)*sin(rz), R[0][0] = m00 = cos(ry)*cos(rz).
-     */
-    public static void setEulerFromMatrix(LightInstance light, Matrix3f m)
-    {
-        double sy = -m.m02();
-        double clampedSy = Math.max(-1D, Math.min(1D, sy));
-        double ry = Math.asin(clampedSy);
-        double cosY = Math.cos(ry);
-        double rx;
-        double rz;
-
-        if (Math.abs(cosY) > 1.0E-4D)
-        {
-            rx = Math.atan2(m.m12(), m.m22());
-            rz = Math.atan2(m.m01(), m.m00());
-        }
-        else
-        {
-            rx = Math.atan2(-m.m21(), m.m11());
-            rz = 0D;
-        }
-
-        light.rx = (float) Math.toDegrees(rx);
-        light.ry = (float) Math.toDegrees(ry);
-        light.rz = (float) Math.toDegrees(rz);
     }
 
     /**

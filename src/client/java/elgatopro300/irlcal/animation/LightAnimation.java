@@ -3,6 +3,7 @@ package elgatopro300.irlcal.animation;
 import elgatopro300.irlcal.manager.LightEffectsProfile;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightKind;
+import elgatopro300.irlcal.math.LightOrientationMath;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -129,7 +130,7 @@ public class LightAnimation {
                     light.rx = val[0];
                     light.ry = val[1];
                     light.rz = val[2];
-                    updateSpotDir(light);
+                    LightOrientationMath.applyEulerToSpotDirection(light);
                 }
             } else if (track.property.equals("color")) {
                 float[] base = new float[]{ baseR, baseG, baseB };
@@ -207,23 +208,6 @@ public class LightAnimation {
             case "profOutGlow"     -> baseProfOutlineGlow;
             default                -> 0f;
         };
-    }
-
-    /** Recalculate spot/area light direction from rx/ry/rz Euler angles. */
-    private void updateSpotDir(LightInstance light) {
-        if (!light.isDirectional()) return;
-        float radX = (float) Math.toRadians(light.rx);
-        float radY = (float) Math.toRadians(light.ry);
-        float radZ = (float) Math.toRadians(light.rz);
-        // Rotate (0, 0, -1) by XYZ Euler
-        float cosX = (float) Math.cos(radX), sinX = (float) Math.sin(radX);
-        float cosY = (float) Math.cos(radY), sinY = (float) Math.sin(radY);
-        float cosZ = (float) Math.cos(radZ), sinZ = (float) Math.sin(radZ);
-        float y1 = -(-1f) * sinX, z1 = (-1f) * cosX, x1 = 0f;
-        float x2 = x1 * cosY + z1 * sinY, y2 = y1, z2 = -x1 * sinY + z1 * cosY;
-        light.dx = x2 * cosZ - y2 * sinZ;
-        light.dy = x2 * sinZ + y2 * cosZ;
-        light.dz = z2;
     }
 
     /** Synchronizes animation tracks to the fixed ones for the current light type. */

@@ -1,5 +1,7 @@
 package elgatopro300.irlcal.animation;
 
+import elgatopro300.irlcal.math.LightOrientationMath;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleUnaryOperator;
@@ -201,7 +203,15 @@ public class LightAnimationTrack {
         }
         
         float easeT = (float) calculateEasing(from.interp, t);
-        
+
+        if ("rotation".equals(this.property)) {
+            return LightOrientationMath.interpolateRotation(
+                new float[]{ from.value, fromY, fromZ },
+                new float[]{ to.value, toY, toZ },
+                easeT
+            );
+        }
+
         float x = from.value + (to.value - from.value) * easeT;
         float y = fromY + (toY - fromY) * easeT;
         float z = fromZ + (toZ - fromZ) * easeT;

@@ -12,6 +12,7 @@ import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.math.AreaLightMath;
+import elgatopro300.irlcal.math.LightOrientationMath;
 
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Vec3d;
@@ -184,7 +185,7 @@ public final class LightDriver
         LightMath.Cone cone = LightMath.cone(l.getOuterAngleDeg(), l.getInnerAngleDeg());
 
         int cookieLayer = CookieArray.resolve(l.goboName);
-        float cookieRot = (float) Math.toRadians(l.goboRotation);
+        float cookieRot = LightOrientationMath.beamTwist(l, dir[0], dir[1], dir[2]) + (float) Math.toRadians(l.goboRotation);
         float cookieFlags = l.cookieInvert ? 1F : 0F;
         float beamStrength = l.fogEnabled ? l.beamStrength : 0F;
 
@@ -212,9 +213,9 @@ public final class LightDriver
         );
 
         int cookieLayer = CookieArray.resolve(l.goboName);
-        float roll = (float) Math.toRadians(l.areaRoll);
+        float roll = LightOrientationMath.beamTwist(l, dir[0], dir[1], dir[2]) + (float) Math.toRadians(l.areaRoll);
         /* The gobo rotation is relative to the rectangle, so it follows the roll */
-        float cookieRot = (float) Math.toRadians(l.areaRoll + l.goboRotation);
+        float cookieRot = roll + (float) Math.toRadians(l.goboRotation);
         float cookieFlags = l.cookieInvert ? 1F : 0F;
         float beamStrength = l.fogEnabled ? l.beamStrength : 0F;
 

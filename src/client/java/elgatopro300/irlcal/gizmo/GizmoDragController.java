@@ -4,6 +4,7 @@ import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.math.GizmoGeometryMath;
 import elgatopro300.irlcal.math.GizmoRayMath;
+import elgatopro300.irlcal.math.LightOrientationMath;
 
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
@@ -117,6 +118,11 @@ public final class GizmoDragController
      */
     public static void commitDrag(LightGizmoState state)
     {
+        if (state.selectedLight != null && GizmoConstants.isRotateHandle(state.activeHandle))
+        {
+            LightOrientationMath.dropTurns(state.selectedLight);
+        }
+
         state.resetInteraction();
     }
 

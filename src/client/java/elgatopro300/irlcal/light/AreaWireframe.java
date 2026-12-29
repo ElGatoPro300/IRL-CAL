@@ -3,6 +3,7 @@ package elgatopro300.irlcal.light;
 import elgatopro300.irlcal.graphics.GlDraw;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.math.AreaLightMath;
+import elgatopro300.irlcal.math.LightOrientationMath;
 
 import org.joml.Matrix4f;
 
@@ -44,7 +45,7 @@ public final class AreaWireframe
 
         float halfW = Math.max(l.areaWidth, 0.01F) * 0.5F;
         float halfH = Math.max(l.areaHeight, 0.01F) * 0.5F;
-        float roll = (float) Math.toRadians(l.areaRoll);
+        float roll = LightOrientationMath.beamTwist(l, dx, dy, dz) + (float) Math.toRadians(l.areaRoll);
         float reach = Math.max(0.1F, Math.min(l.distance, maxReach));
         float apexDist = AreaLightMath.apexDistance(l.areaWidth, l.areaHeight, l.areaSpread);
         float farScale = (apexDist + reach) / apexDist;
