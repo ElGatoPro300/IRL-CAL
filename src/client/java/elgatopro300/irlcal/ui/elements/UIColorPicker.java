@@ -302,6 +302,10 @@ public class UIColorPicker extends UIElement {
         if (onChange != null) onChange.run();
     }
 
+    public boolean isTyping() {
+        return hexFocused;
+    }
+
     @Override
     public boolean keyPressed(int key, int scan, int action) {
         if (hexFocused) {

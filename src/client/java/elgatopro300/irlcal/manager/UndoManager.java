@@ -47,6 +47,17 @@ public class UndoManager
         }
     }
 
+    /**
+     * Forgets the last pushed state, when the change it was for has been cancelled.
+     */
+    public static void dropState()
+    {
+        if (!UNDO_STACK.isEmpty())
+        {
+            UNDO_STACK.remove(UNDO_STACK.size() - 1);
+        }
+    }
+
     public static void undo()
     {
         if (UNDO_STACK.isEmpty())

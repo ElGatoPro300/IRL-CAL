@@ -78,24 +78,6 @@ public class AreaShapeControls
             || this.trackRoll.mouseClicked(mx, my, btn);
     }
 
-    public boolean mouseReleased(int mx, int my, int btn)
-    {
-        return this.trackWidth.mouseReleased(mx, my, btn)
-            || this.trackHeight.mouseReleased(mx, my, btn)
-            || this.trackSpread.mouseReleased(mx, my, btn)
-            || this.trackSoftness.mouseReleased(mx, my, btn)
-            || this.trackRoll.mouseReleased(mx, my, btn);
-    }
-
-    public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
-    {
-        return this.trackWidth.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackHeight.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackSpread.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackSoftness.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackRoll.mouseDragged(mx, my, btn, dx, dy);
-    }
-
     private int renderRow(UIContext ctx, UITrackpad track, float value, int x, int drawY, int w, int rowStep)
     {
         track.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);

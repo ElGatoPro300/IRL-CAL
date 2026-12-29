@@ -2,6 +2,7 @@ package elgatopro300.irlcal.ui;
 
 import elgatopro300.irlcal.graphics.Batcher2D;
 import elgatopro300.irlcal.platform.CalScreenBase;
+import elgatopro300.irlcal.ui.elements.trackpad.TrackpadFocus;
 
 /**
  * Version-independent base screen delegating native events through {@link CalScreenBase}.
@@ -9,12 +10,14 @@ import elgatopro300.irlcal.platform.CalScreenBase;
 public class UIScreen extends CalScreenBase
 {
     protected final UIElement root;
+    private final TrackpadFocus trackpads;
     private long tickCount = 0L;
 
-    public UIScreen(UIElement root)
+    public UIScreen(UIElement root, TrackpadFocus trackpads)
     {
         super();
         this.root = root;
+        this.trackpads = trackpads;
     }
 
     public UIElement getRoot()
@@ -45,11 +48,14 @@ public class UIScreen extends CalScreenBase
     {
         UIContext uiCtx = new UIContext();
         uiCtx.batcher = new Batcher2D(ctx);
+        uiCtx.trackpads = this.trackpads;
         uiCtx.mouseX = mouseX;
         uiCtx.mouseY = mouseY;
         uiCtx.screenW = this.width;
         uiCtx.screenH = this.height;
         uiCtx.tick = this.tickCount;
+
+        this.trackpads.beginFrame();
 
         if (this.root != null)
         {

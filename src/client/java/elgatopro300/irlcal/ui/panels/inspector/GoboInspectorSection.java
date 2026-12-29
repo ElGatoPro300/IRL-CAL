@@ -200,16 +200,6 @@ public class GoboInspectorSection
         return false;
     }
 
-    public boolean mouseReleased(int mx, int my, int btn)
-    {
-        return this.trackGoboRotation.mouseReleased(mx, my, btn) || this.trackCookieScale.mouseReleased(mx, my, btn);
-    }
-
-    public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
-    {
-        return this.trackGoboRotation.mouseDragged(mx, my, btn, dx, dy) || this.trackCookieScale.mouseDragged(mx, my, btn, dx, dy);
-    }
-
     private void renderBody(UIContext ctx, int x, int currentY, int w, int rowStep)
     {
         int drawY = currentY;

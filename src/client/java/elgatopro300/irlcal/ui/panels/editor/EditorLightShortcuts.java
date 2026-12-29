@@ -7,7 +7,6 @@ import elgatopro300.irlcal.manager.LightInstanceDto;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
-import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -54,7 +53,7 @@ public final class EditorLightShortcuts
             return true;
         }
 
-        if (keyCode == CalInputKeys.KEY_DELETE && !searchFocused && UITrackpad.activeEditingTrackpad == null)
+        if (keyCode == CalInputKeys.KEY_DELETE && !searchFocused)
         {
             LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
 

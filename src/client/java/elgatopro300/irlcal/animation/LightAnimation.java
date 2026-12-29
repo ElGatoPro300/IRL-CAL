@@ -39,7 +39,7 @@ public class LightAnimation {
     private transient double baseX, baseY, baseZ;
     private transient float baseRx, baseRy, baseRz;
     private transient float baseRadius;
-    private transient float baseInnerAngle, baseOuterAngle, baseDistance;
+    private transient float baseInnerAngle, baseOuterAngle, baseDistance, baseFade;
     private transient float baseFogEnabled;
     private transient float baseFogDispersion, baseFogDensity, baseFogAnisotropy;
     private transient float baseShadowEnabled;
@@ -73,6 +73,7 @@ public class LightAnimation {
         baseInnerAngle   = light.angle;
         baseOuterAngle   = light.soft;
         baseDistance     = light.distance;
+        baseFade         = light.fade;
         baseFogEnabled    = light.fogEnabled ? 1f : 0f;
         baseFogDispersion = light.beamStrength;
         baseFogDensity   = light.vlDensity;
@@ -148,6 +149,7 @@ public class LightAnimation {
                     case "angle"           -> light.angle           = Math.max(1f, val);
                     case "soft"            -> light.soft            = Math.max(0f, val);
                     case "distance"        -> light.distance        = Math.max(0f, val);
+                    case "fade"            -> light.fade            = clamp01(val);
                     case "fogEnabled"      -> light.fogEnabled      = val >= 0.5f;
                     case "beamStrength"    -> light.beamStrength    = Math.max(0f, val);
                     case "vlDensity"       -> light.vlDensity       = Math.max(0f, val);
@@ -190,6 +192,7 @@ public class LightAnimation {
             case "angle"           -> baseInnerAngle;
             case "soft"            -> baseOuterAngle;
             case "distance"        -> baseDistance;
+            case "fade"            -> baseFade;
             case "fogEnabled"      -> baseFogEnabled;
             case "beamStrength"    -> baseFogDispersion;
             case "vlDensity"       -> baseFogDensity;
@@ -224,11 +227,11 @@ public class LightAnimation {
     public void synchronizeTracks(LightKind kind, LightEffectsProfile profile) {
         List<String> fixedProps = new ArrayList<>();
         if (kind == LightKind.SPOT) {
-            fixedProps.addAll(List.of("transform", "rotation", "color", "intensity", "angle", "soft", "distance", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
+            fixedProps.addAll(List.of("transform", "rotation", "color", "intensity", "angle", "soft", "distance", "fade", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
         } else if (kind == LightKind.AREA) {
             fixedProps.addAll(List.of("transform", "rotation", "color", "intensity", "distance", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
         } else {
-            fixedProps.addAll(List.of("transform", "color", "intensity", "radius", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
+            fixedProps.addAll(List.of("transform", "color", "intensity", "radius", "fade", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
         }
         fixedProps.add("flareStrength");
         if (profile != null && profile.customVl) {

@@ -10,7 +10,6 @@ import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIElement;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
-import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.panels.editor.EditorDockResizeController;
 import elgatopro300.irlcal.ui.panels.editor.EditorLightShortcuts;
 import elgatopro300.irlcal.ui.panels.editor.EditorSettingsPopup;
@@ -43,7 +42,7 @@ public class UIEditorPanel extends UIElement
     public boolean showPatcherPopup;
     public boolean searchFocused;
 
-    private UIElement activeSettingsPanel;
+    private LightInspectorPanel activeSettingsPanel;
     private AnimationEditorPanel timelinePanel;
     private LightInstance lastSelected;
 
@@ -71,7 +70,7 @@ public class UIEditorPanel extends UIElement
 
     public void rebuildSettings()
     {
-        UITrackpad.activeEditingTrackpad = null;
+        this.session.trackpads.clear();
 
         LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
 
@@ -82,7 +81,7 @@ public class UIEditorPanel extends UIElement
         }
         else
         {
-            this.activeSettingsPanel = new LightInspectorPanel(selected, () -> {});
+            this.activeSettingsPanel = new LightInspectorPanel(selected, this.session, () -> {});
             this.timelinePanel = new AnimationEditorPanel(selected, () -> {});
         }
 
@@ -210,9 +209,24 @@ public class UIEditorPanel extends UIElement
         this.statusBar.renderStatusBar(ctx, this.session, this.w, botY);
     }
 
+    /** True while the keys go to the interface, so they do not move the camera nor the gizmo. */
+    public boolean isUsingKeys()
+    {
+        return this.showSettingsPopup
+            || this.showPatcherPopup
+            || this.searchFocused
+            || this.session.trackpads.isActive()
+            || this.isTypingInPanel();
+    }
+
     @Override
     public boolean scroll(int mx, int my, double amount)
     {
+        if (this.session.trackpads.scroll(amount))
+        {
+            return true;
+        }
+
         if (this.showPatcherPopup)
         {
             if (this.patcherPanel != null)
@@ -273,9 +287,9 @@ public class UIEditorPanel extends UIElement
             return true;
         }
 
-        if (UITrackpad.activeEditingTrackpad != null && !UITrackpad.activeEditingTrackpad.isHovered(mx, my))
+        if (this.session.trackpads.mouseClicked(mx, my, btn))
         {
-            UITrackpad.activeEditingTrackpad.commitEdit();
+            return true;
         }
 
         int leftPanelW = this.dockResize.effectiveLeftW(this.session);
@@ -388,6 +402,11 @@ public class UIEditorPanel extends UIElement
     @Override
     public boolean mouseReleased(int mx, int my, int btn)
     {
+        if (this.session.trackpads.mouseReleased(btn))
+        {
+            return true;
+        }
+
         if (this.showPatcherPopup)
         {
             return true;
@@ -421,6 +440,11 @@ public class UIEditorPanel extends UIElement
     @Override
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
     {
+        if (this.session.trackpads.mouseDragged(mx, btn))
+        {
+            return true;
+        }
+
         if (this.dockResize.handleBorderDrag(this.session, mx, my, btn, this.w, this.h, this::rebuildSettings))
         {
             return true;
@@ -460,6 +484,17 @@ public class UIEditorPanel extends UIElement
             }
 
             return true;
+        }
+
+        if (this.session.trackpads.keyPressed(keyCode))
+        {
+            return true;
+        }
+
+        if (!this.settingsPopup.isVisible() && this.isTypingInPanel())
+        {
+            return this.activeSettingsPanel.keyPressed(keyCode, scanCode, modifiers)
+                || this.timelinePanel.keyPressed(keyCode, scanCode, modifiers);
         }
 
         boolean ctrl = CalPlatform.hasControlDown();
@@ -530,6 +565,11 @@ public class UIEditorPanel extends UIElement
             return true;
         }
 
+        if (this.session.trackpads.charTyped(chr))
+        {
+            return true;
+        }
+
         if (this.settingsPopup.isVisible())
         {
             return this.settingsPopup.charTyped(chr, modifiers);
@@ -574,6 +614,12 @@ public class UIEditorPanel extends UIElement
         {
             this.timelinePanel.resize(px + leftPanelW, py + ph - EditorStatusBar.HEIGHT - timelineH, pw - leftPanelW - rightPanelW, timelineH);
         }
+    }
+
+    private boolean isTypingInPanel()
+    {
+        return this.activeSettingsPanel != null && this.activeSettingsPanel.isTyping()
+            || this.timelinePanel != null && this.timelinePanel.isTyping();
     }
 
     private void openPatcherPopup()

@@ -27,6 +27,8 @@ public class LightInstanceDto
     public float innerAngle;
     public float outerAngle;
     public float distance;
+    public float fade;
+    public boolean softCone;
     public boolean visible;
     public boolean fogEnabled;
     public float fogDispersion;
@@ -87,6 +89,8 @@ public class LightInstanceDto
         this.innerAngle = light.angle;
         this.outerAngle = light.soft;
         this.distance = light.distance;
+        this.fade = light.fade;
+        this.softCone = light.softCone;
         this.visible = light.visible;
         this.fogEnabled = light.fogEnabled;
         this.fogDispersion = light.beamStrength;

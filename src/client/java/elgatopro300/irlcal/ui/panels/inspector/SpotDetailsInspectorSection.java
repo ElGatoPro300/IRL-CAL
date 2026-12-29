@@ -2,32 +2,25 @@ package elgatopro300.irlcal.ui.panels.inspector;
 
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
-import elgatopro300.irlcal.manager.UndoManager;
-import elgatopro300.irlcal.math.LightOrientationMath;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.elements.UISwitch;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.Vec3d;
-
-import java.util.Locale;
-
 /**
- * Collapsible point-specific (radius), spot-specific (rotation, cone, distance, aim look) or
- * area-specific (rotation, rectangle, distance, aim look) inspector section.
+ * Collapsible point-specific (radius, fade), spot-specific (cone, distance, fade) or area-specific
+ * (rectangle, distance) inspector section.
  */
 public class SpotDetailsInspectorSection
 {
     private final LightInstance light;
     private final Runnable onUpdate;
-    private final UITrackpad trackRX;
-    private final UITrackpad trackRY;
-    private final UITrackpad trackRZ;
     private final UITrackpad trackRadius;
     private final UITrackpad trackAngle;
     private final UITrackpad trackSoft;
     private final UITrackpad trackDistance;
+    private final UITrackpad trackFade;
+    private final UISwitch softConeSwitch;
     private final AreaShapeControls areaControls;
 
     private boolean expanded = true;
@@ -38,23 +31,7 @@ public class SpotDetailsInspectorSection
         this.light = light;
         this.onUpdate = onUpdate;
 
-        this.trackRX = new UITrackpad("RX", light.rx, -360000F, 360000F, val ->
-        {
-            this.light.rx = val;
-            this.syncDirectionFromEuler();
-        });
-        this.trackRY = new UITrackpad("RY", light.ry, -360000F, 360000F, val ->
-        {
-            this.light.ry = val;
-            this.syncDirectionFromEuler();
-        });
-        this.trackRZ = new UITrackpad("RZ", light.rz, -360000F, 360000F, val ->
-        {
-            this.light.rz = val;
-            this.syncDirectionFromEuler();
-        });
-
-        this.trackRadius = new UITrackpad(UIKeys.PROP_RADIUS, light.radius, 0.1F, 64F, val ->
+        this.trackRadius = new UITrackpad(UIKeys.PROP_RADIUS, light.radius, 0.1F, 128F, val ->
         {
             this.light.radius = val;
             this.notifyUpdate();
@@ -78,25 +55,34 @@ public class SpotDetailsInspectorSection
             this.notifyUpdate();
         }).setArrowStep(1F);
 
+        this.trackFade = new UITrackpad(UIKeys.PROP_FADE, light.fade, 0F, 1F, val ->
+        {
+            this.light.fade = val;
+            this.notifyUpdate();
+        });
+
+        this.softConeSwitch = new UISwitch(UIKeys.PROP_SOFT_CONE, light.softCone, val ->
+        {
+            this.light.softCone = val;
+            this.notifyUpdate();
+        });
+
         this.areaControls = new AreaShapeControls(light, this::notifyUpdate);
     }
 
-    /**
-     * Full body height for the light's kind, used by the panel's click layout.
-     */
-    public float getExpectedHeight()
+    public float getOccupiedHeight()
     {
-        return (InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP) * this.bodyRows();
+        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
     }
 
     private int bodyRows()
     {
         if (this.light.isArea())
         {
-            return 4 + AreaShapeControls.ROWS;
+            return 1 + AreaShapeControls.ROWS;
         }
 
-        return this.light.isSpot() ? 6 : 1;
+        return this.light.isSpot() ? 5 : 2;
     }
 
     public int render(UIContext ctx, int x, int currentY, int w)
@@ -150,151 +136,63 @@ public class SpotDetailsInspectorSection
             return false;
         }
 
-        int drawY = currentY + InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-
         if (!this.light.isDirectional())
         {
-            return this.trackRadius.mouseClicked(mx, my, btn);
+            return this.trackRadius.mouseClicked(mx, my, btn) || this.trackFade.mouseClicked(mx, my, btn);
         }
 
-        boolean shapeHit = this.light.isArea()
-            ? this.areaControls.mouseClicked(mx, my, btn)
-            : this.trackAngle.mouseClicked(mx, my, btn) || this.trackSoft.mouseClicked(mx, my, btn);
-
-        if (shapeHit
-            || this.trackRX.mouseClicked(mx, my, btn)
-            || this.trackRY.mouseClicked(mx, my, btn)
-            || this.trackRZ.mouseClicked(mx, my, btn)
-            || this.trackDistance.mouseClicked(mx, my, btn))
+        if (this.trackDistance.mouseClicked(mx, my, btn))
         {
             return true;
         }
 
-        /* The aim button is the last row */
-        drawY += rowStep * (this.bodyRows() - 1);
-
-        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, drawY, w))
+        if (this.light.isArea())
         {
-            this.aimAlongCameraLook();
-            return true;
+            return this.areaControls.mouseClicked(mx, my, btn);
         }
 
-        return false;
-    }
-
-    public boolean mouseReleased(int mx, int my, int btn)
-    {
-        return this.trackRX.mouseReleased(mx, my, btn)
-            || this.trackRY.mouseReleased(mx, my, btn)
-            || this.trackRZ.mouseReleased(mx, my, btn)
-            || this.trackRadius.mouseReleased(mx, my, btn)
-            || this.trackAngle.mouseReleased(mx, my, btn)
-            || this.trackSoft.mouseReleased(mx, my, btn)
-            || this.trackDistance.mouseReleased(mx, my, btn)
-            || this.areaControls.mouseReleased(mx, my, btn);
-    }
-
-    public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
-    {
-        return this.trackRX.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackRY.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackRZ.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackRadius.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackAngle.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackSoft.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackDistance.mouseDragged(mx, my, btn, dx, dy)
-            || this.areaControls.mouseDragged(mx, my, btn, dx, dy);
+        return this.trackAngle.mouseClicked(mx, my, btn)
+            || this.trackSoft.mouseClicked(mx, my, btn)
+            || this.softConeSwitch.mouseClicked(mx, my, btn)
+            || this.trackFade.mouseClicked(mx, my, btn);
     }
 
     private void renderBody(UIContext ctx, int x, int currentY, int w, int rowStep)
     {
+        int drawY = currentY;
+
         if (!this.light.isDirectional())
         {
-            this.trackRadius.resize(x + 10, currentY, w - 20, InspectorUiHelper.ELEMENT_H);
-            this.trackRadius.setValue(this.light.radius);
-            this.trackRadius.render(ctx);
+            this.renderTrack(ctx, this.trackRadius, this.light.radius, x, drawY, w);
+            this.renderTrack(ctx, this.trackFade, this.light.fade, x, drawY + rowStep, w);
             return;
         }
-
-        int iconW = 16;
-        int startX = x + 10 + iconW + 4;
-        int colW = (w - 20 - iconW - 8) / 3;
-
-        ctx.batcher.icon(Icons.REFRESH, x + 10, currentY, 0xFFFFFFFF);
-        this.trackRX.resize(startX, currentY, colW, InspectorUiHelper.ELEMENT_H);
-        this.trackRX.setValue(this.light.rx);
-        this.trackRX.render(ctx);
-
-        this.trackRY.resize(startX + colW + 2, currentY, colW, InspectorUiHelper.ELEMENT_H);
-        this.trackRY.setValue(this.light.ry);
-        this.trackRY.render(ctx);
-
-        this.trackRZ.resize(startX + (colW + 2) * 2, currentY, colW, InspectorUiHelper.ELEMENT_H);
-        this.trackRZ.setValue(this.light.rz);
-        this.trackRZ.render(ctx);
-
-        int drawY = currentY + rowStep;
 
         if (this.light.isArea())
         {
             drawY = this.areaControls.render(ctx, x, drawY, w, rowStep);
-        }
-        else
-        {
-            this.trackAngle.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-            this.trackAngle.setValue(this.light.angle);
-            this.trackAngle.render(ctx);
-            drawY += rowStep;
-
-            this.trackSoft.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-            this.trackSoft.setValue(this.light.soft);
-            this.trackSoft.render(ctx);
-            drawY += rowStep;
-        }
-
-        this.trackDistance.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-        this.trackDistance.setValue(this.light.distance);
-        this.trackDistance.render(ctx);
-        drawY += rowStep;
-
-        String dirText = String.format(
-            Locale.ROOT,
-            UIKeys.PROP_DIRECTION.get(),
-            fmt(this.light.dx),
-            fmt(this.light.dy),
-            fmt(this.light.dz)
-        );
-
-        ctx.batcher.text(dirText, x + 10, drawY + 4, 0xFF888888);
-        drawY += rowStep;
-
-        InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, UIKeys.PROP_AIM_LOOK.get());
-    }
-
-    private void syncDirectionFromEuler()
-    {
-        LightOrientationMath.applyEulerToSpotDirection(this.light);
-        this.notifyUpdate();
-    }
-
-    private void aimAlongCameraLook()
-    {
-        MinecraftClient mc = MinecraftClient.getInstance();
-
-        if (mc.player == null)
-        {
+            this.renderTrack(ctx, this.trackDistance, this.light.distance, x, drawY, w);
             return;
         }
 
-        UndoManager.pushState();
-        Vec3d look = mc.player.getRotationVector();
+        this.renderTrack(ctx, this.trackAngle, this.light.angle, x, drawY, w);
+        drawY += rowStep;
+        this.renderTrack(ctx, this.trackSoft, this.light.soft, x, drawY, w);
+        drawY += rowStep;
+        this.softConeSwitch.setValue(this.light.softCone);
+        this.softConeSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
+        this.softConeSwitch.render(ctx);
+        drawY += rowStep;
+        this.renderTrack(ctx, this.trackDistance, this.light.distance, x, drawY, w);
+        drawY += rowStep;
+        this.renderTrack(ctx, this.trackFade, this.light.fade, x, drawY, w);
+    }
 
-        this.light.dx = (float) look.x;
-        this.light.dy = (float) look.y;
-        this.light.dz = (float) look.z;
-        LightOrientationMath.updateEulerFromDirection(this.light, true, true, true);
-        this.notifyUpdate();
+    private void renderTrack(UIContext ctx, UITrackpad track, float value, int x, int y, int w)
+    {
+        track.resize(x + 10, y, w - 20, InspectorUiHelper.ELEMENT_H);
+        track.setValue(value);
+        track.render(ctx);
     }
 
     private void notifyUpdate()
@@ -303,10 +201,5 @@ public class SpotDetailsInspectorSection
         {
             this.onUpdate.run();
         }
-    }
-
-    private static String fmt(float v)
-    {
-        return String.format(Locale.ROOT, "%.2f", v);
     }
 }

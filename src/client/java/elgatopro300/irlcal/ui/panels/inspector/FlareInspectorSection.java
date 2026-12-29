@@ -126,16 +126,6 @@ public class FlareInspectorSection
         return this.trackStrength.mouseClicked(mx, my, btn) || this.trackScale.mouseClicked(mx, my, btn);
     }
 
-    public boolean mouseReleased(int mx, int my, int btn)
-    {
-        return this.trackStrength.mouseReleased(mx, my, btn) || this.trackScale.mouseReleased(mx, my, btn);
-    }
-
-    public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
-    {
-        return this.trackStrength.mouseDragged(mx, my, btn, dx, dy) || this.trackScale.mouseDragged(mx, my, btn, dx, dy);
-    }
-
     private void renderBody(UIContext ctx, int x, int currentY, int w, int rowStep)
     {
         int drawY = currentY;

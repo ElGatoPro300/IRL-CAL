@@ -5,7 +5,6 @@ import elgatopro300.irlcal.light.LightBackendGate;
 import elgatopro300.irlcal.light.LightFramePipeline;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.panels.UIEditorPanel;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
@@ -30,7 +29,7 @@ public class EditorScreen extends UIScreen
 
     public EditorScreen(EditorSessionState sessionState)
     {
-        super(new UIEditorPanel(sessionState));
+        super(new UIEditorPanel(sessionState), sessionState.trackpads);
         this.sessionState = sessionState;
     }
 
@@ -85,10 +84,7 @@ public class EditorScreen extends UIScreen
         }
 
         if (this.root instanceof UIEditorPanel panel
-            && !panel.showSettingsPopup
-            && !panel.showPatcherPopup
-            && !panel.searchFocused
-            && UITrackpad.activeEditingTrackpad == null
+            && !panel.isUsingKeys()
             && LightGizmo.INSTANCE.onKeyPressed(keyCode, modifiers, this.lastMouseX, this.lastMouseY))
         {
             return true;
@@ -253,16 +249,7 @@ public class EditorScreen extends UIScreen
         mc.player.setVelocity(0D, 0D, 0D);
         mc.player.noClip = true;
 
-        boolean settingsOpen = false;
-        boolean searchFocused = false;
-
-        if (this.root instanceof UIEditorPanel panel)
-        {
-            settingsOpen = panel.showSettingsPopup;
-            searchFocused = panel.searchFocused;
-        }
-
-        if (settingsOpen || searchFocused || LightGizmo.INSTANCE.isDragging())
+        if (this.root instanceof UIEditorPanel panel && panel.isUsingKeys() || LightGizmo.INSTANCE.isDragging())
         {
             return;
         }

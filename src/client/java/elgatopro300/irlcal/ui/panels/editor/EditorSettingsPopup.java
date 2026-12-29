@@ -14,7 +14,6 @@ import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.animation.Easing;
 import elgatopro300.irlcal.ui.animation.UIAnimation;
 import elgatopro300.irlcal.ui.animation.UIAnimations;
-import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.input.KeyNameHelper;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
@@ -313,11 +312,6 @@ public class EditorSettingsPopup
             return true;
         }
 
-        if (UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleKeyPressed(keyCode, 0, 0))
-        {
-            return true;
-        }
-
         if (keyCode == CalInputKeys.KEY_ESCAPE)
         {
             if (this.appearanceTab.hasActivePopover())
@@ -353,7 +347,7 @@ public class EditorSettingsPopup
             return true;
         }
 
-        return UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers);
+        return false;
     }
 
     private void renderWindowShell(UIContext ctx, int pX, int pY, int sideX, int sideY, int sideH, int paneX, int paneW)

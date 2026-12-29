@@ -3,497 +3,399 @@ package elgatopro300.irlcal.ui.elements;
 import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.EditorSettings;
 import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIElement;
 import elgatopro300.irlcal.ui.UITheme;
-import elgatopro300.irlcal.ui.animation.Easing;
-import elgatopro300.irlcal.ui.animation.UIAnimation;
+import elgatopro300.irlcal.ui.elements.trackpad.TrackpadEditor;
+import elgatopro300.irlcal.ui.elements.trackpad.TrackpadFocus;
+import elgatopro300.irlcal.ui.elements.trackpad.TrackpadLayout;
+import elgatopro300.irlcal.ui.elements.trackpad.TrackpadRenderer;
+import elgatopro300.irlcal.ui.elements.trackpad.TrackpadScale;
 
 import java.util.function.Consumer;
 
-public class UITrackpad extends UIElement {
-    public static UITrackpad activeEditingTrackpad = null;
-    private float value;
-    private float min;
-    private float max;
-    private float step = 0.05f;
-    private float arrowStep = 0.05f;
-    private boolean dragging = false;
-    private boolean hasDragged = false;
-    private int dragStartX;
-    private float dragStartVal;
+/**
+ * Number field with the controls of the trackpads of BBS CML: drag it (Shift faster, Alt slower, Ctrl by steps,
+ * the wheel changes the speed, right click or Escape cancels), click it to type a number or a sum, Ctrl + click
+ * rounds it and the middle button changes its sign.
+ */
+public class UITrackpad extends UIElement
+{
+    private static final int BUTTON_LEFT = 0;
+    private static final int BUTTON_MIDDLE = 2;
+    private static final int DEAD_ZONE = 3;
+    private static final int SCREEN_BORDER = 5;
+    private static final int WRAP_PADDING = 10;
+
+    private final TrackpadScale scale;
+    private final TrackpadRenderer renderer = new TrackpadRenderer();
+    /** The one of the editor, taken from the context when drawn. */
+    private TrackpadFocus focus = new TrackpadFocus((key) -> false);
+    private TrackpadEditor editor;
     private Consumer<Float> onChange;
     private IKey labelKey;
     private String rawLabel;
-    private String editBuffer = "";
-    private int cursorIdx = 0;
-    private final UIAnimation valueHoverAnim = new UIAnimation(120F, Easing.EASE_OUT_CUBIC);
-    private final UIAnimation leftBtnHoverAnim = new UIAnimation(120F, Easing.EASE_OUT_CUBIC);
-    private final UIAnimation rightBtnHoverAnim = new UIAnimation(120F, Easing.EASE_OUT_CUBIC);
-    private float hoverAnim = 0F;
-    private float leftHoverAnim = 0F;
-    private float rightHoverAnim = 0F;
+    private float value;
+    private boolean undo = true;
 
-    public UITrackpad(IKey labelKey, float initial, float min, float max, Consumer<Float> onChange) {
+    private double pressX;
+    private double lastX;
+    private double dragValue;
+    private float valueBeforeDrag;
+    private boolean moved;
+    private boolean wrapped;
+    private boolean changedByDrag;
+
+    public UITrackpad(IKey labelKey, float initial, float min, float max, Consumer<Float> onChange)
+    {
+        this.scale = new TrackpadScale(min, max);
+        this.labelKey = labelKey;
+        this.value = initial;
+        this.onChange = onChange;
+    }
+
+    public UITrackpad(String label, float initial, float min, float max, Consumer<Float> onChange)
+    {
+        this.scale = new TrackpadScale(min, max);
+        this.rawLabel = label;
+        this.value = initial;
+        this.onChange = onChange;
+        this.useAxisSteps();
+    }
+
+    public String getLabel()
+    {
+        return this.labelKey != null ? this.labelKey.get() : (this.rawLabel != null ? this.rawLabel : "");
+    }
+
+    public void updateConfig(IKey labelKey, float min, float max)
+    {
         this.labelKey = labelKey;
         this.rawLabel = null;
-        this.value = initial;
-        this.min = min;
-        this.max = max;
-        this.onChange = onChange;
-        configureArrowStep(getLabel());
+        this.scale.setLimits(min, max);
     }
 
-    public UITrackpad(String label, float initial, float min, float max, Consumer<Float> onChange) {
+    public void updateConfig(String label, float min, float max)
+    {
         this.rawLabel = label;
         this.labelKey = null;
-        this.value = initial;
-        this.min = min;
-        this.max = max;
-        this.onChange = onChange;
-        configureArrowStep(label);
+        this.scale.setLimits(min, max);
+        this.useAxisSteps();
     }
 
-    public String getLabel() {
-        return labelKey != null ? labelKey.get() : (rawLabel != null ? rawLabel : "");
-    }
-
-    private void configureArrowStep(String label) {
-        boolean isTranslation = label.equals("X") || label.equals("Y") || label.equals("Z");
-        boolean isRotation = label.equals("RX") || label.equals("RY") || label.equals("RZ");
-        if (isTranslation) {
-            this.arrowStep = 1.0f;
-        } else if (isRotation) {
-            this.arrowStep = 15.0f;
-        } else if (label.toLowerCase().contains("ángulo") || label.toLowerCase().contains("angle") ||
-                   label.toLowerCase().contains("distancia") || label.toLowerCase().contains("distance") ||
-                   label.toLowerCase().contains("radius") || label.toLowerCase().contains("radio")) {
-            this.arrowStep = 1.0f;
-        } else {
-            this.arrowStep = 0.05f;
-        }
-    }
-
-    public void updateConfig(IKey labelKey, float min, float max) {
-        this.labelKey = labelKey;
-        this.rawLabel = null;
-        this.min = min;
-        this.max = max;
-        configureArrowStep(getLabel());
-    }
-
-    public void updateConfig(String label, float min, float max) {
-        this.rawLabel = label;
-        this.labelKey = null;
-        this.min = min;
-        this.max = max;
-        configureArrowStep(label);
-    }
-
-    public void setOnChange(Consumer<Float> onChange) {
+    public void setOnChange(Consumer<Float> onChange)
+    {
         this.onChange = onChange;
     }
 
-    public UITrackpad setArrowStep(float val) {
-        this.arrowStep = val;
+    public UITrackpad setArrowStep(float step)
+    {
+        this.scale.setIncrement(step);
+
         return this;
     }
 
-    public void setValue(float val) {
-        this.value = Math.max(min, Math.min(max, val));
+    /** For a time: whole ticks, or seconds. */
+    public UITrackpad setTimeSteps(boolean ticks)
+    {
+        this.scale.setSteps(ticks ? 0.25D : 0.01D, ticks ? 1D : 0.1D);
+        this.scale.setWhole(ticks);
+
+        return this;
     }
 
-    public float getValue() {
+    /** For the values that are not of a light, as the undo history only has the lights. */
+    public UITrackpad disableUndo()
+    {
+        this.undo = false;
+
+        return this;
+    }
+
+    public void setValue(float value)
+    {
+        this.value = (float) this.scale.clamp(value);
+    }
+
+    public float getValue()
+    {
         return this.value;
     }
 
     @Override
-    public void render(UIContext ctx) {
-        String label = getLabel();
-        boolean isTranslation = label.equals("X") || label.equals("Y") || label.equals("Z");
-        boolean isRotation = label.equals("RX") || label.equals("RY") || label.equals("RZ");
-        boolean isBadge = isTranslation || isRotation || label.isEmpty();
+    public void render(UIContext ctx)
+    {
+        this.focus = ctx.trackpads;
+        this.focus.addVisible(this);
 
-        int btnY = y;
-        int btnH = h;
+        boolean dragging = this.focus.isDragging(this);
+        String number = TrackpadScale.format(this.value);
 
-        if (isBadge) {
-            // Layout 1: Arrows on the sides (left/right edges), value in the middle
-            int leftBtnX = x;
-            int rightBtnX = x + w - 12;
-            int mainX = x + 12;
-            int mainW = w - 24;
-
-            boolean hoverLeft = ctx.mouseX >= leftBtnX && ctx.mouseX < leftBtnX + 12 && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
-            boolean hoverRight = ctx.mouseX >= rightBtnX && ctx.mouseX < rightBtnX + 12 && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
-            boolean hoverValue = ctx.mouseX >= mainX && ctx.mouseX < mainX + mainW && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
-
-            /* Animate states using BBS CML 3.0 UIAnimation */
-            boolean activeValue = (activeEditingTrackpad == this) || dragging || hoverValue;
-            this.valueHoverAnim.setForward(activeValue);
-            this.leftBtnHoverAnim.setForward(hoverLeft);
-            this.rightBtnHoverAnim.setForward(hoverRight);
-            this.hoverAnim = this.valueHoverAnim.update();
-            this.leftHoverAnim = this.leftBtnHoverAnim.update();
-            this.rightHoverAnim = this.rightBtnHoverAnim.update();
-
-            int targetBg = (activeEditingTrackpad == this) ? UITheme.surfaceRecessed() : (dragging ? UITheme.surfaceLight() : UITheme.surfaceRaised());
-            int bg = UITheme.interpolateColor(UITheme.surfaceDark(), targetBg, hoverAnim);
-
-            int targetBorder = (activeEditingTrackpad == this) ? UITheme.primaryColor() : UITheme.outlineRaised();
-            int border = UITheme.interpolateColor(UITheme.outlineControl(), targetBorder, hoverAnim);
-
-            /* Draw integrated trackpad background */
-            ctx.batcher.box(x, y, x + w, y + h, UITheme.surfaceDark());
-
-            // Highlight the value box area with interpolated bg
-            ctx.batcher.box(mainX, y, mainX + mainW, y + h, bg);
-
-            // Draw a single cohesive border around the entire widget
-            ctx.batcher.outline(x, y, x + w, y + h, border, 1);
-
-            // Draw color-coded numerical value directly
-            int textColor = UITheme.TEXT_PRIMARY;
-            if (label.contains("X")) textColor = 0xFFFF5252;
-            else if (label.contains("Y")) textColor = 0xFF59D940;
-            else if (label.contains("Z")) textColor = 0xFF409EFF;
-
-            String valStr;
-            if (activeEditingTrackpad == this) {
-                valStr = editBuffer;
-            } else {
-                boolean ticksMode = EditorSettings.INSTANCE.durationMode == null || EditorSettings.INSTANCE.durationMode.equals("ticks");
-
-                if (label.isEmpty() && ticksMode) {
-                    valStr = String.format("%.0f", value);
-                } else {
-                    valStr = String.format("%.2f", value);
-                }
-            }
-
-            int textW = CalPlatform.textWidth(valStr);
-            int drawX = mainX + (mainW - textW) / 2;
-            ctx.batcher.text(valStr, drawX, y + (h - 8) / 2, textColor);
-
-            // Draw separate blinking cursor line!
-            if (activeEditingTrackpad == this && System.currentTimeMillis() / 500 % 2 == 0) {
-                int subW = CalPlatform.textWidth(editBuffer.substring(0, cursorIdx));
-                int cursorX = drawX + subW;
-                int cursorY = y + (h - 10) / 2;
-                ctx.batcher.box(cursorX, cursorY, cursorX + 1, cursorY + 10, 0xFFFFFFFF);
-            }
-
-            /* Draw subtle CML background for chevron buttons */
-            int leftBtnBg = UITheme.interpolateColor(UITheme.surfaceRaised(), UITheme.surfaceLight(), leftHoverAnim);
-            int rightBtnBg = UITheme.interpolateColor(UITheme.surfaceRaised(), UITheme.surfaceLight(), rightHoverAnim);
-
-            ctx.batcher.box(leftBtnX + 1, btnY + 1, leftBtnX + 11, btnY + btnH - 1, leftBtnBg);
-            ctx.batcher.box(rightBtnX + 1, btnY + 1, rightBtnX + 11, btnY + btnH - 1, rightBtnBg);
-
-            /* Draw vertical dividers separating the buttons from the main area */
-            ctx.batcher.box(leftBtnX + 11, btnY + 1, leftBtnX + 12, btnY + btnH - 1, UITheme.outlineControl());
-            ctx.batcher.box(rightBtnX, btnY + 1, rightBtnX + 1, btnY + btnH - 1, UITheme.outlineControl());
-
-            // Draw beautiful BBS chevrons on the sides
-            int mColor = UITheme.interpolateColor(0x80FFFFFF, 0xFFFFFFFF, leftHoverAnim);
-            int pColor = UITheme.interpolateColor(0x80FFFFFF, 0xFFFFFFFF, rightHoverAnim);
-
-            drawChevron(ctx, leftBtnX + 6, btnY + btnH / 2, true, mColor);
-            drawChevron(ctx, rightBtnX + 6, btnY + btnH / 2, false, pColor);
-        } else {
-            // Layout 2: Arrows grouped on the right side, label + value on the left
-            int leftBtnX = x + w - 24;
-            int rightBtnX = x + w - 12;
-            int mainX = x;
-            int mainW = w - 24;
-
-            boolean hoverLeft = ctx.mouseX >= leftBtnX && ctx.mouseX < rightBtnX && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
-            boolean hoverRight = ctx.mouseX >= rightBtnX && ctx.mouseX < x + w && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
-            boolean hoverValue = ctx.mouseX >= mainX && ctx.mouseX < mainX + mainW && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
-
-            /* Animate states using BBS CML 3.0 UIAnimation */
-            boolean activeValue = (activeEditingTrackpad == this) || dragging || hoverValue;
-            this.valueHoverAnim.setForward(activeValue);
-            this.leftBtnHoverAnim.setForward(hoverLeft);
-            this.rightBtnHoverAnim.setForward(hoverRight);
-            this.hoverAnim = this.valueHoverAnim.update();
-            this.leftHoverAnim = this.leftBtnHoverAnim.update();
-            this.rightHoverAnim = this.rightBtnHoverAnim.update();
-
-            int targetBg = (activeEditingTrackpad == this) ? UITheme.surfaceRecessed() : (dragging ? UITheme.surfaceLight() : UITheme.surfaceRaised());
-            int bg = UITheme.interpolateColor(UITheme.surfaceDark(), targetBg, hoverAnim);
-
-            int targetBorder = (activeEditingTrackpad == this) ? UITheme.primaryColor() : UITheme.outlineRaised();
-            int border = UITheme.interpolateColor(UITheme.outlineControl(), targetBorder, hoverAnim);
-
-            /* Draw integrated trackpad background */
-            ctx.batcher.box(x, y, x + w, y + h, UITheme.surfaceDark());
-
-            // Highlight the value box area with interpolated bg
-            ctx.batcher.box(mainX, y, mainX + mainW, y + h, bg);
-
-            // Draw a single cohesive border around the entire widget
-            ctx.batcher.outline(x, y, x + w, y + h, border, 1);
-
-            // Draw standard label and numerical value
-            String text;
-            if (activeEditingTrackpad == this) {
-                text = label + ": " + editBuffer;
-            } else {
-                text = label + ": " + String.format("%.2f", value);
-            }
-            ctx.batcher.text(text, x + 6, y + (h - 8) / 2, UITheme.TEXT_PRIMARY);
-
-            // Draw separate blinking cursor line!
-            if (activeEditingTrackpad == this && System.currentTimeMillis() / 500 % 2 == 0) {
-                String prefix = label + ": ";
-                int prefW = CalPlatform.textWidth(prefix);
-                int subW = CalPlatform.textWidth(editBuffer.substring(0, cursorIdx));
-                int cursorX = x + 6 + prefW + subW;
-                int cursorY = y + (h - 10) / 2;
-                ctx.batcher.box(cursorX, cursorY, cursorX + 1, cursorY + 10, 0xFFFFFFFF);
-            }
-
-            // Draw subtle CML background for chevron buttons
-            int leftBtnBg = UITheme.interpolateColor(UITheme.SURFACE_RAISED, UITheme.SURFACE_LIGHT, leftHoverAnim);
-            int rightBtnBg = UITheme.interpolateColor(UITheme.SURFACE_RAISED, UITheme.SURFACE_LIGHT, rightHoverAnim);
-
-            ctx.batcher.box(leftBtnX + 1, btnY + 1, rightBtnX, btnY + btnH - 1, leftBtnBg);
-            ctx.batcher.box(rightBtnX, btnY + 1, x + w - 1, btnY + btnH - 1, rightBtnBg);
-
-            // Draw vertical divider separating the buttons from the main area
-            ctx.batcher.box(leftBtnX, btnY + 1, leftBtnX + 1, btnY + btnH - 1, UITheme.OUTLINE_CONTROL);
-
-            // Draw beautiful BBS chevrons grouped on the right
-            int mColor = UITheme.interpolateColor(0x80FFFFFF, 0xFFFFFFFF, leftHoverAnim);
-            int pColor = UITheme.interpolateColor(0x80FFFFFF, 0xFFFFFFFF, rightHoverAnim);
-
-            drawChevron(ctx, leftBtnX + 6, btnY + btnH / 2, true, mColor);
-            drawChevron(ctx, rightBtnX + 6, btnY + btnH / 2, false, pColor);
+        if (dragging && this.focus.getSpeed() != 1D)
+        {
+            number += " (x" + TrackpadScale.format(this.focus.getSpeed()) + ")";
         }
+
+        this.renderer.render(ctx, this.layout(), new TrackpadRenderer.TrackpadView(
+            this.getLabel(),
+            number,
+            this.textColor(),
+            this.scale.fill(this.value),
+            dragging,
+            this.focus.isEditing(this) ? this.editor : null
+        ));
     }
 
     @Override
-    public boolean mouseClicked(int mx, int my, int btn) {
-        String label = getLabel();
-        boolean isTranslation = label.equals("X") || label.equals("Y") || label.equals("Z");
-        boolean isRotation = label.equals("RX") || label.equals("RY") || label.equals("RZ");
-        boolean isBadge = isTranslation || isRotation || label.isEmpty();
+    public boolean mouseClicked(int mx, int my, int btn)
+    {
+        TrackpadLayout layout = this.layout();
 
-        if (isBadge) {
-            // Layout 1: Arrows on the sides (left/right edges)
-            int leftBtnX = x;
-            int rightBtnX = x + w - 12;
-            int mainX = x + 12;
-            int mainW = w - 24;
-
-            if (btn == 0 && mx >= leftBtnX && mx < leftBtnX + 12 && my >= y && my < y + h) {
-                if (activeEditingTrackpad != null) {
-                    activeEditingTrackpad.commitEdit();
-                }
-                UndoManager.pushState();
-                value = Math.max(min, Math.min(max, value - arrowStep));
-                if (onChange != null) {
-                    onChange.accept(value);
-                }
-                return true;
-            }
-
-            if (btn == 0 && mx >= rightBtnX && mx < rightBtnX + 12 && my >= y && my < y + h) {
-                if (activeEditingTrackpad != null) {
-                    activeEditingTrackpad.commitEdit();
-                }
-                UndoManager.pushState();
-                value = Math.max(min, Math.min(max, value + arrowStep));
-                if (onChange != null) {
-                    onChange.accept(value);
-                }
-                return true;
-            }
-
-            if (btn == 0 && mx >= mainX && mx < mainX + mainW && my >= y && my < y + h) {
-                if (activeEditingTrackpad != null && activeEditingTrackpad != this) {
-                    activeEditingTrackpad.commitEdit();
-                }
-                UndoManager.pushState();
-                dragging = true;
-                hasDragged = false;
-                dragStartX = mx;
-                dragStartVal = value;
-                return true;
-            }
-        } else {
-            // Layout 2: Arrows grouped on the right side
-            int leftBtnX = x + w - 24;
-            int rightBtnX = x + w - 12;
-            int mainX = x;
-            int mainW = w - 24;
-
-            if (btn == 0 && mx >= leftBtnX && mx < rightBtnX && my >= y && my < y + h) {
-                if (activeEditingTrackpad != null) {
-                    activeEditingTrackpad.commitEdit();
-                }
-                UndoManager.pushState();
-                value = Math.max(min, Math.min(max, value - arrowStep));
-                if (onChange != null) {
-                    onChange.accept(value);
-                }
-                return true;
-            }
-
-            if (btn == 0 && mx >= rightBtnX && mx < x + w && my >= y && my < y + h) {
-                if (activeEditingTrackpad != null) {
-                    activeEditingTrackpad.commitEdit();
-                }
-                UndoManager.pushState();
-                value = Math.max(min, Math.min(max, value + arrowStep));
-                if (onChange != null) {
-                    onChange.accept(value);
-                }
-                return true;
-            }
-
-            if (btn == 0 && mx >= mainX && mx < mainX + mainW && my >= y && my < y + h) {
-                if (activeEditingTrackpad != null && activeEditingTrackpad != this) {
-                    activeEditingTrackpad.commitEdit();
-                }
-                UndoManager.pushState();
-                dragging = true;
-                hasDragged = false;
-                dragStartX = mx;
-                dragStartVal = value;
-                return true;
-            }
+        if (!this.isHovered(mx, my))
+        {
+            return false;
         }
-        return false;
-    }
 
-    @Override
-    public boolean mouseReleased(int mx, int my, int btn) {
-        if (btn == 0 && dragging) {
-            dragging = false;
-            if (!hasDragged) {
-                // Click without dragging: activate editing mode
-                activeEditingTrackpad = this;
-                this.editBuffer = String.format("%.2f", value).replace(",", ".");
-                this.cursorIdx = this.editBuffer.length();
-            }
+        if (btn == BUTTON_MIDDLE)
+        {
+            this.focus.commit();
+            this.change(this.scale.clamp(-this.value));
+
             return true;
         }
-        return false;
-    }
 
-    @Override
-    public boolean mouseDragged(double mx, double my, int btn, double dx, double dy) {
-        if (btn == 0 && dragging) {
-            if (Math.abs(mx - dragStartX) > 1.5) {
-                hasDragged = true;
-            }
-            int scaledWidth = CalPlatform.scaledWidth();
-            double scaleFactor = CalPlatform.scaleFactor();
-
-            int border = 5;
-            int padding = 10;
-
-            if (mx <= border) {
-                // Wrap to the right side of the screen
-                int newMx = scaledWidth - padding;
-                CalPlatform.setCursorPos(newMx * scaleFactor, CalPlatform.mouseY());
-                dragStartX += (newMx - mx);
-                mx = newMx;
-            } else if (mx >= scaledWidth - border) {
-                // Wrap to the left side of the screen
-                int newMx = padding;
-                CalPlatform.setCursorPos(newMx * scaleFactor, CalPlatform.mouseY());
-                dragStartX += (newMx - mx);
-                mx = newMx;
-            }
-
-            float delta = (float)(mx - dragStartX) * step;
-            float newVal = Math.max(min, Math.min(max, dragStartVal + delta));
-            if (newVal != value) {
-                value = newVal;
-                if (onChange != null) {
-                    onChange.accept(value);
-                }
-            }
-            return true;
+        if (btn != BUTTON_LEFT)
+        {
+            return false;
         }
-        return false;
+
+        if (layout.isLess(mx, my) || layout.isMore(mx, my))
+        {
+            this.focus.commit();
+            this.change(this.scale.step(this.value, layout.isMore(mx, my) ? 1D : -1D, this.focus.getFactor()));
+        }
+        else if (this.focus.isEditing(this))
+        {
+            this.editor.selectAll();
+        }
+        else if (this.focus.isSnapping())
+        {
+            this.focus.commit();
+            this.change(this.scale.clamp(Math.rint(this.value)));
+        }
+        else
+        {
+            this.focus.startDragging(this);
+            this.pressX = mx;
+            this.lastX = mx;
+            this.dragValue = this.value;
+            this.valueBeforeDrag = this.value;
+            this.moved = false;
+            this.wrapped = false;
+            this.changedByDrag = false;
+        }
+
+        return true;
     }
 
-    public void commitEdit() {
-        if (activeEditingTrackpad == this) {
-            activeEditingTrackpad = null;
-            try {
-                float parsed = Float.parseFloat(editBuffer);
-                float newVal = Math.max(min, Math.min(max, parsed));
-                if (newVal != value) {
-                    UndoManager.pushState();
-                    value = newVal;
-                    if (onChange != null) {
-                        onChange.accept(value);
-                    }
-                }
-            } catch (NumberFormatException ignored) {}
+    /** Follows the cursor to {@code mx}; at a side of the screen the cursor goes on from the other one. */
+    public void dragTo(double mx)
+    {
+        if (!this.moved)
+        {
+            if (Math.abs(mx - this.pressX) < DEAD_ZONE)
+            {
+                return;
+            }
+
+            this.moved = true;
+            this.lastX = mx;
+        }
+
+        int width = CalPlatform.scaledWidth();
+        double pixels = mx - this.lastX;
+
+        /* An event from before the cursor was moved to the other side */
+        if (this.wrapped && Math.abs(pixels) > width / 2D)
+        {
+            return;
+        }
+
+        this.wrapped = false;
+        this.lastX = mx;
+        this.dragValue = this.scale.drag(this.dragValue, pixels, this.focus.getDragFactor());
+
+        double target = this.focus.isSnapping() ? this.scale.snap(this.dragValue) : this.scale.clamp(this.dragValue);
+
+        if ((float) target != this.value)
+        {
+            if (!this.changedByDrag)
+            {
+                this.changedByDrag = true;
+                this.pushUndo();
+            }
+
+            this.set(target);
+        }
+
+        if (mx <= SCREEN_BORDER || mx >= width - SCREEN_BORDER)
+        {
+            this.wrapped = true;
+            this.lastX = mx <= SCREEN_BORDER ? width - WRAP_PADDING : WRAP_PADDING;
+            CalPlatform.setCursorPos(this.lastX * CalPlatform.scaleFactor(), CalPlatform.mouseY());
         }
     }
 
-    public void cancelEdit() {
-        if (activeEditingTrackpad == this) {
-            activeEditingTrackpad = null;
+    /** A press that did not move is a click, which starts typing. */
+    public void endDrag()
+    {
+        if (!this.moved)
+        {
+            this.startEditing();
         }
     }
 
-    public boolean handleKeyPressed(int key, int scan, int action) {
-        if (activeEditingTrackpad != this) return false;
+    public void cancelDrag()
+    {
+        if (this.changedByDrag)
+        {
+            this.set(this.valueBeforeDrag);
 
-        if (key == CalInputKeys.KEY_LEFT) {
-            if (cursorIdx > 0) cursorIdx--;
-            return true;
-        } else if (key == CalInputKeys.KEY_RIGHT) {
-            if (cursorIdx < editBuffer.length()) cursorIdx++;
-            return true;
-        } else if (key == CalInputKeys.KEY_BACKSPACE) {
-            if (cursorIdx > 0) {
-                editBuffer = editBuffer.substring(0, cursorIdx - 1) + editBuffer.substring(cursorIdx);
-                cursorIdx--;
+            if (this.undo)
+            {
+                UndoManager.dropState();
             }
-            return true;
-        } else if (key == CalInputKeys.KEY_DELETE) {
-            if (cursorIdx < editBuffer.length()) {
-                editBuffer = editBuffer.substring(0, cursorIdx) + editBuffer.substring(cursorIdx + 1);
+        }
+    }
+
+    public void startEditing()
+    {
+        this.focus.edit(this);
+        this.editor = new TrackpadEditor(TrackpadScale.format(this.value));
+    }
+
+    /** Applies the typed number, if there is one. */
+    public void commitEdit()
+    {
+        double typed = this.editor.getResult();
+
+        this.focus.stopEditing();
+
+        if (!Double.isNaN(typed))
+        {
+            this.change(this.scale.clamp(typed));
+        }
+    }
+
+    public void typeCharacter(char character)
+    {
+        this.editor.type(character);
+    }
+
+    public void typeKey(int key)
+    {
+        if (key == CalInputKeys.KEY_ENTER || key == CalInputKeys.KEY_KP_ENTER)
+        {
+            this.commitEdit();
+        }
+        else if (key == CalInputKeys.KEY_ESCAPE)
+        {
+            this.focus.stopEditing();
+        }
+        else if (key == CalInputKeys.KEY_UP || key == CalInputKeys.KEY_DOWN)
+        {
+            this.commitEdit();
+            this.change(this.scale.step(this.value, key == CalInputKeys.KEY_UP ? 1D : -1D, this.focus.getFactor()));
+            this.startEditing();
+        }
+        else if (key == CalInputKeys.KEY_LEFT || key == CalInputKeys.KEY_RIGHT)
+        {
+            this.editor.move(key == CalInputKeys.KEY_LEFT ? -1 : 1);
+        }
+        else if (key == CalInputKeys.KEY_HOME)
+        {
+            this.editor.moveTo(0);
+        }
+        else if (key == CalInputKeys.KEY_END)
+        {
+            this.editor.moveTo(this.editor.getText().length());
+        }
+        else if (key == CalInputKeys.KEY_BACKSPACE || key == CalInputKeys.KEY_DELETE)
+        {
+            this.editor.delete(key == CalInputKeys.KEY_BACKSPACE);
+        }
+        else if (key == CalInputKeys.KEY_A && this.focus.isSnapping())
+        {
+            this.editor.selectAll();
+        }
+    }
+
+    private void change(double newValue)
+    {
+        if ((float) newValue != this.value)
+        {
+            this.pushUndo();
+            this.set(newValue);
+        }
+    }
+
+    private void set(double newValue)
+    {
+        this.value = (float) newValue;
+
+        if (this.onChange != null)
+        {
+            this.onChange.accept(this.value);
+        }
+    }
+
+    private void pushUndo()
+    {
+        if (this.undo)
+        {
+            UndoManager.pushState();
+        }
+    }
+
+    /** Some raw labels are the axes of a position (X) or of a rotation (RX), which have the steps of BBS CML. */
+    private void useAxisSteps()
+    {
+        if (this.isAxis())
+        {
+            if (this.rawLabel.length() == 1)
+            {
+                this.scale.setSteps(1D / 32D, 1D / 16D);
             }
-            return true;
-        } else if (key == CalInputKeys.KEY_ENTER || key == CalInputKeys.KEY_KP_ENTER) {
-            commitEdit();
-            return true;
-        } else if (key == CalInputKeys.KEY_ESCAPE) {
-            cancelEdit();
-            return true;
+            else
+            {
+                this.scale.setSteps(1D, 15D);
+            }
         }
-        return true; // Absorb keys
     }
 
-    public boolean handleCharTyped(char chr, int modifiers) {
-        if (activeEditingTrackpad != this) return false;
-
-        // Allow digits, dot, and minus sign
-        if ((chr >= '0' && chr <= '9') || chr == '.' || chr == '-') {
-            editBuffer = editBuffer.substring(0, cursorIdx) + chr + editBuffer.substring(cursorIdx);
-            cursorIdx++;
-            return true;
-        }
-        return true; // Absorb chars
+    private boolean isAxis()
+    {
+        return this.rawLabel != null && this.rawLabel.matches("R?[XYZ]");
     }
 
-    private static void drawChevron(UIContext ctx, int cx, int cy, boolean pointLeft, int color) {
-        for (int i = -2; i <= 2; i++) {
-            int depth = Math.abs(i);
-            int bx = pointLeft ? (cx - 1 + depth) : (cx - 1 - depth);
-            ctx.batcher.box(bx, cy + i, bx + 2, cy + i + 1, color);
+    private int textColor()
+    {
+        if (!this.isAxis())
+        {
+            return UITheme.TEXT_PRIMARY;
         }
+
+        return switch (this.rawLabel.charAt(this.rawLabel.length() - 1))
+        {
+            case 'X' -> 0xFFFF5252;
+            case 'Y' -> 0xFF59D940;
+            default -> 0xFF409EFF;
+        };
+    }
+
+    private TrackpadLayout layout()
+    {
+        return new TrackpadLayout(this.x, this.y, this.w, this.h, this.isAxis() || "".equals(this.rawLabel));
     }
 }

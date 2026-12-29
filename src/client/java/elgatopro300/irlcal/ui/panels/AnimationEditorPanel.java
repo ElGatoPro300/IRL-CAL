@@ -12,7 +12,6 @@ import elgatopro300.irlcal.ui.EditorSettings;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIElement;
 import elgatopro300.irlcal.ui.UITheme;
-import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.keys.KeybindRegistry;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineCurveGraph;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineDragController;
@@ -48,6 +47,13 @@ public class AnimationEditorPanel extends UIElement
             () -> this.dragController.sortKeyframesOfSelectedTrack(this.getOrCreateAnimation()),
             onUpdate
         );
+    }
+
+    public boolean isTyping()
+    {
+        LightAnimationTrack track = this.getSelectedTrackObj();
+
+        return track != null && track.property.equals("color") && this.getSelectedKeyframe() != null && this.inspectorColumn.kfColorPicker.isTyping();
     }
 
     public boolean isShowEasingDropdown()
@@ -245,11 +251,6 @@ public class AnimationEditorPanel extends UIElement
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
-        if (UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleKeyPressed(keyCode, scanCode, modifiers))
-        {
-            return true;
-        }
-
         LightKeyframe kf = this.getSelectedKeyframe();
         LightAnimationTrack tr = this.getSelectedTrackObj();
 
@@ -316,11 +317,6 @@ public class AnimationEditorPanel extends UIElement
     @Override
     public boolean charTyped(char chr, int modifiers)
     {
-        if (UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers))
-        {
-            return true;
-        }
-
         LightKeyframe kf = this.getSelectedKeyframe();
         LightAnimationTrack tr = this.getSelectedTrackObj();
 

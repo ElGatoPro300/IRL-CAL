@@ -228,30 +228,12 @@ public class TimelineInspectorColumn
 
     public boolean mouseReleased(int mx, int my, int btn, LightKeyframe kf, LightAnimationTrack tr)
     {
-        if (kf != null && tr != null && tr.property.equals("color"))
-        {
-            this.kfColorPicker.mouseReleased(mx, my, btn);
-        }
-
-        return this.kfTickPad.mouseReleased(mx, my, btn)
-            || this.kfValuePad.mouseReleased(mx, my, btn)
-            || this.kfValueYPad.mouseReleased(mx, my, btn)
-            || this.kfValueZPad.mouseReleased(mx, my, btn)
-            || this.trackDurationPad.mouseReleased(mx, my, btn);
+        return kf != null && tr != null && tr.property.equals("color") && this.kfColorPicker.mouseReleased(mx, my, btn);
     }
 
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy, LightKeyframe kf, LightAnimationTrack tr)
     {
-        if (kf != null && tr != null && tr.property.equals("color") && this.kfColorPicker.mouseDragged(mx, my, btn, dx, dy))
-        {
-            return true;
-        }
-
-        return this.kfTickPad.mouseDragged(mx, my, btn, dx, dy)
-            || this.kfValuePad.mouseDragged(mx, my, btn, dx, dy)
-            || this.kfValueYPad.mouseDragged(mx, my, btn, dx, dy)
-            || this.kfValueZPad.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackDurationPad.mouseDragged(mx, my, btn, dx, dy);
+        return kf != null && tr != null && tr.property.equals("color") && this.kfColorPicker.mouseDragged(mx, my, btn, dx, dy);
     }
 
     private void renderKeyframeEditor(
@@ -312,6 +294,7 @@ public class TimelineInspectorColumn
             float[] bounds = TimelineTrackCatalog.getScalarBounds(tr.property);
 
             this.kfValuePad.updateConfig(TimelineTrackCatalog.getPropertyLabel(tr.property), bounds[0], bounds[1]);
+            this.kfValuePad.setArrowStep(TimelineTrackCatalog.getScalarStep(tr.property));
             this.kfValuePad.setValue(kf.value);
             this.kfValuePad.resize(xC3 + 8, y + 38, c3W - 16, 16);
             this.kfValuePad.render(ctx);
@@ -343,6 +326,7 @@ public class TimelineInspectorColumn
         }
 
         this.kfTickPad.updateConfig("", 0F, TimelineTimeFormatter.msToVisual(tr.duration, ticksMode));
+        this.kfTickPad.setTimeSteps(ticksMode);
         this.kfTickPad.setValue(TimelineTimeFormatter.msToVisual(kf.tick, ticksMode));
         this.kfTickPad.resize(xC3 + 32, rowY, c3W - 40, rowH);
         this.kfTickPad.render(ctx);
@@ -357,6 +341,7 @@ public class TimelineInspectorColumn
             TimelineTimeFormatter.msToVisual(100F, ticksMode),
             TimelineTimeFormatter.msToVisual(60000F, ticksMode)
         );
+        this.trackDurationPad.setTimeSteps(ticksMode);
         this.trackDurationPad.setValue(TimelineTimeFormatter.msToVisual(tr.duration, ticksMode));
         this.trackDurationPad.resize(xC3 + 8, y + 20, c3W - 16, 16);
         this.trackDurationPad.render(ctx);

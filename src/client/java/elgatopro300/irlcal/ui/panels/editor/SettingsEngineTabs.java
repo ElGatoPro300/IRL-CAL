@@ -533,5 +533,9 @@ public class SettingsEngineTabs
 
     private record TrackpadBinding(UITrackpad trackpad, DoubleSupplier getter)
     {
+        private TrackpadBinding
+        {
+            trackpad.disableUndo();
+        }
     }
 }

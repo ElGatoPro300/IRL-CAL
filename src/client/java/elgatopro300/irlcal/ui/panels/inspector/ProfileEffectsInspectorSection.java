@@ -180,34 +180,6 @@ public class ProfileEffectsInspectorSection
         return false;
     }
 
-    public boolean mouseReleased(int mx, int my, int btn)
-    {
-        return this.trackVlIntensity.mouseReleased(mx, my, btn)
-            || this.trackVlMaxDist.mouseReleased(mx, my, btn)
-            || this.trackVlTipBoost.mouseReleased(mx, my, btn)
-            || this.trackVlTipRadius.mouseReleased(mx, my, btn)
-            || this.trackOutStrength.mouseReleased(mx, my, btn)
-            || this.trackOutPixelSize.mouseReleased(mx, my, btn)
-            || this.trackOutFresnel.mouseReleased(mx, my, btn)
-            || this.trackOutBack.mouseReleased(mx, my, btn)
-            || this.trackOutFrontStrength.mouseReleased(mx, my, btn)
-            || this.trackOutGlowStrength.mouseReleased(mx, my, btn);
-    }
-
-    public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
-    {
-        return this.trackVlIntensity.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackVlMaxDist.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackVlTipBoost.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackVlTipRadius.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackOutStrength.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackOutPixelSize.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackOutFresnel.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackOutBack.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackOutFrontStrength.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackOutGlowStrength.mouseDragged(mx, my, btn, dx, dy);
-    }
-
     private void syncSwitches(LightEffectsProfile p)
     {
         this.customVlSwitch.setValue(p.customVl);

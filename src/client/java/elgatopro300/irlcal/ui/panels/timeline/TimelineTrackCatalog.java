@@ -34,6 +34,7 @@ public final class TimelineTrackCatalog
             case "intensity" -> Icons.LIGHT;
             case "radius" -> Icons.SPHERE;
             case "angle", "soft" -> Icons.ARC;
+            case "fade" -> Icons.FADING;
             case "distance" -> Icons.LINE;
             case "flareStrength" -> Icons.SUN;
             case "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize",
@@ -59,6 +60,7 @@ public final class TimelineTrackCatalog
             case "radius" -> UIKeys.PROP_RADIUS_LABEL.get();
             case "angle" -> UIKeys.PROP_OUTER_ANGLE_LABEL.get();
             case "soft" -> UIKeys.PROP_SOFT.get();
+            case "fade" -> UIKeys.PROP_FADE.get();
             case "distance" -> UIKeys.PROP_DISTANCE_LABEL.get();
             case "shadowEnabled" -> UIKeys.PANEL_SHADOW_ENABLED.get();
             case "bulbSize" -> UIKeys.PROP_SHADOW_SOFTNESS_LABEL.get();
@@ -107,19 +109,36 @@ public final class TimelineTrackCatalog
         };
     }
 
+    /**
+     * Step of the arrows for a property, the same as in the inspector of the light.
+     */
+    public static float getScalarStep(String property)
+    {
+        return switch (property)
+        {
+            case "angle", "soft", "distance" -> 1F;
+            case "radius" -> 0.5F;
+            case "vlDensity" -> 0.005F;
+            case "profVlMaxDist" -> 2F;
+            case "bulbSize", "profVlTipBoost", "profVlTipRadius", "profOutFresnel" -> 0.1F;
+            default -> 0.05F;
+        };
+    }
+
     public static float[] getScalarBounds(String property)
     {
         return switch (property)
         {
             case "intensity" -> new float[] { 0F, 20F };
-            case "radius" -> new float[] { 0.1F, 64F };
+            case "radius" -> new float[] { 0.1F, 128F };
+            case "fade" -> new float[] { 0F, 1F };
             case "angle" -> new float[] { 1F, 179F };
             case "soft" -> new float[] { 0F, 60F };
             case "distance" -> new float[] { 0.1F, 128F };
             case "bulbSize" -> new float[] { 0F, 2F };
             case "flareStrength" -> new float[] { 0F, 2F };
             case "vlDensity" -> new float[] { 0.005F, 0.5F };
-            case "beamStrength" -> new float[] { 0F, 5F };
+            case "beamStrength" -> new float[] { 0F, 50F };
             case "anisotropy" -> new float[] { -0.95F, 0.95F };
             case "profVlIntensity" -> new float[] { 0F, 5F };
             case "profVlMaxDist" -> new float[] { 1F, 256F };

@@ -1,8 +1,10 @@
 package elgatopro300.irlcal.ui.state;
 
 import elgatopro300.irlcal.manager.LightInstanceDto;
+import elgatopro300.irlcal.manager.LightTransform;
 import elgatopro300.irlcal.ui.EditorSettings;
 import elgatopro300.irlcal.ui.dock.DockLayout;
+import elgatopro300.irlcal.ui.elements.trackpad.TrackpadFocus;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +17,10 @@ public class EditorSessionState
 {
     public final List<Integer> currentlyPressedKeys = new ArrayList<>();
 
+    public final TrackpadFocus trackpads = new TrackpadFocus(this::isKeyPressed);
+
     public LightInstanceDto copiedLight;
+    public LightTransform copiedTransform;
     public boolean showLeftSidebar = true;
     public boolean showRightSidebar = true;
     public boolean showTimeline;

@@ -14,8 +14,8 @@ public class AreaLightForm extends LightForm
     public static final Link FORM_ID = new Link("irlite", "area_light");
 
     public final ValueFloat range = new ValueFloat("range", 12F, 0.1F, 128F);
-    public final ValueFloat width = new ValueFloat("width", 2F, 0.1F, 32F);
-    public final ValueFloat height = new ValueFloat("height", 2F, 0.1F, 32F);
+    public final ValueFloat width = new ValueFloat("width", 2F, 0.05F, 64F);
+    public final ValueFloat height = new ValueFloat("height", 2F, 0.05F, 64F);
     public final ValueFloat spread = new ValueFloat("spread", 45F, 2F, 60F);
     public final ValueFloat softness = new ValueFloat("softness", 0.15F, 0.01F, 1F);
     public final ValueFloat roll = new ValueFloat("roll", 0F, -180F, 180F);

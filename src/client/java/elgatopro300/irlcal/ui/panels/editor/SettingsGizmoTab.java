@@ -214,5 +214,9 @@ public class SettingsGizmoTab
 
     private record TrackpadBinding(UITrackpad trackpad, DoubleSupplier getter)
     {
+        private TrackpadBinding
+        {
+            trackpad.disableUndo();
+        }
     }
 }

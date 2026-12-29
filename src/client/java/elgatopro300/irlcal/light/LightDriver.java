@@ -176,6 +176,7 @@ public final class LightDriver
             l.anisotropy, l.vlDensity, beamStrength, l.bulbSize,
             l.shadowEnabled && !LightConfig.holdBake, (long) l.id
         );
+        LightRegistry.setFade((long) l.id, l.fade, false);
         LightProfileRegistration.apply(l);
     }
 
@@ -200,6 +201,7 @@ public final class LightDriver
             (float) cookieLayer, cookieRot, l.cookieScale, cookieFlags,
             (long) l.id
         );
+        LightRegistry.setFade((long) l.id, l.fade, l.softCone);
         LightProfileRegistration.apply(l);
     }
 

@@ -29,6 +29,12 @@ public class UIKeys {
     public static final IKey PRESSED_KEYS = IKey.lang("cal.ui.pressed_keys");
     public static final IKey SCROLL_VALUE = IKey.lang("cal.ui.scroll_value");
     public static final IKey TRANSFORM = IKey.lang("cal.ui.transform");
+    public static final IKey TRANSFORM_COPY = IKey.lang("cal.key.copy");
+    public static final IKey TRANSFORM_PASTE = IKey.lang("cal.key.paste");
+    public static final IKey TRANSFORM_PASTE_POSITION = IKey.lang("cal.ui.transform_paste_position");
+    public static final IKey TRANSFORM_PASTE_ROTATION = IKey.lang("cal.ui.transform_paste_rotation");
+    public static final IKey TRANSFORM_RESET_ROTATION = IKey.lang("cal.ui.transform_reset_rotation");
+    public static final IKey TRANSFORM_INVERT_DIRECTION = IKey.lang("cal.ui.transform_invert_direction");
     public static final IKey DIRECTION = IKey.lang("cal.ui.direction");
     public static final IKey LIGHT_SETTINGS = IKey.lang("cal.ui.light_settings");
     public static final IKey COLOR = IKey.lang("cal.ui.color");
@@ -65,6 +71,8 @@ public class UIKeys {
     public static final IKey PROP_OUTER_ANGLE = IKey.lang("cal.prop.outer_angle");
     public static final IKey PROP_DISTANCE = IKey.lang("cal.prop.distance");
     public static final IKey PROP_SOFT = IKey.lang("cal.prop.soft");
+    public static final IKey PROP_FADE = IKey.lang("cal.prop.fade");
+    public static final IKey PROP_SOFT_CONE = IKey.lang("cal.prop.soft_cone");
     public static final IKey PROP_AREA_WIDTH = IKey.lang("cal.prop.area_width");
     public static final IKey PROP_AREA_HEIGHT = IKey.lang("cal.prop.area_height");
     public static final IKey PROP_AREA_SPREAD = IKey.lang("cal.prop.area_spread");
@@ -211,7 +219,6 @@ public class UIKeys {
 
     // Rim Light Keys
     public static final IKey PANEL_RIM_LIGHT = IKey.lang("cal.panel.rim_light");
-    public static final IKey PANEL_RIM_ENABLED = IKey.lang("cal.panel.rim_enabled");
     public static final IKey PROP_RIM_INTENSITY = IKey.lang("cal.prop.rim_intensity");
     public static final IKey PROP_RIM_INTENSITY_LABEL = IKey.lang("cal.prop.rim_intensity_label");
     public static final IKey PROP_RIM_POWER = IKey.lang("cal.prop.rim_power");

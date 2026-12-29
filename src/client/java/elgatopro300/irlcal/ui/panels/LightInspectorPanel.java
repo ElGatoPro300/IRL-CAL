@@ -20,8 +20,8 @@ import elgatopro300.irlcal.ui.panels.inspector.GoboInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.InspectorUiHelper;
 import elgatopro300.irlcal.ui.panels.inspector.ProfileEffectsInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.SpotDetailsInspectorSection;
-
-import net.minecraft.client.MinecraftClient;
+import elgatopro300.irlcal.ui.panels.inspector.TransformInspectorSection;
+import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 /**
  * Right-sidebar inspector orchestrator for a selected {@link LightInstance}.
@@ -31,9 +31,6 @@ public class LightInspectorPanel extends UIElement
     private final LightInstance light;
     private final Runnable onUpdate;
 
-    private final UITrackpad trackX;
-    private final UITrackpad trackY;
-    private final UITrackpad trackZ;
     private final UITrackpad trackIntensity;
     private UIColorPicker colorPicker;
 
@@ -48,6 +45,7 @@ public class LightInspectorPanel extends UIElement
     private final UISwitch entitiesOnlySwitch;
     private final UISwitch blocksOnlySwitch;
 
+    private final TransformInspectorSection transformSection;
     private final SpotDetailsInspectorSection spotDetailsSection;
     private final GoboInspectorSection goboSection;
     private final FlareInspectorSection flareSection;
@@ -55,7 +53,6 @@ public class LightInspectorPanel extends UIElement
     private final AnimationEditorPanel animationPanel;
 
     private boolean animationExpanded;
-    private boolean transformExpanded = true;
     private boolean lightExpanded = true;
     private boolean fogExpanded = true;
     private boolean shadowExpanded = true;
@@ -64,21 +61,17 @@ public class LightInspectorPanel extends UIElement
     private int renameCursorIdx;
 
     private float animationAnimH = -1F;
-    private float transformAnimH = -1F;
     private float lightAnimH = -1F;
     private float fogAnimH = -1F;
     private float shadowAnimH = -1F;
     private float exclusionsAnimH = -1F;
     private int scrollY;
+    private int contentH;
 
-    public LightInspectorPanel(LightInstance light, Runnable onUpdate)
+    public LightInspectorPanel(LightInstance light, EditorSessionState session, Runnable onUpdate)
     {
         this.light = light;
         this.onUpdate = onUpdate;
-
-        this.trackX = new UITrackpad("X", (float) light.x, -10000F, 10000F, val -> { this.light.x = val; this.notifyUpdate(); });
-        this.trackY = new UITrackpad("Y", (float) light.y, -10000F, 10000F, val -> { this.light.y = val; this.notifyUpdate(); });
-        this.trackZ = new UITrackpad("Z", (float) light.z, -10000F, 10000F, val -> { this.light.z = val; this.notifyUpdate(); });
 
         this.trackIntensity = new UITrackpad(UIKeys.PROP_INTENSITY, light.intensity, 0F, 20F, val ->
         {
@@ -94,7 +87,7 @@ public class LightInspectorPanel extends UIElement
             this.notifyUpdate();
         });
 
-        this.trackBeamStrength = new UITrackpad(UIKeys.PANEL_FOG_DISPERSION, light.beamStrength, 0F, 5F, val ->
+        this.trackBeamStrength = new UITrackpad(UIKeys.PANEL_FOG_DISPERSION, light.beamStrength, 0F, 50F, val ->
         {
             this.light.beamStrength = val;
             this.notifyUpdate();
@@ -144,6 +137,7 @@ public class LightInspectorPanel extends UIElement
             this.notifyUpdate();
         });
 
+        this.transformSection = new TransformInspectorSection(light, session, this::notifyUpdate);
         this.spotDetailsSection = new SpotDetailsInspectorSection(light, onUpdate);
         this.goboSection = new GoboInspectorSection(light, onUpdate);
         this.flareSection = new FlareInspectorSection(light, onUpdate);
@@ -161,8 +155,14 @@ public class LightInspectorPanel extends UIElement
             return this.animationPanel.scroll(mx, my, amount);
         }
 
-        this.scrollY = Math.max(-800, Math.min(0, this.scrollY + (int) (amount * 16D)));
+        this.scrollTo(this.scrollY + (int) (amount * 16D));
         return true;
+    }
+
+    /** True while the name or the color of the light is being typed. */
+    public boolean isTyping()
+    {
+        return this.nameFocused || this.lightExpanded && this.colorPicker.isTyping();
     }
 
     @Override
@@ -171,7 +171,6 @@ public class LightInspectorPanel extends UIElement
         int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
 
         this.animationAnimH = InspectorUiHelper.animateHeight(this.animationAnimH, this.animationExpanded ? rowStep : 0F);
-        this.transformAnimH = InspectorUiHelper.animateHeight(this.transformAnimH, this.transformExpanded ? rowStep * 2 : 0F);
         this.lightAnimH = InspectorUiHelper.animateHeight(this.lightAnimH, this.lightExpanded ? (rowStep * 3 + 110 + InspectorUiHelper.GAP) : 0F);
         this.fogAnimH = InspectorUiHelper.animateHeight(this.fogAnimH, this.fogExpanded ? (this.light.fogEnabled ? rowStep * 4 : rowStep) : 0F);
         this.shadowAnimH = InspectorUiHelper.animateHeight(this.shadowAnimH, this.shadowExpanded ? (this.light.shadowEnabled ? rowStep * 2 : rowStep) : 0F);
@@ -209,10 +208,13 @@ public class LightInspectorPanel extends UIElement
         ctx.batcher.text(title, this.x + 32, this.y + 7, UITheme.TEXT_ACTIVE);
         ctx.batcher.clip(this.x + 2, this.y + 25, this.w - 4, this.h - 27);
 
-        int currentY = this.y + 25 + this.scrollY;
+        this.scrollTo(this.scrollY);
+
+        int startY = this.y + 25 + this.scrollY;
+        int currentY = startY;
 
         currentY = this.renderAnimationSection(ctx, currentY);
-        currentY = this.renderTransformSection(ctx, currentY, rowStep);
+        currentY = this.transformSection.render(ctx, this.x, currentY, this.w);
         currentY = this.renderLightSection(ctx, currentY, rowStep);
         currentY = this.spotDetailsSection.render(ctx, this.x, currentY, this.w);
         currentY = this.renderFogSection(ctx, currentY, rowStep);
@@ -220,14 +222,31 @@ public class LightInspectorPanel extends UIElement
         currentY = this.renderExclusionsSection(ctx, currentY, rowStep);
         currentY = this.goboSection.render(ctx, this.x, currentY, this.w);
         currentY = this.flareSection.render(ctx, this.x, currentY, this.w);
-        this.profileSection.render(ctx, this.x, currentY, this.w);
+        currentY = this.profileSection.render(ctx, this.x, currentY, this.w);
+        this.contentH = currentY - startY;
 
         ctx.batcher.unclip();
+        this.transformSection.renderMenu(ctx);
     }
 
     @Override
     public boolean mouseClicked(int mx, int my, int btn)
     {
+        boolean menuClicked = this.transformSection.menuClicked(mx, my);
+
+        this.nameFocused = false;
+
+        if (menuClicked)
+        {
+            return true;
+        }
+
+        /* The rows that are scrolled out of the list are still there */
+        if (!this.isHovered(mx, my) || my < this.y + 25)
+        {
+            return false;
+        }
+
         int relativeMy = my - this.scrollY;
         int currentY = this.y + 25;
         int headerStep = InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
@@ -248,20 +267,12 @@ public class LightInspectorPanel extends UIElement
 
         currentY += (int) this.animationAnimH;
 
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
-        {
-            this.transformExpanded = !this.transformExpanded;
-            return true;
-        }
-
-        currentY += headerStep;
-
-        if (this.transformExpanded && this.handleTransformClick(mx, my, relativeMy, btn, currentY, rowStep))
+        if (this.transformSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w, this.y + this.h))
         {
             return true;
         }
 
-        currentY += (int) this.transformAnimH;
+        currentY += (int) this.transformSection.getOccupiedHeight();
 
         if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
         {
@@ -283,7 +294,7 @@ public class LightInspectorPanel extends UIElement
             return true;
         }
 
-        currentY += headerStep + (int) this.getExpectedSpotHeight();
+        currentY += (int) this.spotDetailsSection.getOccupiedHeight();
 
         if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
         {
@@ -367,39 +378,13 @@ public class LightInspectorPanel extends UIElement
     @Override
     public boolean mouseReleased(int mx, int my, int btn)
     {
-        return this.trackX.mouseReleased(mx, my, btn)
-            || this.trackY.mouseReleased(mx, my, btn)
-            || this.trackZ.mouseReleased(mx, my, btn)
-            || this.trackIntensity.mouseReleased(mx, my, btn)
-            || this.colorPicker.mouseReleased(mx, my, btn)
-            || this.trackBeamStrength.mouseReleased(mx, my, btn)
-            || this.trackVlDensity.mouseReleased(mx, my, btn)
-            || this.trackAnisotropy.mouseReleased(mx, my, btn)
-            || this.trackBulbSize.mouseReleased(mx, my, btn)
-            || this.spotDetailsSection.mouseReleased(mx, my, btn)
-            || this.goboSection.mouseReleased(mx, my, btn)
-            || this.flareSection.mouseReleased(mx, my, btn)
-            || this.profileSection.mouseReleased(mx, my, btn)
-            || this.animationPanel.mouseReleased(mx, my, btn);
+        return this.colorPicker.mouseReleased(mx, my, btn) || this.animationPanel.mouseReleased(mx, my, btn);
     }
 
     @Override
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
     {
-        return this.trackX.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackY.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackZ.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackIntensity.mouseDragged(mx, my, btn, dx, dy)
-            || this.colorPicker.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackBeamStrength.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackVlDensity.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackAnisotropy.mouseDragged(mx, my, btn, dx, dy)
-            || this.trackBulbSize.mouseDragged(mx, my, btn, dx, dy)
-            || this.spotDetailsSection.mouseDragged(mx, my, btn, dx, dy)
-            || this.goboSection.mouseDragged(mx, my, btn, dx, dy)
-            || this.flareSection.mouseDragged(mx, my, btn, dx, dy)
-            || this.profileSection.mouseDragged(mx, my, btn, dx, dy)
-            || this.animationPanel.mouseDragged(mx, my, btn, dx, dy);
+        return this.colorPicker.mouseDragged(mx, my, btn, dx, dy) || this.animationPanel.mouseDragged(mx, my, btn, dx, dy);
     }
 
     @Override
@@ -424,16 +409,11 @@ public class LightInspectorPanel extends UIElement
             {
                 this.light.name = this.light.name.substring(0, this.renameCursorIdx) + this.light.name.substring(this.renameCursorIdx + 1);
             }
-            else if (key == CalInputKeys.KEY_ENTER || key == CalInputKeys.KEY_ESCAPE)
+            else if (key == CalInputKeys.KEY_ENTER || key == CalInputKeys.KEY_KP_ENTER || key == CalInputKeys.KEY_ESCAPE)
             {
                 this.nameFocused = false;
             }
 
-            return true;
-        }
-
-        if (UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleKeyPressed(key, scan, action))
-        {
             return true;
         }
 
@@ -459,11 +439,6 @@ public class LightInspectorPanel extends UIElement
             return true;
         }
 
-        if (UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers))
-        {
-            return true;
-        }
-
         return this.lightExpanded && this.colorPicker != null && this.colorPicker.charTyped(chr, modifiers);
     }
 
@@ -479,41 +454,6 @@ public class LightInspectorPanel extends UIElement
             ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
             this.animationSwitch.resize(this.x, currentY, this.w, InspectorUiHelper.ELEMENT_H);
             this.animationSwitch.render(ctx);
-            ctx.batcher.unclip();
-            currentY += animH;
-        }
-
-        return currentY;
-    }
-
-    private int renderTransformSection(UIContext ctx, int currentY, int rowStep)
-    {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.transformExpanded, Icons.MOVE_TO, UITheme.TEXT_SECONDARY, UIKeys.TRANSFORM.get(), 0, 0);
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-
-        int animH = (int) this.transformAnimH;
-
-        if (animH > 0)
-        {
-            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
-            ctx.batcher.icon(Icons.ALL_DIRECTIONS, this.x + 10, currentY, 0xFFFFFFFF);
-
-            int startX = this.x + 30;
-            int colW = (this.w - 44) / 3;
-
-            this.trackX.resize(startX, currentY, colW, InspectorUiHelper.ELEMENT_H);
-            this.trackX.setValue((float) this.light.x);
-            this.trackX.render(ctx);
-
-            this.trackY.resize(startX + colW + 2, currentY, colW, InspectorUiHelper.ELEMENT_H);
-            this.trackY.setValue((float) this.light.y);
-            this.trackY.render(ctx);
-
-            this.trackZ.resize(startX + (colW + 2) * 2, currentY, colW, InspectorUiHelper.ELEMENT_H);
-            this.trackZ.setValue((float) this.light.z);
-            this.trackZ.render(ctx);
-
-            InspectorUiHelper.drawCenteredButton(ctx, this.x, currentY + rowStep, this.w, UIKeys.PROP_PLACE_HERE.get());
             ctx.batcher.unclip();
             currentY += animH;
         }
@@ -703,32 +643,6 @@ public class LightInspectorPanel extends UIElement
         return currentY;
     }
 
-    private boolean handleTransformClick(int mx, int my, int relativeMy, int btn, int currentY, int rowStep)
-    {
-        if (this.trackX.mouseClicked(mx, my, btn) || this.trackY.mouseClicked(mx, my, btn) || this.trackZ.mouseClicked(mx, my, btn))
-        {
-            return true;
-        }
-
-        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, this.x, currentY + rowStep, this.w))
-        {
-            MinecraftClient mc = MinecraftClient.getInstance();
-
-            if (mc.player != null)
-            {
-                UndoManager.pushState();
-                this.light.x = (float) mc.player.getX();
-                this.light.y = (float) mc.player.getEyeY();
-                this.light.z = (float) mc.player.getZ();
-                this.notifyUpdate();
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
     private boolean handleLightSectionClick(int mx, int my, int relativeMy, int btn, int currentY, int rowStep)
     {
         if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, this.x, currentY, this.w))
@@ -744,8 +658,6 @@ public class LightInspectorPanel extends UIElement
             return true;
         }
 
-        this.nameFocused = false;
-
         int drawY = currentY + rowStep;
         int btnW = this.typeButtonWidth();
         LightKind[] kinds = LightKind.values();
@@ -756,7 +668,11 @@ public class LightInspectorPanel extends UIElement
 
             if (mx >= btnX && mx < btnX + btnW && relativeMy >= drawY && relativeMy < drawY + InspectorUiHelper.ELEMENT_H)
             {
-                LightManager.INSTANCE.convertLightType(this.light.id, kinds[i]);
+                if (this.light.kind != kinds[i])
+                {
+                    UndoManager.pushState();
+                    LightManager.INSTANCE.convertLightType(this.light.id, kinds[i]);
+                }
 
                 return true;
             }
@@ -765,10 +681,9 @@ public class LightInspectorPanel extends UIElement
         return this.trackIntensity.mouseClicked(mx, my, btn) || this.colorPicker.mouseClicked(mx, my, btn);
     }
 
-    private float getExpectedSpotHeight()
+    private void scrollTo(int offset)
     {
-        /* Keep click hit-testing aligned with rendered SpotDetailsInspectorSection animated height */
-        return this.spotDetailsSection.getExpectedHeight();
+        this.scrollY = Math.max(Math.min(0, this.h - 27 - this.contentH), Math.min(0, offset));
     }
 
     private void notifyUpdate()

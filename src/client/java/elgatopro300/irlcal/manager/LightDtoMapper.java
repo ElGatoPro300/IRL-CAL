@@ -105,6 +105,8 @@ public final class LightDtoMapper
             }
         }
 
+        light.fade = Math.max(0F, Math.min(1F, dto.fade));
+        light.softCone = dto.softCone;
         light.persistent = true;
         light.visible = dto.visible;
         light.fogEnabled = dto.fogEnabled;

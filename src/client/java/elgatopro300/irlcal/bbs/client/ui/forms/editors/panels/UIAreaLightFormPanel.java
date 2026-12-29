@@ -45,8 +45,8 @@ public class UIAreaLightFormPanel extends UIFormPanel<AreaLightForm>
         this.color = new UIColor((c) -> this.form.color.set(Color.rgba(c))).withAlpha();
         this.intensity = IrliteTrackpads.create((v) -> this.form.intensity.set(v.floatValue()), 0, 20);
         this.range = IrliteTrackpads.create((v) -> this.form.range.set(v.floatValue()), 0.1, 128);
-        this.width = IrliteTrackpads.create((v) -> this.form.width.set(v.floatValue()), 0.1, 32);
-        this.height = IrliteTrackpads.create((v) -> this.form.height.set(v.floatValue()), 0.1, 32);
+        this.width = IrliteTrackpads.create((v) -> this.form.width.set(v.floatValue()), 0.05, 64);
+        this.height = IrliteTrackpads.create((v) -> this.form.height.set(v.floatValue()), 0.05, 64);
         this.spread = IrliteTrackpads.create((v) -> this.form.spread.set(v.floatValue()), AreaLightMath.MIN_SPREAD_DEG, AreaLightMath.MAX_SPREAD_DEG);
         this.softness = IrliteTrackpads.create((v) -> this.form.softness.set(v.floatValue()), 0.01, 1);
         this.roll = IrliteTrackpads.create((v) -> this.form.roll.set(v.floatValue()), -180, 180);

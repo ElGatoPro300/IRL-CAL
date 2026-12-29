@@ -33,6 +33,11 @@ public class LightInstance
     public float soft = 10F;
     public float distance = 12F;
 
+    /* Point and spot: part of the reach (0..1) in which the light fades; 0 = the usual curve */
+    public float fade;
+    /* Spot: the edge of the cone is a smooth curve */
+    public boolean softCone;
+
     /* Area rectangle: size in blocks, spread = beam widening half-angle (deg), softness = edge fade (0..1), roll in deg */
     public float areaWidth = 2F;
     public float areaHeight = 1F;
