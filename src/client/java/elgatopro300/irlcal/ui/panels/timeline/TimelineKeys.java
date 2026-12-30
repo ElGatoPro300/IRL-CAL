@@ -85,7 +85,11 @@ final class TimelineKeys
 
         if (matches(KeybindRegistry.PLAY_PAUSE, keyCode, modifiers))
         {
-            this.model.togglePlayback();
+            /* Holding the key repeats it, which would play and pause again and again */
+            if (!this.input.isRepeated(keyCode))
+            {
+                this.model.togglePlayback();
+            }
 
             return true;
         }

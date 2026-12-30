@@ -94,8 +94,14 @@ public class EditorScreen extends UIScreen
 
         this.session.addPressedKey(keyCode);
 
-        return super.onScreenKeyPressed(keyCode, scanCode, modifiers)
-            || !this.panel.isUsingKeys() && this.sendKeyToGizmo(keyCode, modifiers);
+        if (super.onScreenKeyPressed(keyCode, scanCode, modifiers))
+        {
+            this.session.takeForShortcut(keyCode);
+
+            return true;
+        }
+
+        return !this.panel.isUsingKeys() && this.sendKeyToGizmo(keyCode, modifiers);
     }
 
     @Override

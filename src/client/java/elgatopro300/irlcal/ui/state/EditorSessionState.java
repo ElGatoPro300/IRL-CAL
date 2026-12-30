@@ -11,7 +11,9 @@ import elgatopro300.irlcal.ui.elements.trackpad.TrackpadFocus;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineView;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Scoped mutable editor session state shared between editor screen, panel, and collaborators.
@@ -20,6 +22,9 @@ import java.util.List;
 public class EditorSessionState
 {
     public final List<Integer> currentlyPressedKeys = new ArrayList<>();
+
+    /** The held keys that a shortcut of the editor used, which do not move the camera. */
+    private final Set<Integer> shortcutKeys = new HashSet<>();
 
     public final TrackpadFocus trackpads = new TrackpadFocus(this::isKeyPressed);
     public final EditorLayout layout = new EditorLayout();
@@ -86,6 +91,18 @@ public class EditorSessionState
     public void removePressedKey(int keyCode)
     {
         this.currentlyPressedKeys.remove(Integer.valueOf(keyCode));
+        this.shortcutKeys.remove(keyCode);
+    }
+
+    /** Keeps a held key for the shortcut that used it, until it is released. */
+    public void takeForShortcut(int keyCode)
+    {
+        this.shortcutKeys.add(keyCode);
+    }
+
+    public boolean isTakenByShortcut(int keyCode)
+    {
+        return this.shortcutKeys.contains(keyCode);
     }
 
     /**
@@ -102,5 +119,6 @@ public class EditorSessionState
     public void clearPressedKeys()
     {
         this.currentlyPressedKeys.clear();
+        this.shortcutKeys.clear();
     }
 }

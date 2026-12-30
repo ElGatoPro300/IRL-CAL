@@ -150,7 +150,12 @@ public final class EditorCamera
 
     private double axis(int positive, int negative)
     {
-        return (this.session.isKeyPressed(positive) ? 1D : 0D) - (this.session.isKeyPressed(negative) ? 1D : 0D);
+        return (this.isFlightKey(positive) ? 1D : 0D) - (this.isFlightKey(negative) ? 1D : 0D);
+    }
+
+    private boolean isFlightKey(int keyCode)
+    {
+        return this.session.isKeyPressed(keyCode) && !this.session.isTakenByShortcut(keyCode);
     }
 
     private double flightSpeed()

@@ -58,6 +58,12 @@ final class TimelineInput
         this.session = session;
     }
 
+    /** Whether the key is still held since the shortcut that used it. */
+    boolean isRepeated(int keyCode)
+    {
+        return this.session.isTakenByShortcut(keyCode);
+    }
+
     boolean isBusy()
     {
         return this.gesture != Gesture.NONE || this.mode != TimelineMode.NONE;
