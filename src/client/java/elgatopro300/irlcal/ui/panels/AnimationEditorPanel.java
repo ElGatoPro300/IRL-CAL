@@ -25,6 +25,8 @@ import elgatopro300.irlcal.ui.panels.timeline.TimelineTrackRenderer;
  */
 public class AnimationEditorPanel extends UIElement
 {
+    private static final int MIN_GRID_W = 50;
+
     private final LightInstance light;
     private final Runnable onUpdate;
     private final TimelineDragController dragController = new TimelineDragController();
@@ -36,6 +38,7 @@ public class AnimationEditorPanel extends UIElement
     private float viewZoom = 1F;
     private float viewPan = 0F;
     private int timelineScrollY;
+    private int inspectorW = TimelineTrackRenderer.COL3_W;
 
     public AnimationEditorPanel(LightInstance light, Runnable onUpdate)
     {
@@ -69,10 +72,11 @@ public class AnimationEditorPanel extends UIElement
         anim.synchronizeTracks(this.light.kind, this.light.getProfile());
 
         UITheme.drawSurfacePanel(ctx, this.x, this.y, this.w, this.h);
+        this.updateInspectorWidth();
 
-        int col2W = this.w - TimelineTrackRenderer.COL1_W - TimelineTrackRenderer.COL3_W;
+        int col2W = this.w - TimelineTrackRenderer.COL1_W - this.inspectorW;
         int xC2 = this.x + TimelineTrackRenderer.COL1_W;
-        int xC3 = this.x + this.w - TimelineTrackRenderer.COL3_W;
+        int xC3 = this.x + this.w - this.inspectorW;
 
         TimelineTrackRenderer.renderTrackColumn(
             ctx,
@@ -103,17 +107,20 @@ public class AnimationEditorPanel extends UIElement
             this.viewPan
         );
 
-        this.inspectorColumn.render(
-            ctx,
-            this.getSelectedKeyframe(),
-            this.getSelectedTrackObj(),
-            xC3,
-            this.y,
-            TimelineTrackRenderer.COL3_W,
-            this.h
-        );
+        if (this.inspectorW > 0)
+        {
+            this.inspectorColumn.render(
+                ctx,
+                this.getSelectedKeyframe(),
+                this.getSelectedTrackObj(),
+                xC3,
+                this.y,
+                this.inspectorW,
+                this.h
+            );
 
-        this.easingOverlay.render(ctx, this.getSelectedKeyframe(), xC3, this.y, TimelineTrackRenderer.COL3_W);
+            this.easingOverlay.render(ctx, this.getSelectedKeyframe(), xC3, this.y, this.inspectorW);
+        }
 
         if (this.dragController.isSelecting)
         {
@@ -127,17 +134,32 @@ public class AnimationEditorPanel extends UIElement
         }
     }
 
+    /** Without room for everything, the options of the keyframe leave their place to the grid until there is one. */
+    private void updateInspectorWidth()
+    {
+        /* The grid cannot change its size under what is being dragged */
+        if (this.dragController.draggingKeyframe || this.dragController.isSelecting || this.dragController.draggingPlayhead || this.curveGraph.isDragging())
+        {
+            return;
+        }
+
+        int room = this.w - TimelineTrackRenderer.COL1_W - MIN_GRID_W;
+        boolean narrow = room < TimelineTrackRenderer.COL3_W + MIN_GRID_W;
+
+        this.inspectorW = narrow && this.getSelectedKeyframe() == null ? 0 : Math.max(0, Math.min(TimelineTrackRenderer.COL3_W, room));
+    }
+
     @Override
     public boolean mouseClicked(int mx, int my, int btn)
     {
         LightAnimation anim = this.getOrCreateAnimation();
-        int col2W = this.w - TimelineTrackRenderer.COL1_W - TimelineTrackRenderer.COL3_W;
+        int col2W = this.w - TimelineTrackRenderer.COL1_W - this.inspectorW;
         int xC2 = this.x + TimelineTrackRenderer.COL1_W;
-        int xC3 = this.x + this.w - TimelineTrackRenderer.COL3_W;
+        int xC3 = this.x + this.w - this.inspectorW;
 
         if (this.easingOverlay.isVisible())
         {
-            return this.easingOverlay.mouseClicked(mx, my, this.getSelectedKeyframe(), xC3, this.y, TimelineTrackRenderer.COL3_W, this.onUpdate);
+            return this.easingOverlay.mouseClicked(mx, my, this.getSelectedKeyframe(), xC3, this.y, this.inspectorW, this.onUpdate);
         }
 
         if (mx >= this.x && mx < xC2)
@@ -150,7 +172,7 @@ public class AnimationEditorPanel extends UIElement
             return this.handleGridColumnClick(mx, my, anim, xC2, col2W);
         }
 
-        if (mx >= xC3 && mx < xC3 + TimelineTrackRenderer.COL3_W)
+        if (mx >= xC3 && mx < xC3 + this.inspectorW)
         {
             this.inspectorColumn.mouseClicked(
                 mx,
@@ -160,7 +182,7 @@ public class AnimationEditorPanel extends UIElement
                 this.getSelectedTrackObj(),
                 xC3,
                 this.y,
-                TimelineTrackRenderer.COL3_W,
+                this.inspectorW,
                 this.easingOverlay
             );
             return true;
@@ -182,7 +204,7 @@ public class AnimationEditorPanel extends UIElement
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
     {
         LightAnimation anim = this.getOrCreateAnimation();
-        int col2W = this.w - TimelineTrackRenderer.COL1_W - TimelineTrackRenderer.COL3_W;
+        int col2W = this.w - TimelineTrackRenderer.COL1_W - this.inspectorW;
         int xC2 = this.x + TimelineTrackRenderer.COL1_W;
         float timelineLen = this.getTimelineLength();
 
@@ -222,7 +244,7 @@ public class AnimationEditorPanel extends UIElement
     @Override
     public boolean scroll(int mx, int my, double amount)
     {
-        int col2W = this.w - TimelineTrackRenderer.COL1_W - TimelineTrackRenderer.COL3_W;
+        int col2W = this.w - TimelineTrackRenderer.COL1_W - this.inspectorW;
 
         if (CalPlatform.hasControlDown() && mx >= this.x + TimelineTrackRenderer.COL1_W && mx < this.x + TimelineTrackRenderer.COL1_W + col2W && my >= this.y && my < this.y + this.h)
         {

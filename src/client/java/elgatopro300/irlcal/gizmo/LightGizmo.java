@@ -239,7 +239,6 @@ public class LightGizmo
             return true;
         }
 
-        this.setSelectedLight(null);
         return false;
     }
 
@@ -391,6 +390,14 @@ public class LightGizmo
         );
 
         return new Vec3d(dir.x, dir.y, dir.z);
+    }
+
+    /** Where the camera looks. */
+    public Vec3d getViewDirection()
+    {
+        Vector3f forward = cameraForwardVector(RenderApi.camera());
+
+        return new Vec3d(forward.x, forward.y, forward.z);
     }
 
     public LightInstance checkBillboardClickExternal(Vec3d rayStart, Vec3d rayDir)

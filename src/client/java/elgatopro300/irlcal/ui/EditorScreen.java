@@ -1,36 +1,51 @@
 package elgatopro300.irlcal.ui;
 
 import elgatopro300.irlcal.gizmo.LightGizmo;
+import elgatopro300.irlcal.graphics.WorldCapture;
 import elgatopro300.irlcal.light.LightBackendGate;
 import elgatopro300.irlcal.light.LightFramePipeline;
-import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
+import elgatopro300.irlcal.ui.camera.EditorCamera;
 import elgatopro300.irlcal.ui.panels.UIEditorPanel;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.Vec3d;
-
 /**
- * Full-screen editor host handling camera flight, input routing, and 3D gizmo overlay rendering.
+ * Full-screen editor host: opens and closes the session, and shares the input between the
+ * panels, the gizmo and the camera.
  */
 public class EditorScreen extends UIScreen
 {
-    private final EditorSessionState sessionState;
+    private static final int NO_BUTTON = -1;
+    /** Moving further than this while pressing turns a click into a drag. */
+    private static final double CLICK_REACH = 3D;
+
+    private final EditorSessionState session;
+    private final UIEditorPanel panel;
+    private final EditorCamera camera;
 
     private CalPlatform.EditorSessionBackup sessionBackup;
     private double lastMouseX;
     private double lastMouseY;
+    /** Button that was pressed over the world, so its drag moves the camera. */
+    private int viewButton = NO_BUTTON;
+    private double viewDragged;
 
-    public EditorScreen()
+    public EditorScreen(EditorSessionState session)
     {
-        this(new EditorSessionState());
+        this(session, new EditorCamera(session));
     }
 
-    public EditorScreen(EditorSessionState sessionState)
+    private EditorScreen(EditorSessionState session, EditorCamera camera)
     {
-        super(new UIEditorPanel(sessionState), sessionState.trackpads);
-        this.sessionState = sessionState;
+        this(session, camera, new UIEditorPanel(session, camera));
+    }
+
+    private EditorScreen(EditorSessionState session, EditorCamera camera, UIEditorPanel panel)
+    {
+        super(panel, session.trackpads);
+        this.session = session;
+        this.camera = camera;
+        this.panel = panel;
     }
 
     @Override
@@ -38,12 +53,15 @@ public class EditorScreen extends UIScreen
     {
         EditorSettings.INSTANCE.load();
         this.sessionBackup = CalPlatform.enterEditorSession(EditorSettings.INSTANCE.guiScale);
+        WorldCapture.INSTANCE.setEnabled(true);
     }
 
     @Override
     protected void onScreenRemoved()
     {
-        this.sessionState.clearPressedKeys();
+        this.session.clearPressedKeys();
+        WorldCapture.INSTANCE.setEnabled(false);
+        LightGizmo.INSTANCE.getState().viewScale = 1F;
 
         if (this.sessionBackup != null)
         {
@@ -56,95 +74,87 @@ public class EditorScreen extends UIScreen
     @Override
     protected void onScreenCloseRequest()
     {
-        if (this.root instanceof UIEditorPanel panel)
+        if (this.panel.isClosing())
         {
-            if (!panel.closing)
-            {
-                panel.closing = true;
-                return;
-            }
+            this.closeNativeScreen();
         }
-
-        this.closeNativeScreen();
+        else
+        {
+            this.panel.close();
+        }
     }
 
     @Override
     protected boolean onScreenKeyPressed(int keyCode, int scanCode, int modifiers)
     {
-        if (LightGizmo.INSTANCE.isDragging() && LightGizmo.INSTANCE.onKeyPressed(keyCode, modifiers, this.lastMouseX, this.lastMouseY))
+        if (LightGizmo.INSTANCE.isDragging() && this.sendKeyToGizmo(keyCode, modifiers))
         {
             return true;
         }
 
-        this.sessionState.addPressedKey(keyCode);
+        this.session.addPressedKey(keyCode);
 
-        if (super.onScreenKeyPressed(keyCode, scanCode, modifiers))
-        {
-            return true;
-        }
-
-        if (this.root instanceof UIEditorPanel panel
-            && !panel.isUsingKeys()
-            && LightGizmo.INSTANCE.onKeyPressed(keyCode, modifiers, this.lastMouseX, this.lastMouseY))
-        {
-            return true;
-        }
-
-        return false;
+        return super.onScreenKeyPressed(keyCode, scanCode, modifiers)
+            || !this.panel.isUsingKeys() && this.sendKeyToGizmo(keyCode, modifiers);
     }
 
     @Override
-    protected boolean onScreenCharTyped(char chr, int modifiers)
+    protected boolean onScreenCharTyped(char character, int modifiers)
     {
-        if (LightGizmo.INSTANCE.onCharTyped(chr))
-        {
-            return true;
-        }
-
-        return super.onScreenCharTyped(chr, modifiers);
+        return LightGizmo.INSTANCE.onCharTyped(character) || super.onScreenCharTyped(character, modifiers);
     }
 
     @Override
     protected boolean onScreenKeyReleased(int keyCode, int scanCode, int modifiers)
     {
-        this.sessionState.removePressedKey(keyCode);
+        this.session.removePressedKey(keyCode);
         LightGizmo.INSTANCE.onKeyReleased(keyCode);
+
         return false;
     }
 
     @Override
     protected boolean onScreenMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
     {
-        this.sessionState.lastScrollX = horizontalAmount;
+        this.session.lastScrollX = horizontalAmount;
+
         return super.onScreenMouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
     protected boolean onScreenMouseClicked(double mouseX, double mouseY, int button)
     {
-        this.lastMouseX = mouseX;
-        this.lastMouseY = mouseY;
+        this.trackMouse(mouseX, mouseY);
 
-        if (LightGizmo.INSTANCE.isDragging() && LightGizmo.INSTANCE.getState().modalGesture)
-        {
-            if (LightGizmo.INSTANCE.onMouseClicked(mouseX, mouseY, button))
-            {
-                return true;
-            }
-        }
-
-        if (super.onScreenMouseClicked(mouseX, mouseY, button))
+        if (LightGizmo.INSTANCE.isDragging() && LightGizmo.INSTANCE.getState().modalGesture && this.sendClickToGizmo(button))
         {
             return true;
         }
 
-        if (this.isInsideViewport(mouseX, mouseY))
+        boolean inView = this.session.frame.isInView(mouseX, mouseY);
+
+        /* The menu of the right button opens at once, and closes if the press becomes a drag */
+        if (super.onScreenMouseClicked(mouseX, mouseY, button))
         {
-            if (LightGizmo.INSTANCE.onMouseClicked(mouseX, mouseY, button))
+            if (inView && button == 1 && !this.panel.isUsingKeys())
             {
-                return true;
+                this.pressView(button);
             }
+
+            return true;
         }
+
+        if (!inView)
+        {
+            return false;
+        }
+
+        if (this.sendClickToGizmo(button))
+        {
+            return true;
+        }
+
+        this.pressView(button);
 
         return false;
     }
@@ -152,51 +162,52 @@ public class EditorScreen extends UIScreen
     @Override
     protected boolean onScreenMouseReleased(double mouseX, double mouseY, int button)
     {
-        if (super.onScreenMouseReleased(mouseX, mouseY, button))
+        boolean clickedView = button == this.viewButton && button == 0 && this.viewDragged < CLICK_REACH;
+
+        if (button == this.viewButton)
         {
+            this.viewButton = NO_BUTTON;
+        }
+
+        /* Only a click deselects, as dragging the same empty space turns the camera around the light */
+        if (clickedView)
+        {
+            LightGizmo.INSTANCE.setSelectedLight(null);
+
             return true;
         }
 
-        return LightGizmo.INSTANCE.onMouseReleased(mouseX, mouseY, button);
+        return super.onScreenMouseReleased(mouseX, mouseY, button)
+            || LightGizmo.INSTANCE.onMouseReleased(this.gizmoX(mouseX), this.gizmoY(mouseY), button);
     }
 
     @Override
     protected boolean onScreenMouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY)
     {
-        this.lastMouseX = mouseX;
-        this.lastMouseY = mouseY;
+        this.trackMouse(mouseX, mouseY);
 
-        if (super.onScreenMouseDragged(mouseX, mouseY, button, deltaX, deltaY))
+        if (button == this.viewButton)
         {
-            return true;
-        }
+            this.viewDragged += Math.abs(deltaX) + Math.abs(deltaY);
 
-        if (LightGizmo.INSTANCE.onMouseDragged(mouseX, mouseY, button, deltaX, deltaY))
-        {
-            return true;
-        }
-
-        if (this.isInsideViewport(mouseX, mouseY) && (button == 0 || button == 1))
-        {
-            MinecraftClient mc = MinecraftClient.getInstance();
-
-            if (mc.player != null)
+            if (this.viewDragged >= CLICK_REACH)
             {
-                mc.player.setYaw(mc.player.getYaw() + (float) deltaX * 0.15F);
-                mc.player.setPitch(Math.max(-90F, Math.min(90F, mc.player.getPitch() + (float) deltaY * 0.15F)));
-                return true;
+                this.panel.closeContextMenu();
+                this.camera.drag(LightGizmo.INSTANCE.getSelectedLight(), button, deltaX, deltaY);
             }
+
+            return true;
         }
 
-        return false;
+        return super.onScreenMouseDragged(mouseX, mouseY, button, deltaX, deltaY)
+            || LightGizmo.INSTANCE.onMouseDragged(this.gizmoX(mouseX), this.gizmoY(mouseY), button, deltaX, deltaY);
     }
 
     @Override
     protected void onScreenMouseMoved(double mouseX, double mouseY)
     {
-        this.lastMouseX = mouseX;
-        this.lastMouseY = mouseY;
-        LightGizmo.INSTANCE.updateHover(mouseX, mouseY);
+        this.trackMouse(mouseX, mouseY);
+        LightGizmo.INSTANCE.updateHover(this.gizmoX(mouseX), this.gizmoY(mouseY));
     }
 
     @Override
@@ -204,7 +215,7 @@ public class EditorScreen extends UIScreen
     {
         super.onScreenTick();
 
-        if (this.root instanceof UIEditorPanel panel && panel.closing && panel.isFullyClosed())
+        if (this.panel.isFullyClosed())
         {
             this.closeNativeScreen();
         }
@@ -213,77 +224,52 @@ public class EditorScreen extends UIScreen
     @Override
     protected void onScreenRender(Object ctx, int mouseX, int mouseY, float delta)
     {
-        LightGizmo.INSTANCE.updateHover(mouseX, mouseY);
-        this.updateCameraFlight();
+        LightGizmo.INSTANCE.updateHover(this.gizmoX(mouseX), this.gizmoY(mouseY));
+        this.camera.fly(this.panel.isUsingKeys() || LightGizmo.INSTANCE.isDragging());
 
         /*
-         * Draw the 3D gizmo/billboards directly via GlDraw in the GUI phase
-         * (over the composited world, under the UI panels) so they survive Iris shader pipelines.
+         * Draw the 3D gizmo/billboards directly via GlDraw in the GUI phase, over the composited
+         * world, so they survive Iris shader pipelines. The view then shows a copy of both.
          */
         if (LightBackendGate.available() && !LightFramePipeline.drawsGizmoAfterWorld())
         {
             LightGizmo.INSTANCE.renderOverlay();
+            WorldCapture.INSTANCE.capture();
         }
 
         super.onScreenRender(ctx, mouseX, mouseY, delta);
     }
 
-    private boolean isInsideViewport(double mouseX, double mouseY)
+    private void pressView(int button)
     {
-        int leftPanelW = this.sessionState.showLeftSidebar ? this.sessionState.leftSidebarW : 0;
-        int rightPanelW = this.sessionState.showRightSidebar ? this.sessionState.rightSidebarW : 0;
-        int topBarH = 40;
-
-        return mouseX >= leftPanelW && mouseX <= this.width - rightPanelW && mouseY >= topBarH && mouseY <= this.height;
+        this.viewButton = button;
+        this.viewDragged = 0D;
     }
 
-    private void updateCameraFlight()
+    private void trackMouse(double mouseX, double mouseY)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        this.lastMouseX = mouseX;
+        this.lastMouseY = mouseY;
+    }
 
-        if (mc.player == null)
-        {
-            return;
-        }
+    private boolean sendClickToGizmo(int button)
+    {
+        return LightGizmo.INSTANCE.onMouseClicked(this.gizmoX(this.lastMouseX), this.gizmoY(this.lastMouseY), button);
+    }
 
-        mc.player.setVelocity(0D, 0D, 0D);
-        mc.player.noClip = true;
+    private boolean sendKeyToGizmo(int keyCode, int modifiers)
+    {
+        return LightGizmo.INSTANCE.onKeyPressed(keyCode, modifiers, this.gizmoX(this.lastMouseX), this.gizmoY(this.lastMouseY));
+    }
 
-        if (this.root instanceof UIEditorPanel panel && panel.isUsingKeys() || LightGizmo.INSTANCE.isDragging())
-        {
-            return;
-        }
+    /** The gizmo works in the whole window, which the view shows smaller. */
+    private double gizmoX(double mouseX)
+    {
+        return this.session.frame.toWindowX(mouseX);
+    }
 
-        Vec3d move = Vec3d.ZERO;
-        float yawRad = (float) Math.toRadians(mc.player.getYaw());
-        Vec3d fwd = mc.player.getRotationVec(1F);
-        Vec3d rgt = new Vec3d(-Math.cos(yawRad), 0D, -Math.sin(yawRad));
-
-        if (this.sessionState.isKeyPressed(CalInputKeys.KEY_W)) move = move.add(fwd);
-        if (this.sessionState.isKeyPressed(CalInputKeys.KEY_S)) move = move.subtract(fwd);
-        if (this.sessionState.isKeyPressed(CalInputKeys.KEY_D)) move = move.add(rgt);
-        if (this.sessionState.isKeyPressed(CalInputKeys.KEY_A)) move = move.subtract(rgt);
-        if (this.sessionState.isKeyPressed(CalInputKeys.KEY_SPACE)) move = move.add(0D, 1D, 0D);
-        if (this.sessionState.isKeyPressed(CalInputKeys.KEY_LEFT_SHIFT)) move = move.add(0D, -1D, 0D);
-
-        if (move.lengthSquared() > 0D)
-        {
-            move = move.normalize();
-            double speed = 0.15D * this.sessionState.getCameraSpeed() * CalPlatform.lastFrameDuration();
-
-            if (this.sessionState.isKeyPressed(CalInputKeys.KEY_LEFT_CONTROL) || this.sessionState.isKeyPressed(CalInputKeys.KEY_RIGHT_CONTROL))
-            {
-                speed *= 3D;
-            }
-
-            if (this.sessionState.isKeyPressed(CalInputKeys.KEY_LEFT_ALT) || this.sessionState.isKeyPressed(CalInputKeys.KEY_RIGHT_ALT))
-            {
-                speed *= 0.25D;
-            }
-
-            Vec3d vel = move.multiply(speed);
-
-            mc.player.setPosition(mc.player.getX() + vel.x, mc.player.getY() + vel.y, mc.player.getZ() + vel.z);
-        }
+    private double gizmoY(double mouseY)
+    {
+        return this.session.frame.toWindowY(mouseY);
     }
 }

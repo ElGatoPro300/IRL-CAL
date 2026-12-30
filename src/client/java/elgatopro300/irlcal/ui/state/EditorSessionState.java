@@ -3,7 +3,9 @@ package elgatopro300.irlcal.ui.state;
 import elgatopro300.irlcal.manager.LightInstanceDto;
 import elgatopro300.irlcal.manager.LightTransform;
 import elgatopro300.irlcal.ui.EditorSettings;
-import elgatopro300.irlcal.ui.dock.DockLayout;
+import elgatopro300.irlcal.ui.dock.EditorFrame;
+import elgatopro300.irlcal.ui.dock.EditorLayout;
+import elgatopro300.irlcal.ui.dock.EditorTab;
 import elgatopro300.irlcal.ui.elements.trackpad.TrackpadFocus;
 
 import java.util.ArrayList;
@@ -18,81 +20,28 @@ public class EditorSessionState
     public final List<Integer> currentlyPressedKeys = new ArrayList<>();
 
     public final TrackpadFocus trackpads = new TrackpadFocus(this::isKeyPressed);
+    public final EditorLayout layout = new EditorLayout();
+    public final EditorFrame frame = new EditorFrame();
 
     public LightInstanceDto copiedLight;
     public LightTransform copiedTransform;
-    public boolean showLeftSidebar = true;
-    public boolean showRightSidebar = true;
-    public boolean showTimeline;
-    public boolean swappedSides;
-    public int leftSidebarW = DockLayout.DEFAULT_LEFT_W;
-    public int rightSidebarW = DockLayout.DEFAULT_RIGHT_W;
-    public int timelineHeight = DockLayout.DEFAULT_TIMELINE_H;
+    public EditorTab tab = EditorTab.LIGHTS;
+    /** Dragging the view turns the camera around the selected light instead of around itself. */
+    public boolean orbitCamera = true;
     public int activeRebindingKeyIndex = -1;
     public int cameraSpeedIndex = 20;
     public double lastScrollX;
     public double lastScrollY = 1D;
 
-    public void loadDockLayout()
+    public void loadLayout()
     {
-        DockLayout layout = new DockLayout();
-
-        if (layout.deserialize(EditorSettings.INSTANCE.dockLayoutJson))
-        {
-            this.syncFromLayout(layout);
-        }
+        this.layout.deserialize(EditorSettings.INSTANCE.dockLayoutJson);
     }
 
-    public void saveDockLayout()
+    public void saveLayout()
     {
-        DockLayout layout = this.toDockLayout();
-
-        layout.clamp();
-        EditorSettings.INSTANCE.dockLayoutJson = layout.serialize();
+        EditorSettings.INSTANCE.dockLayoutJson = this.layout.serialize();
         EditorSettings.INSTANCE.save();
-    }
-
-    public void applyDockPreset(DockLayout.Preset preset)
-    {
-        DockLayout layout = this.toDockLayout();
-
-        layout.applyPreset(preset);
-        this.syncFromLayout(layout);
-        this.saveDockLayout();
-    }
-
-    public void resetDockLayout()
-    {
-        DockLayout layout = new DockLayout();
-
-        layout.reset();
-        this.syncFromLayout(layout);
-        this.saveDockLayout();
-    }
-
-    private DockLayout toDockLayout()
-    {
-        DockLayout layout = new DockLayout();
-
-        layout.showLeftSidebar = this.showLeftSidebar;
-        layout.showRightSidebar = this.showRightSidebar;
-        layout.showTimeline = this.showTimeline;
-        layout.swappedSides = this.swappedSides;
-        layout.leftSidebarW = this.leftSidebarW;
-        layout.rightSidebarW = this.rightSidebarW;
-        layout.timelineHeight = this.timelineHeight;
-        return layout;
-    }
-
-    private void syncFromLayout(DockLayout layout)
-    {
-        this.showLeftSidebar = layout.showLeftSidebar;
-        this.showRightSidebar = layout.showRightSidebar;
-        this.showTimeline = layout.showTimeline;
-        this.swappedSides = layout.swappedSides;
-        this.leftSidebarW = layout.leftSidebarW;
-        this.rightSidebarW = layout.rightSidebarW;
-        this.timelineHeight = layout.timelineHeight;
     }
 
     /**

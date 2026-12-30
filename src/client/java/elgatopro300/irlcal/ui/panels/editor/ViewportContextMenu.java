@@ -2,13 +2,14 @@ package elgatopro300.irlcal.ui.panels.editor;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.gizmo.LightGizmo;
+import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
-import elgatopro300.irlcal.manager.LightManager;
-import elgatopro300.irlcal.manager.UndoManager;
+import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.dock.EditorFrame;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
@@ -16,8 +17,6 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
-
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Handles right-click viewport raycasting and context menu actions (add/delete light).
@@ -27,18 +26,11 @@ public class ViewportContextMenu
     private static final int POPUP_WIDTH = 120;
     private static final int ITEM_HEIGHT = 18;
 
-    private final Runnable onLightChanged;
-
     private boolean visible;
     private int popupX;
     private int popupY;
     private Vec3d worldPos;
     private boolean clickingLight;
-
-    public ViewportContextMenu(Runnable onLightChanged)
-    {
-        this.onLightChanged = onLightChanged;
-    }
 
     public boolean isVisible()
     {
@@ -52,7 +44,7 @@ public class ViewportContextMenu
             return;
         }
 
-        int popH = ITEM_HEIGHT * (this.clickingLight ? 1 : 2);
+        int popH = ITEM_HEIGHT * (this.clickingLight ? 1 : LightKind.values().length);
         int popX = this.clampX(this.popupX, screenW);
         int popY = this.clampY(this.popupY, popH, screenH);
 
@@ -60,41 +52,39 @@ public class ViewportContextMenu
 
         if (this.clickingLight)
         {
-            boolean hover1 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY && ctx.mouseY < popY + popH;
+            this.renderItem(ctx, popX, popY, Icons.TRASH, UIKeys.DELETE_LIGHT.get(), UITheme.ACCENT_RED);
 
-            if (hover1)
-            {
-                ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, UITheme.isSurfaceBlur() ? 0x38000000 : UITheme.surfaceLight());
-                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + popH - 2, UITheme.ACCENT_RED);
-            }
-
-            ctx.batcher.icon(Icons.TRASH, popX + 4, popY + 1, hover1 ? UITheme.ACCENT_RED : UITheme.TEXT_SECONDARY);
-            ctx.batcher.text(UIKeys.DELETE_LIGHT.get(), popX + 22, popY + 5, hover1 ? UITheme.ACCENT_RED : UITheme.TEXT_PRIMARY);
+            return;
         }
-        else
+
+        for (LightKind kind : LightKind.values())
         {
-            boolean hover1 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY && ctx.mouseY < popY + ITEM_HEIGHT;
-
-            if (hover1)
-            {
-                ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + ITEM_HEIGHT - 1, UITheme.isSurfaceBlur() ? 0x38000000 : UITheme.surfaceLight());
-                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + ITEM_HEIGHT - 2, UITheme.primaryColor());
-            }
-
-            ctx.batcher.icon(Icons.LIGHT, popX + 4, popY + 1, hover1 ? UITheme.TEXT_ACTIVE : UITheme.primaryColor());
-            ctx.batcher.text(UIKeys.ADD_POINT.get(), popX + 22, popY + 5, hover1 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
-
-            boolean hover2 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY + ITEM_HEIGHT && ctx.mouseY < popY + popH;
-
-            if (hover2)
-            {
-                ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, UITheme.isSurfaceBlur() ? 0x38000000 : UITheme.surfaceLight());
-                ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 2, popX + 3, popY + popH - 2, UITheme.primaryColor());
-            }
-
-            ctx.batcher.icon(Icons.FRUSTUM, popX + 4, popY + ITEM_HEIGHT + 1, hover2 ? UITheme.TEXT_ACTIVE : UITheme.primaryColor());
-            ctx.batcher.text(UIKeys.ADD_SPOT.get(), popX + 22, popY + ITEM_HEIGHT + 5, hover2 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+            this.renderItem(ctx, popX, popY + kind.ordinal() * ITEM_HEIGHT, kind == LightKind.POINT ? Icons.LIGHT : Icons.FRUSTUM, addLabel(kind), UITheme.primaryColor());
         }
+    }
+
+    private void renderItem(UIContext ctx, int x, int y, Icon icon, String label, int accent)
+    {
+        boolean hover = ctx.mouseX >= x && ctx.mouseX < x + POPUP_WIDTH && ctx.mouseY >= y && ctx.mouseY < y + ITEM_HEIGHT;
+
+        if (hover)
+        {
+            ctx.batcher.box(x + 1, y + 1, x + POPUP_WIDTH - 1, y + ITEM_HEIGHT - 1, UITheme.isSurfaceBlur() ? 0x38000000 : UITheme.surfaceLight());
+            ctx.batcher.box(x + 1, y + 2, x + 3, y + ITEM_HEIGHT - 2, accent);
+        }
+
+        ctx.batcher.icon(icon, x + 4, y + 1, hover ? UITheme.TEXT_ACTIVE : accent);
+        ctx.batcher.text(UITheme.trimToWidth(label, POPUP_WIDTH - 26), x + 22, y + 5, hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+    }
+
+    private static String addLabel(LightKind kind)
+    {
+        return (switch (kind)
+        {
+            case POINT -> UIKeys.ADD_POINT;
+            case SPOT -> UIKeys.ADD_SPOT;
+            case AREA -> UIKeys.ADD_AREA;
+        }).get();
     }
 
     public boolean handlePopupClick(int mx, int my, int screenW, int screenH)
@@ -104,7 +94,7 @@ public class ViewportContextMenu
             return false;
         }
 
-        int popH = ITEM_HEIGHT * (this.clickingLight ? 1 : 2);
+        int popH = ITEM_HEIGHT * (this.clickingLight ? 1 : LightKind.values().length);
         int popX = this.clampX(this.popupX, screenW);
         int popY = this.clampY(this.popupY, popH, screenH);
 
@@ -121,7 +111,8 @@ public class ViewportContextMenu
         return false;
     }
 
-    public boolean tryOpenAtViewport(int mx, int my)
+    /** Opens it for what is in the world under a point of the view. */
+    public boolean tryOpen(int mx, int my, EditorFrame frame)
     {
         MinecraftClient client = MinecraftClient.getInstance();
 
@@ -130,7 +121,7 @@ public class ViewportContextMenu
             return false;
         }
 
-        Vec3d rayDir = LightGizmo.INSTANCE.getRayDirection(mx, my);
+        Vec3d rayDir = LightGizmo.INSTANCE.getRayDirection(frame.toWindowX(mx), frame.toWindowY(my));
         Camera camera = RenderApi.camera();
         Vec3d rayStart = RenderApi.cameraPosition(camera);
         LightInstance clickedLight = LightGizmo.INSTANCE.checkBillboardClickExternal(rayStart, rayDir);
@@ -138,7 +129,6 @@ public class ViewportContextMenu
         if (clickedLight != null)
         {
             LightGizmo.INSTANCE.setSelectedLight(clickedLight);
-            this.onLightChanged.run();
             this.clickingLight = true;
             this.worldPos = new Vec3d(clickedLight.x, clickedLight.y, clickedLight.z);
         }
@@ -174,76 +164,15 @@ public class ViewportContextMenu
     {
         if (this.clickingLight)
         {
-            if (clickedIdx == 0)
-            {
-                UndoManager.pushState();
-                LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
-
-                if (selected != null)
-                {
-                    LightManager.INSTANCE.remove(selected.id);
-
-                    LightGizmo.INSTANCE.setSelectedLight(null);
-                    this.onLightChanged.run();
-                }
-            }
-
-            return;
+            EditorLightActions.delete(LightGizmo.INSTANCE.getSelectedLight());
         }
-
-        if (this.worldPos == null)
+        else if (this.worldPos != null && clickedIdx < LightKind.values().length)
         {
-            return;
-        }
-
-        if (clickedIdx == 0)
-        {
-            UndoManager.pushState();
-            int id = ThreadLocalRandom.current().nextInt(100000, 999999);
-            LightInstance light = LightManager.INSTANCE.updatePoint(
-                id,
-                (float) this.worldPos.x,
-                (float) this.worldPos.y,
-                (float) this.worldPos.z,
-                1F,
-                1F,
-                1F,
-                1F,
-                6F
-            );
-
-            light.persistent = true;
-            LightGizmo.INSTANCE.setSelectedLight(light);
-            this.onLightChanged.run();
-        }
-        else if (clickedIdx == 1)
-        {
-            UndoManager.pushState();
-            int id = ThreadLocalRandom.current().nextInt(100000, 999999);
-            LightInstance light = LightManager.INSTANCE.updateSpot(
-                id,
-                (float) this.worldPos.x,
-                (float) this.worldPos.y,
-                (float) this.worldPos.z,
-                0F,
-                -1F,
-                0F,
-                1F,
-                1F,
-                1F,
-                1F,
-                35F,
-                10F,
-                12F
-            );
-
-            light.persistent = true;
-            LightGizmo.INSTANCE.setSelectedLight(light);
-            this.onLightChanged.run();
+            EditorLightActions.create(LightKind.values()[clickedIdx], this.worldPos);
         }
     }
 
-    private void close()
+    public void close()
     {
         this.visible = false;
         this.clickingLight = false;

@@ -1,6 +1,5 @@
 package elgatopro300.irlcal.ui.panels.editor;
 
-import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
@@ -13,14 +12,12 @@ import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
-
-import net.minecraft.util.math.Vec3d;
+import elgatopro300.irlcal.ui.panels.inspector.InspectorUiHelper;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * BBS CML 3.0-styled outliner sidebar managing light search, type filtering (All/Point/Spot),
@@ -29,31 +26,30 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class LightOutlinerPanel
 {
+    /** The other filters are the kinds of light, in their order. */
     private static final int FILTER_ALL = 0;
-    private static final int FILTER_POINT = 1;
-    private static final int FILTER_SPOT = 2;
 
     private static final int SEARCH_H = 18;
     private static final int ADD_BTN_H = 18;
+    private static final int ADD_BTN_GAP = 3;
     private static final int FILTER_H = 16;
     private static final int ITEM_H = 22;
 
     private final List<LightInstance> cachedLights = new ArrayList<>();
-    private final Runnable onSelectionChanged;
 
     private String searchQuery = "";
     private boolean searchFocused;
     private int filterMode = FILTER_ALL;
     private int scrollY;
 
-    public LightOutlinerPanel(Runnable onSelectionChanged)
-    {
-        this.onSelectionChanged = onSelectionChanged;
-    }
-
     public boolean isSearchFocused()
     {
         return this.searchFocused;
+    }
+
+    public void unfocusSearch()
+    {
+        this.searchFocused = false;
     }
 
     public void render(UIContext ctx, LightInstance selected, int panelX, int panelW, int topY, int botY, int headerOffset)
@@ -136,26 +132,22 @@ public class LightOutlinerPanel
         this.searchFocused = false;
 
         int addY = searchY + SEARCH_H + 5;
-        int btnW = (panelW - 22) / 2;
+        int btnW = addButtonWidth(panelW);
 
-        if (my >= addY && my < addY + ADD_BTN_H)
+        for (LightKind kind : LightKind.values())
         {
-            if (mx >= panelX + 8 && mx < panelX + 8 + btnW)
-            {
-                this.createQuickLight(false);
-                return true;
-            }
+            int btnX = panelX + 8 + kind.ordinal() * (btnW + ADD_BTN_GAP);
 
-            if (mx >= panelX + 8 + btnW + 6 && mx < panelX + panelW - 8)
+            if (mx >= btnX && mx < btnX + btnW && my >= addY && my < addY + ADD_BTN_H)
             {
-                this.createQuickLight(true);
+                EditorLightActions.createInFront(kind);
                 return true;
             }
         }
 
         int filterY = addY + ADD_BTN_H + 5;
 
-        if (SettingsEngineTabs.handleSegmentedClick(mx, my, panelX + 8, filterY, panelW - 16, FILTER_H, 3, idx ->
+        if (SettingsEngineTabs.handleSegmentedClick(mx, my, panelX + 8, filterY, panelW - 16, FILTER_H, 1 + LightKind.values().length, idx ->
         {
             this.filterMode = idx;
             this.scrollY = 0;
@@ -178,7 +170,7 @@ public class LightOutlinerPanel
 
                 if (mx >= panelX + panelW - 24 && mx < panelX + panelW - 8)
                 {
-                    this.deleteLight(light);
+                    EditorLightActions.delete(light);
                     return true;
                 }
 
@@ -190,7 +182,6 @@ public class LightOutlinerPanel
                 }
 
                 LightGizmo.INSTANCE.setSelectedLight(light);
-                this.onSelectionChanged.run();
                 return true;
             }
         }
@@ -228,7 +219,7 @@ public class LightOutlinerPanel
             return false;
         }
 
-        if (chr >= 32 && chr < 127)
+        if (!Character.isISOControl(chr))
         {
             this.searchQuery += chr;
             this.scrollY = 0;
@@ -278,24 +269,22 @@ public class LightOutlinerPanel
 
     private void renderQuickAddButtons(UIContext ctx, int panelX, int panelW, int addY)
     {
-        int btnW = (panelW - 22) / 2;
+        int btnW = addButtonWidth(panelW);
 
-        this.renderQuickAddButton(
-            ctx,
-            panelX + 8,
-            addY,
-            btnW,
-            Icons.LIGHT,
-            UIKeys.ADD_POINT_SHORT.get()
-        );
-        this.renderQuickAddButton(
-            ctx,
-            panelX + 8 + btnW + 6,
-            addY,
-            panelW - 16 - btnW - 6,
-            Icons.FRUSTUM,
-            UIKeys.ADD_SPOT_SHORT.get()
-        );
+        for (LightKind kind : LightKind.values())
+        {
+            Icon icon = kind == LightKind.POINT ? Icons.LIGHT : Icons.FRUSTUM;
+            int btnX = panelX + 8 + kind.ordinal() * (btnW + ADD_BTN_GAP);
+
+            this.renderQuickAddButton(ctx, btnX, addY, btnW, icon, InspectorUiHelper.kindLabel(kind));
+        }
+    }
+
+    private static int addButtonWidth(int panelW)
+    {
+        int count = LightKind.values().length;
+
+        return (panelW - 16 - ADD_BTN_GAP * (count - 1)) / count;
     }
 
     private void renderQuickAddButton(UIContext ctx, int bx, int by, int bw, Icon icon, String label)
@@ -329,7 +318,8 @@ public class LightOutlinerPanel
         String[] labels = {
             UIKeys.FILTER_ALL.get(),
             UIKeys.FILTER_POINT.get(),
-            UIKeys.FILTER_SPOT.get()
+            UIKeys.FILTER_SPOT.get(),
+            InspectorUiHelper.kindLabel(LightKind.AREA)
         };
 
         SettingsEngineTabs.drawSegmentedBar(ctx, panelX + 8, filterY, panelW - 16, FILTER_H, labels, this.filterMode);
@@ -434,19 +424,12 @@ public class LightOutlinerPanel
     {
         this.cachedLights.clear();
 
-        if (this.filterMode == FILTER_ALL || this.filterMode == FILTER_POINT)
+        for (LightKind kind : LightKind.values())
         {
-            this.appendMatching(LightManager.INSTANCE.getPointLights());
-        }
-
-        if (this.filterMode == FILTER_ALL || this.filterMode == FILTER_SPOT)
-        {
-            this.appendMatching(LightManager.INSTANCE.getSpotLights());
-        }
-
-        if (this.filterMode == FILTER_ALL)
-        {
-            this.appendMatching(LightManager.INSTANCE.getLights(LightKind.AREA));
+            if (this.filterMode == FILTER_ALL || this.filterMode == kind.ordinal() + 1)
+            {
+                this.appendMatching(LightManager.INSTANCE.getLights(kind));
+            }
         }
     }
 
@@ -464,33 +447,6 @@ public class LightOutlinerPanel
             {
                 this.cachedLights.add(light);
             }
-        }
-    }
-
-    private void createQuickLight(boolean spot)
-    {
-        UndoManager.pushState();
-        Vec3d p = RenderApi.cameraPosition(RenderApi.camera());
-        int id = ThreadLocalRandom.current().nextInt(100000, 999999);
-        LightInstance light = spot
-            ? LightManager.INSTANCE.updateSpot(id, (float) p.x, (float) p.y, (float) p.z, 0F, -1F, 0F, 1F, 1F, 1F, 1F, 35F, 10F, 12F)
-            : LightManager.INSTANCE.updatePoint(id, (float) p.x, (float) p.y, (float) p.z, 1F, 1F, 1F, 1F, 6F);
-
-        light.persistent = true;
-        LightGizmo.INSTANCE.setSelectedLight(light);
-        this.onSelectionChanged.run();
-    }
-
-    private void deleteLight(LightInstance light)
-    {
-        UndoManager.pushState();
-
-        LightManager.INSTANCE.remove(light.id);
-
-        if (LightGizmo.INSTANCE.getSelectedLight() == light)
-        {
-            LightGizmo.INSTANCE.setSelectedLight(null);
-            this.onSelectionChanged.run();
         }
     }
 }

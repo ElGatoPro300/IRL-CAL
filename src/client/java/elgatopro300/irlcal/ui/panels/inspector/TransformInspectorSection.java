@@ -20,7 +20,7 @@ import java.util.Locale;
 /**
  * Collapsible inspector section with the position and the rotation of a light, and what can be done with both.
  */
-public class TransformInspectorSection
+public class TransformInspectorSection implements InspectorSection
 {
     /** The world ends there. */
     private static final float MAX_POSITION = 30000000F;
@@ -35,6 +35,7 @@ public class TransformInspectorSection
     private final UITrackpad[] rotation;
 
     private boolean expanded = true;
+    private int bottom;
     private float animHeight = -1F;
 
     public TransformInspectorSection(LightInstance light, EditorSessionState session, Runnable onUpdate)
@@ -54,11 +55,13 @@ public class TransformInspectorSection
         };
     }
 
+    @Override
     public float getOccupiedHeight()
     {
         return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
     }
 
+    @Override
     public int render(UIContext ctx, int x, int currentY, int w)
     {
         int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
@@ -122,16 +125,20 @@ public class TransformInspectorSection
         return this.menu.mouseClicked(mx, my);
     }
 
-    /**
-     * @param bottom end of the inspector, for the menu to stay inside
-     */
-    public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w, int bottom)
+    /** End of the inspector, for the menu to stay inside. */
+    public void setBottom(int bottom)
+    {
+        this.bottom = bottom;
+    }
+
+    @Override
+    public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
     {
         boolean inside = mx >= x && mx < x + w && relativeMy >= currentY && relativeMy < currentY + this.getOccupiedHeight();
 
         if (inside && btn == BUTTON_RIGHT)
         {
-            this.menu.open(mx, my, x + 2, x + w - 2, bottom);
+            this.menu.open(mx, my, x + 2, x + w - 2, this.bottom);
 
             return true;
         }
@@ -176,7 +183,7 @@ public class TransformInspectorSection
         }
         else if (button == 2)
         {
-            this.menu.open(mx, my, x + 2, x + w - 2, bottom);
+            this.menu.open(mx, my, x + 2, x + w - 2, this.bottom);
         }
 
         return true;

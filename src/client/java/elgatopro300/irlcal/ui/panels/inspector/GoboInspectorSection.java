@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * Collapsible Gobo / Cookie projection inspector section for spot lights.
  */
-public class GoboInspectorSection
+public class GoboInspectorSection implements InspectorSection
 {
     private final LightInstance light;
     private final Runnable onUpdate;
@@ -26,7 +26,7 @@ public class GoboInspectorSection
     private final UITrackpad trackCookieScale;
     private final UISwitch cookieInvertSwitch;
 
-    private boolean expanded;
+    private boolean expanded = true;
     private boolean selectorExpanded;
     private float animHeight = -1F;
 
@@ -66,6 +66,7 @@ public class GoboInspectorSection
         });
     }
 
+    @Override
     public float getOccupiedHeight()
     {
         if (!this.light.isDirectional())
@@ -73,9 +74,10 @@ public class GoboInspectorSection
             return 0F;
         }
 
-        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + Math.max(0F, this.animHeight);
+        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
     }
 
+    @Override
     public int render(UIContext ctx, int x, int currentY, int w)
     {
         if (!this.light.isDirectional())
@@ -118,6 +120,7 @@ public class GoboInspectorSection
         return currentY;
     }
 
+    @Override
     public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
     {
         if (!this.light.isDirectional())

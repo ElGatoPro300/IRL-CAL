@@ -51,7 +51,7 @@ Coordinator (`LightGizmo`), scoped state (`LightGizmoState`), constants (`GizmoC
 
 ### Editor Shell & Panels (`ui/`)
 
-Scoped session state (`EditorSessionState`), key name formatting (`KeyNameHelper`), `CALEditorPanel` orchestrator + collaborators (`EditorTopMenuBar`, `LightOutlinerPanel`, `EditorSettingsPopup`, `SettingsEngineTabs`, `ViewportContextMenu`, `EditorStatusBar`), `LightInspectorPanel` + `inspector/*`, and `AnimationEditorPanel` + `timeline/*`.
+Scoped session state (`EditorSessionState`), key name formatting (`KeyNameHelper`), `UIEditorPanel` orchestrator over `dock/EditorFrame` + `dock/EditorLayout`, `EditorCamera` with `math/OrbitMath`, + collaborators (`EditorFrameController`, `EditorTabStrip`, `EditorToolsPanel`, `ViewportStrip`, `EditorLightActions`, `LightOutlinerPanel`, `EditorSettingsPopup`, `SettingsEngineTabs`, `ViewportContextMenu`, `EditorStatusBar`), `LightInspectorPanel` + `inspector/*`, and `AnimationEditorPanel` + `timeline/*`.
 
 ---
 

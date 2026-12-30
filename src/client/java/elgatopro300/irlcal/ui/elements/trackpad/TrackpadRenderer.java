@@ -60,7 +60,7 @@ public final class TrackpadRenderer
     private void renderText(UIContext ctx, TrackpadLayout layout, TrackpadView view)
     {
         TrackpadEditor editor = view.editor();
-        String number = editor == null ? view.number() : editor.getText();
+        String number = editor == null ? fit(view.number(), layout.bodyW()) : editor.getText();
         int numberW = CalPlatform.textWidth(number);
         int textY = layout.y() + (layout.h() - FONT_H) / 2;
         int numberX;
@@ -90,6 +90,20 @@ public final class TrackpadRenderer
 
             ctx.batcher.box(cursorX, textY - 1, cursorX + 1, textY + FONT_H + 1, UITheme.TEXT_ACTIVE);
         }
+    }
+
+    /** Drops the last decimals of a number that is too wide. */
+    private static String fit(String number, int width)
+    {
+        int point = number.indexOf('.');
+        int end = number.length();
+
+        while (point >= 0 && end > point && CalPlatform.textWidth(number.substring(0, end)) > width)
+        {
+            end--;
+        }
+
+        return number.substring(0, end == point + 1 ? point : end);
     }
 
     private void renderArrow(UIContext ctx, int arrowX, TrackpadLayout layout, boolean left, float hover)

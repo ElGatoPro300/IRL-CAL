@@ -1,9 +1,11 @@
 package elgatopro300.irlcal.ui.panels.inspector;
 
 import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.EditorSettings;
 import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
 
 /**
@@ -63,6 +65,16 @@ public final class InspectorUiHelper
     public static boolean isHeaderHit(int mx, int my, int x, int y, int w)
     {
         return mx >= x + 6 && mx < x + w - 6 && my >= y && my < y + HEADER_H;
+    }
+
+    public static String kindLabel(LightKind kind)
+    {
+        return (switch (kind)
+        {
+            case POINT -> UIKeys.TYPE_POINT;
+            case SPOT -> UIKeys.TYPE_SPOT;
+            case AREA -> UIKeys.TYPE_AREA;
+        }).get();
     }
 
     public static void drawCenteredButton(UIContext ctx, int x, int y, int w, String label)

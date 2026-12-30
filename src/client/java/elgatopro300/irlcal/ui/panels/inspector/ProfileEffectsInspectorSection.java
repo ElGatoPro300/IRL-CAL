@@ -12,7 +12,7 @@ import elgatopro300.irlcal.ui.elements.UITrackpad;
 /**
  * Collapsible inspector section for per-light volumetric and outline profile overrides.
  */
-public class ProfileEffectsInspectorSection
+public class ProfileEffectsInspectorSection implements InspectorSection
 {
     private final LightInstance light;
     private final Runnable onUpdate;
@@ -69,9 +69,16 @@ public class ProfileEffectsInspectorSection
         this.trackOutGlowStrength = new UITrackpad(UIKeys.OUTLINE_GLOW_STRENGTH, p.outlineGlowStrength, 0F, 0.75F, val -> { this.light.getProfile().outlineGlowStrength = val; this.notifyUpdate(); }).setArrowStep(0.02F);
     }
 
+    @Override
+    public float getOccupiedHeight()
+    {
+        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
+    }
+
     /**
      * Renders the collapsible per-light profile header and active volumetric/outline rows.
      */
+    @Override
     public int render(UIContext ctx, int x, int currentY, int w)
     {
         LightEffectsProfile p = this.light.getProfile();
@@ -109,6 +116,7 @@ public class ProfileEffectsInspectorSection
         return currentY;
     }
 
+    @Override
     public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
     {
         int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;

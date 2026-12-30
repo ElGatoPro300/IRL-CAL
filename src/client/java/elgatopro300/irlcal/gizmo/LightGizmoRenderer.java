@@ -362,7 +362,7 @@ public class LightGizmoRenderer
         stack.pushMatrix();
         stack.mul(new Matrix4f(basis));
 
-        float distanceScale = GizmoGeometryMath.getScale(stack, state.lastProjectionMatrix, settings);
+        float distanceScale = GizmoGeometryMath.getScale(stack, state.lastProjectionMatrix, settings) * state.viewScale;
 
         state.lastDistanceScale = distanceScale;
         stack.scale(distanceScale, distanceScale, distanceScale);

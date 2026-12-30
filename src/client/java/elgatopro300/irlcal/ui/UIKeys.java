@@ -1,9 +1,6 @@
 package elgatopro300.irlcal.ui;
 
 public class UIKeys {
-    public static final IKey TITLE = IKey.lang("cal.ui.title");
-    public static final IKey FILES = IKey.lang("cal.ui.files");
-    public static final IKey WINDOWS = IKey.lang("cal.ui.windows");
     public static final IKey SETTINGS = IKey.lang("cal.ui.settings");
     public static final IKey SAVE = IKey.lang("cal.ui.save");
     public static final IKey EXIT = IKey.lang("cal.ui.exit");
@@ -14,9 +11,13 @@ public class UIKeys {
     public static final IKey GUI_SCALE = IKey.lang("cal.ui.gui_scale");
     public static final IKey GUI_SCALE_SUB = IKey.lang("cal.ui.gui_scale_sub");
     public static final IKey CLOSE = IKey.lang("cal.ui.close");
-    public static final IKey SCHEME = IKey.lang("cal.ui.scheme");
-    public static final IKey VIEWPORT = IKey.lang("cal.ui.viewport");
-    public static final IKey INSPECTOR = IKey.lang("cal.ui.inspector");
+    public static final IKey TAB_LIGHTS = IKey.lang("cal.ui.tab_lights");
+    public static final IKey TAB_FOG = IKey.lang("cal.ui.tab_fog");
+    public static final IKey TAB_TEXTURE = IKey.lang("cal.ui.tab_texture");
+    public static final IKey ORBIT_CAMERA = IKey.lang("cal.ui.orbit_camera");
+    public static final IKey FOCUS_LIGHT = IKey.lang("cal.ui.focus_light");
+    public static final IKey DUPLICATE_LIGHT = IKey.lang("cal.ui.duplicate_light");
+    public static final IKey ADD_AREA = IKey.lang("cal.editor.add_area");
     public static final IKey LIGHT_ICONS = IKey.lang("cal.ui.light_icons");
     public static final IKey SNAP = IKey.lang("cal.ui.snap");
     public static final IKey SEARCH = IKey.lang("cal.ui.search");
@@ -140,8 +141,6 @@ public class UIKeys {
     public static final IKey YES = IKey.lang("cal.ui.yes");
     public static final IKey NO = IKey.lang("cal.ui.no");
     public static final IKey TIMELINE = IKey.lang("cal.ui.timeline");
-    public static final IKey ADD_POINT_SHORT = IKey.lang("cal.editor.add_point_short");
-    public static final IKey ADD_SPOT_SHORT = IKey.lang("cal.editor.add_spot_short");
     public static final IKey TYPE_POINT = IKey.lang("cal.ui.type_point");
     public static final IKey TYPE_SPOT = IKey.lang("cal.ui.type_spot");
     public static final IKey TYPE_AREA = IKey.lang("cal.ui.type_area");
@@ -354,16 +353,10 @@ public class UIKeys {
     public static final IKey THEME_COLORED_UI = IKey.lang("cal.ui.theme_colored_ui");
     public static final IKey THEME_COLORED_UI_SUB = IKey.lang("cal.ui.theme_colored_ui_sub");
     public static final IKey SHOW_DEBUG_COORDS = IKey.lang("cal.ui.show_debug_coords");
-    public static final IKey MENU_EDIT = IKey.lang("cal.ui.menu_edit");
     public static final IKey MENU_TOOLS = IKey.lang("cal.ui.menu_tools");
-    public static final IKey MENU_HELP = IKey.lang("cal.ui.menu_help");
     public static final IKey FILTER_ALL = IKey.lang("cal.ui.filter_all");
     public static final IKey FILTER_POINT = IKey.lang("cal.ui.filter_point");
     public static final IKey FILTER_SPOT = IKey.lang("cal.ui.filter_spot");
-    public static final IKey LAYOUT_DEFAULT = IKey.lang("cal.ui.layout_default");
-    public static final IKey LAYOUT_STUDIO = IKey.lang("cal.ui.layout_studio");
-    public static final IKey LAYOUT_TIMELINE = IKey.lang("cal.ui.layout_timeline");
-    public static final IKey LAYOUT_MINIMAL = IKey.lang("cal.ui.layout_minimal");
     public static final IKey LAYOUT_RESET = IKey.lang("cal.ui.layout_reset");
     public static final IKey LAYOUT_SWAP_SIDES = IKey.lang("cal.ui.layout_swap_sides");
     public static final IKey STATUS_LIGHTS_COUNT = IKey.lang("cal.ui.status_lights_count");

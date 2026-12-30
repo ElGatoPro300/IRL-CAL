@@ -3,694 +3,268 @@ package elgatopro300.irlcal.ui.panels;
 import elgatopro300.irlcal.animation.LightAnimation;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
-import elgatopro300.irlcal.manager.LightKind;
-import elgatopro300.irlcal.manager.LightManager;
-import elgatopro300.irlcal.manager.UndoManager;
-import elgatopro300.irlcal.platform.CalInputKeys;
-import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIElement;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
-import elgatopro300.irlcal.ui.elements.UIColorPicker;
+import elgatopro300.irlcal.ui.dock.EditorTab;
 import elgatopro300.irlcal.ui.elements.UISwitch;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.panels.inspector.BaseInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.FlareInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.GoboInspectorSection;
-import elgatopro300.irlcal.ui.panels.inspector.InspectorUiHelper;
+import elgatopro300.irlcal.ui.panels.inspector.InspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.ProfileEffectsInspectorSection;
+import elgatopro300.irlcal.ui.panels.inspector.RowsInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.SpotDetailsInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.TransformInspectorSection;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
-/**
- * Right-sidebar inspector orchestrator for a selected {@link LightInstance}.
- */
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/** Options of the selected light: stacks and scrolls the sections of the open tab. */
 public class LightInspectorPanel extends UIElement
 {
+    private static final int TITLE_H = 22;
+    private static final int CONTENT_Y = TITLE_H + 3;
+
     private final LightInstance light;
+    private final EditorSessionState session;
     private final Runnable onUpdate;
-
-    private final UITrackpad trackIntensity;
-    private UIColorPicker colorPicker;
-
-    private final UITrackpad trackBeamStrength;
-    private final UITrackpad trackVlDensity;
-    private final UITrackpad trackAnisotropy;
-    private final UITrackpad trackBulbSize;
-
-    private final UISwitch fogSwitch;
-    private final UISwitch shadowSwitch;
-    private final UISwitch animationSwitch;
-    private final UISwitch entitiesOnlySwitch;
-    private final UISwitch blocksOnlySwitch;
-
+    private final Map<EditorTab, List<InspectorSection>> sections = new EnumMap<>(EditorTab.class);
+    private final BaseInspectorSection baseSection;
     private final TransformInspectorSection transformSection;
-    private final SpotDetailsInspectorSection spotDetailsSection;
-    private final GoboInspectorSection goboSection;
-    private final FlareInspectorSection flareSection;
-    private final ProfileEffectsInspectorSection profileSection;
-    private final AnimationEditorPanel animationPanel;
 
-    private boolean animationExpanded;
-    private boolean lightExpanded = true;
-    private boolean fogExpanded = true;
-    private boolean shadowExpanded = true;
-    private boolean exclusionsExpanded;
-    private boolean nameFocused;
-    private int renameCursorIdx;
-
-    private float animationAnimH = -1F;
-    private float lightAnimH = -1F;
-    private float fogAnimH = -1F;
-    private float shadowAnimH = -1F;
-    private float exclusionsAnimH = -1F;
+    private EditorTab shownTab;
     private int scrollY;
     private int contentH;
 
     public LightInspectorPanel(LightInstance light, EditorSessionState session, Runnable onUpdate)
     {
         this.light = light;
+        this.session = session;
         this.onUpdate = onUpdate;
+        this.baseSection = new BaseInspectorSection(light, onUpdate);
+        this.transformSection = new TransformInspectorSection(light, session, onUpdate);
 
-        this.trackIntensity = new UITrackpad(UIKeys.PROP_INTENSITY, light.intensity, 0F, 20F, val ->
-        {
-            this.light.intensity = val;
-            this.notifyUpdate();
-        }).setArrowStep(0.05F);
-
-        this.colorPicker = new UIColorPicker(light.r, light.g, light.b, () ->
-        {
-            this.light.r = this.colorPicker.getR();
-            this.light.g = this.colorPicker.getG();
-            this.light.b = this.colorPicker.getB();
-            this.notifyUpdate();
-        });
-
-        this.trackBeamStrength = new UITrackpad(UIKeys.PANEL_FOG_DISPERSION, light.beamStrength, 0F, 50F, val ->
-        {
-            this.light.beamStrength = val;
-            this.notifyUpdate();
-        }).setArrowStep(0.05F);
-
-        this.trackVlDensity = new UITrackpad(UIKeys.PANEL_FOG_DENSITY, light.vlDensity, 0.005F, 0.5F, val ->
-        {
-            this.light.vlDensity = val;
-            this.notifyUpdate();
-        }).setArrowStep(0.005F);
-
-        this.trackAnisotropy = new UITrackpad(UIKeys.PANEL_FOG_ANISOTROPY, light.anisotropy, -0.95F, 0.95F, val ->
-        {
-            this.light.anisotropy = val;
-            this.notifyUpdate();
-        }).setArrowStep(0.05F);
-
-        this.trackBulbSize = new UITrackpad(UIKeys.PROP_SHADOW_SOFTNESS_LABEL, light.bulbSize, 0F, 2F, val ->
-        {
-            this.light.bulbSize = val;
-            this.notifyUpdate();
-        }).setArrowStep(0.1F);
-
-        this.entitiesOnlySwitch = new UISwitch(UIKeys.PROP_ENTITIES_ONLY, light.entitiesOnly, val -> { this.light.entitiesOnly = val; this.notifyUpdate(); });
-        this.blocksOnlySwitch = new UISwitch(UIKeys.PROP_BLOCKS_ONLY, light.blocksOnly, val -> { this.light.blocksOnly = val; this.notifyUpdate(); });
-        this.fogSwitch = new UISwitch(UIKeys.PANEL_FOG_ENABLED, light.fogEnabled, val -> { this.light.fogEnabled = val; this.notifyUpdate(); });
-        this.shadowSwitch = new UISwitch(UIKeys.PANEL_SHADOW_ENABLED, light.shadowEnabled, val ->
-        {
-            this.light.shadowEnabled = val;
-            this.notifyUpdate();
-        });
-
-        this.animationSwitch = new UISwitch(UIKeys.PANEL_FOG_ENABLED, light.animation != null && light.animation.enabled, val ->
-        {
-            if (this.light.animation == null)
-            {
-                this.light.animation = new LightAnimation();
-            }
-
-            this.light.animation.enabled = val;
-
-            if (this.light.animation.enabled)
-            {
-                this.light.animation.resetBase();
-            }
-
-            this.notifyUpdate();
-        });
-
-        this.transformSection = new TransformInspectorSection(light, session, this::notifyUpdate);
-        this.spotDetailsSection = new SpotDetailsInspectorSection(light, onUpdate);
-        this.goboSection = new GoboInspectorSection(light, onUpdate);
-        this.flareSection = new FlareInspectorSection(light, onUpdate);
-        this.profileSection = new ProfileEffectsInspectorSection(light, onUpdate);
-        this.animationPanel = new AnimationEditorPanel(light, onUpdate);
+        this.sections.put(EditorTab.TRANSFORM, List.of(this.transformSection));
+        this.sections.put(EditorTab.LIGHT, List.of(this.baseSection, new SpotDetailsInspectorSection(light, onUpdate), this.createExclusions()));
+        this.sections.put(EditorTab.FOG, List.of(this.createFog(), this.createShadows(), new ProfileEffectsInspectorSection(light, onUpdate)));
+        this.sections.put(EditorTab.TEXTURE, List.of(new GoboInspectorSection(light, onUpdate), new FlareInspectorSection(light, onUpdate)));
+        this.sections.put(EditorTab.ANIMATION, List.of(this.createAnimation()));
     }
 
-    @Override
-    public boolean scroll(int mx, int my, double amount)
+    private RowsInspectorSection createExclusions()
     {
-        if (this.animationExpanded && this.animationPanel != null
-            && mx >= this.animationPanel.x && mx < this.animationPanel.x + this.animationPanel.w
-            && my >= this.animationPanel.y && my < this.animationPanel.y + this.animationPanel.h)
-        {
-            return this.animationPanel.scroll(mx, my, amount);
-        }
+        return new RowsInspectorSection(Icons.INVISIBLE, UIKeys.PANEL_EXCLUSIONS, () -> true)
+            .toggle(new UISwitch(UIKeys.PROP_ENTITIES_ONLY, this.light.entitiesOnly, (value) ->
+            {
+                this.light.entitiesOnly = value;
+                this.onUpdate.run();
+            }), () -> this.light.entitiesOnly)
+            .toggle(new UISwitch(UIKeys.PROP_BLOCKS_ONLY, this.light.blocksOnly, (value) ->
+            {
+                this.light.blocksOnly = value;
+                this.onUpdate.run();
+            }), () -> this.light.blocksOnly);
+    }
 
-        this.scrollTo(this.scrollY + (int) (amount * 16D));
-        return true;
+    private RowsInspectorSection createFog()
+    {
+        return new RowsInspectorSection(Icons.PARTICLE, UIKeys.PANEL_VOLUMETRIC_FOG, () -> this.light.fogEnabled)
+            .toggle(new UISwitch(UIKeys.PANEL_FOG_ENABLED, this.light.fogEnabled, (value) ->
+            {
+                this.light.fogEnabled = value;
+                this.onUpdate.run();
+            }), () -> this.light.fogEnabled)
+            .trackpad(new UITrackpad(UIKeys.PANEL_FOG_DISPERSION, this.light.beamStrength, 0F, 50F, (value) ->
+            {
+                this.light.beamStrength = value;
+                this.onUpdate.run();
+            }).setArrowStep(0.05F), () -> this.light.beamStrength)
+            .trackpad(new UITrackpad(UIKeys.PANEL_FOG_DENSITY, this.light.vlDensity, 0.005F, 0.5F, (value) ->
+            {
+                this.light.vlDensity = value;
+                this.onUpdate.run();
+            }).setArrowStep(0.005F), () -> this.light.vlDensity)
+            .trackpad(new UITrackpad(UIKeys.PANEL_FOG_ANISOTROPY, this.light.anisotropy, -0.95F, 0.95F, (value) ->
+            {
+                this.light.anisotropy = value;
+                this.onUpdate.run();
+            }).setArrowStep(0.05F), () -> this.light.anisotropy);
+    }
+
+    private RowsInspectorSection createShadows()
+    {
+        return new RowsInspectorSection(Icons.FADING, UIKeys.PANEL_SHADOWS, () -> this.light.shadowEnabled)
+            .toggle(new UISwitch(UIKeys.PANEL_SHADOW_ENABLED, this.light.shadowEnabled, (value) ->
+            {
+                this.light.shadowEnabled = value;
+                this.onUpdate.run();
+            }), () -> this.light.shadowEnabled)
+            .trackpad(new UITrackpad(UIKeys.PROP_SHADOW_SOFTNESS_LABEL, this.light.bulbSize, 0F, 2F, (value) ->
+            {
+                this.light.bulbSize = value;
+                this.onUpdate.run();
+            }).setArrowStep(0.1F), () -> this.light.bulbSize);
+    }
+
+    private RowsInspectorSection createAnimation()
+    {
+        return new RowsInspectorSection(Icons.FILM, UIKeys.ANIMATIONS, () -> true)
+            .toggle(new UISwitch(UIKeys.PANEL_FOG_ENABLED, this.isAnimated(), this::setAnimated), this::isAnimated);
     }
 
     /** True while the name or the color of the light is being typed. */
     public boolean isTyping()
     {
-        return this.nameFocused || this.lightExpanded && this.colorPicker.isTyping();
+        return this.session.tab == EditorTab.LIGHT && this.baseSection.isTyping();
     }
 
     @Override
     public void render(UIContext ctx)
     {
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-
-        this.animationAnimH = InspectorUiHelper.animateHeight(this.animationAnimH, this.animationExpanded ? rowStep : 0F);
-        this.lightAnimH = InspectorUiHelper.animateHeight(this.lightAnimH, this.lightExpanded ? (rowStep * 3 + 110 + InspectorUiHelper.GAP) : 0F);
-        this.fogAnimH = InspectorUiHelper.animateHeight(this.fogAnimH, this.fogExpanded ? (this.light.fogEnabled ? rowStep * 4 : rowStep) : 0F);
-        this.shadowAnimH = InspectorUiHelper.animateHeight(this.shadowAnimH, this.shadowExpanded ? (this.light.shadowEnabled ? rowStep * 2 : rowStep) : 0F);
-        this.exclusionsAnimH = InspectorUiHelper.animateHeight(this.exclusionsAnimH, this.exclusionsExpanded ? rowStep * 2 : 0F);
-
-        this.fogSwitch.setValue(this.light.fogEnabled);
-        this.shadowSwitch.setValue(this.light.shadowEnabled);
-        this.entitiesOnlySwitch.setValue(this.light.entitiesOnly);
-        this.blocksOnlySwitch.setValue(this.light.blocksOnly);
-        this.animationSwitch.setValue(this.light.animation != null && this.light.animation.enabled);
-
-        if (!UITheme.isSurfaceBlur())
+        if (this.shownTab != this.session.tab)
         {
-            ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.surfaceBase());
-            ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.OUTLINE_SUBTLE, 1);
+            this.shownTab = this.session.tab;
+            this.scrollY = 0;
+            this.contentH = 0;
+            this.baseSection.unfocus();
         }
 
-        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + 22, UITheme.isSurfaceBlur() ? 0x2A000000 : UITheme.surfaceDark());
-        ctx.batcher.gradientH(
-            this.x,
-            this.y,
-            this.x + this.w,
-            this.y + 22,
-            UITheme.withAlpha(UITheme.primaryColor(), 0.14F),
-            UITheme.withAlpha(UITheme.secondaryColor(), 0.03F)
-        );
-        UITheme.drawDividerH(ctx, this.x, this.y + 22, this.w);
-
-        int lightCol = 0xFF000000 | ((int) (this.light.r * 255) << 16) | ((int) (this.light.g * 255) << 8) | (int) (this.light.b * 255);
-        String title = this.light.isArea() ? UIKeys.PANEL_AREA_TITLE.get()
-            : this.light.isSpot() ? UIKeys.PANEL_SPOT_TITLE.get() : UIKeys.PANEL_POINT_TITLE.get();
-
-        ctx.batcher.box(this.x + 6, this.y + 6, this.x + 10, this.y + 16, lightCol);
-        ctx.batcher.icon(this.light.isDirectional() ? Icons.FRUSTUM : Icons.LIGHT, this.x + 13, this.y + 3, lightCol);
-        ctx.batcher.text(title, this.x + 32, this.y + 7, UITheme.TEXT_ACTIVE);
-        ctx.batcher.clip(this.x + 2, this.y + 25, this.w - 4, this.h - 27);
-
+        this.renderTitle(ctx);
         this.scrollTo(this.scrollY);
+        this.transformSection.setBottom(this.y + this.h);
+        ctx.batcher.clip(this.x + 2, this.y + CONTENT_Y, this.w - 4, this.h - CONTENT_Y - 2);
 
-        int startY = this.y + 25 + this.scrollY;
-        int currentY = startY;
+        int start = this.y + CONTENT_Y + this.scrollY;
+        int sectionY = start;
 
-        currentY = this.renderAnimationSection(ctx, currentY);
-        currentY = this.transformSection.render(ctx, this.x, currentY, this.w);
-        currentY = this.renderLightSection(ctx, currentY, rowStep);
-        currentY = this.spotDetailsSection.render(ctx, this.x, currentY, this.w);
-        currentY = this.renderFogSection(ctx, currentY, rowStep);
-        currentY = this.renderShadowSection(ctx, currentY, rowStep);
-        currentY = this.renderExclusionsSection(ctx, currentY, rowStep);
-        currentY = this.goboSection.render(ctx, this.x, currentY, this.w);
-        currentY = this.flareSection.render(ctx, this.x, currentY, this.w);
-        currentY = this.profileSection.render(ctx, this.x, currentY, this.w);
-        this.contentH = currentY - startY;
+        for (InspectorSection section : this.openSections())
+        {
+            sectionY = section.render(ctx, this.x, sectionY, this.w);
+        }
 
+        this.contentH = sectionY - start;
         ctx.batcher.unclip();
-        this.transformSection.renderMenu(ctx);
+
+        if (this.shownTab == EditorTab.TRANSFORM)
+        {
+            this.transformSection.renderMenu(ctx);
+        }
     }
 
     @Override
     public boolean mouseClicked(int mx, int my, int btn)
     {
-        boolean menuClicked = this.transformSection.menuClicked(mx, my);
+        this.baseSection.unfocus();
 
-        this.nameFocused = false;
-
-        if (menuClicked)
+        if (this.session.tab == EditorTab.TRANSFORM && this.transformSection.menuClicked(mx, my))
         {
             return true;
         }
 
         /* The rows that are scrolled out of the list are still there */
-        if (!this.isHovered(mx, my) || my < this.y + 25)
+        if (!this.isHovered(mx, my) || my < this.y + CONTENT_Y)
         {
             return false;
         }
 
-        int relativeMy = my - this.scrollY;
-        int currentY = this.y + 25;
-        int headerStep = InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
+        int sectionY = this.y + CONTENT_Y;
 
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
+        for (InspectorSection section : this.openSections())
         {
-            this.animationExpanded = !this.animationExpanded;
-            return true;
-        }
-
-        currentY += headerStep;
-
-        if (this.animationExpanded && this.animationSwitch.mouseClicked(mx, my, btn))
-        {
-            return true;
-        }
-
-        currentY += (int) this.animationAnimH;
-
-        if (this.transformSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w, this.y + this.h))
-        {
-            return true;
-        }
-
-        currentY += (int) this.transformSection.getOccupiedHeight();
-
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
-        {
-            this.lightExpanded = !this.lightExpanded;
-            return true;
-        }
-
-        currentY += headerStep;
-
-        if (this.lightExpanded && this.handleLightSectionClick(mx, my, relativeMy, btn, currentY, rowStep))
-        {
-            return true;
-        }
-
-        currentY += (int) this.lightAnimH;
-
-        if (this.spotDetailsSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w))
-        {
-            return true;
-        }
-
-        currentY += (int) this.spotDetailsSection.getOccupiedHeight();
-
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
-        {
-            this.fogExpanded = !this.fogExpanded;
-            return true;
-        }
-
-        currentY += headerStep;
-
-        if (this.fogExpanded)
-        {
-            if (this.fogSwitch.mouseClicked(mx, my, btn))
+            if (section.mouseClicked(mx, my, my - this.scrollY, btn, this.x, sectionY, this.w))
             {
                 return true;
             }
 
-            if (this.light.fogEnabled && (this.trackBeamStrength.mouseClicked(mx, my, btn)
-                || this.trackVlDensity.mouseClicked(mx, my, btn)
-                || this.trackAnisotropy.mouseClicked(mx, my, btn)))
-            {
-                return true;
-            }
+            sectionY += (int) section.getOccupiedHeight();
         }
 
-        currentY += (int) this.fogAnimH;
-
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
-        {
-            this.shadowExpanded = !this.shadowExpanded;
-            return true;
-        }
-
-        currentY += headerStep;
-
-        if (this.shadowExpanded)
-        {
-            if (this.shadowSwitch.mouseClicked(mx, my, btn))
-            {
-                return true;
-            }
-
-            if (this.light.shadowEnabled && this.trackBulbSize.mouseClicked(mx, my, btn))
-            {
-                return true;
-            }
-        }
-
-        currentY += (int) this.shadowAnimH;
-
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
-        {
-            this.exclusionsExpanded = !this.exclusionsExpanded;
-            return true;
-        }
-
-        currentY += headerStep;
-
-        if (this.exclusionsExpanded && (this.entitiesOnlySwitch.mouseClicked(mx, my, btn) || this.blocksOnlySwitch.mouseClicked(mx, my, btn)))
-        {
-            return true;
-        }
-
-        currentY += (int) this.exclusionsAnimH;
-
-        if (this.goboSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w))
-        {
-            return true;
-        }
-
-        currentY += (int) this.goboSection.getOccupiedHeight();
-
-        if (this.flareSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w))
-        {
-            return true;
-        }
-
-        currentY += (int) this.flareSection.getOccupiedHeight();
-        return this.profileSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w);
+        return false;
     }
 
     @Override
     public boolean mouseReleased(int mx, int my, int btn)
     {
-        return this.colorPicker.mouseReleased(mx, my, btn) || this.animationPanel.mouseReleased(mx, my, btn);
+        return this.baseSection.mouseReleased(mx, my, btn);
     }
 
     @Override
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
     {
-        return this.colorPicker.mouseDragged(mx, my, btn, dx, dy) || this.animationPanel.mouseDragged(mx, my, btn, dx, dy);
+        return this.session.tab == EditorTab.LIGHT && this.baseSection.mouseDragged(mx, my, btn, dx, dy);
+    }
+
+    @Override
+    public boolean scroll(int mx, int my, double amount)
+    {
+        this.scrollTo(this.scrollY + (int) (amount * 16D));
+
+        return true;
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int action)
     {
-        if (this.nameFocused)
-        {
-            if (key == CalInputKeys.KEY_LEFT && this.renameCursorIdx > 0)
-            {
-                this.renameCursorIdx--;
-            }
-            else if (key == CalInputKeys.KEY_RIGHT && this.renameCursorIdx < this.light.name.length())
-            {
-                this.renameCursorIdx++;
-            }
-            else if (key == CalInputKeys.KEY_BACKSPACE && this.renameCursorIdx > 0)
-            {
-                this.light.name = this.light.name.substring(0, this.renameCursorIdx - 1) + this.light.name.substring(this.renameCursorIdx);
-                this.renameCursorIdx--;
-            }
-            else if (key == CalInputKeys.KEY_DELETE && this.renameCursorIdx < this.light.name.length())
-            {
-                this.light.name = this.light.name.substring(0, this.renameCursorIdx) + this.light.name.substring(this.renameCursorIdx + 1);
-            }
-            else if (key == CalInputKeys.KEY_ENTER || key == CalInputKeys.KEY_KP_ENTER || key == CalInputKeys.KEY_ESCAPE)
-            {
-                this.nameFocused = false;
-            }
-
-            return true;
-        }
-
-        return this.lightExpanded && this.colorPicker != null && this.colorPicker.keyPressed(key, scan, action);
+        return this.session.tab == EditorTab.LIGHT && this.baseSection.keyPressed(key, scan, action);
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers)
+    public boolean charTyped(char character, int modifiers)
     {
-        if (this.nameFocused)
-        {
-            if (chr >= 32 && chr < 127)
-            {
-                if (this.light.name == null)
-                {
-                    this.light.name = "";
-                }
-
-                this.light.name = this.light.name.substring(0, this.renameCursorIdx) + chr + this.light.name.substring(this.renameCursorIdx);
-                this.renameCursorIdx++;
-            }
-
-            return true;
-        }
-
-        return this.lightExpanded && this.colorPicker != null && this.colorPicker.charTyped(chr, modifiers);
+        return this.session.tab == EditorTab.LIGHT && this.baseSection.charTyped(character, modifiers);
     }
 
-    private int renderAnimationSection(UIContext ctx, int currentY)
+    private List<InspectorSection> openSections()
     {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.animationExpanded, Icons.FILM, UITheme.TEXT_SECONDARY, UIKeys.ANIMATIONS.get(), 0, 0);
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-
-        int animH = (int) this.animationAnimH;
-
-        if (animH > 0)
-        {
-            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
-            this.animationSwitch.resize(this.x, currentY, this.w, InspectorUiHelper.ELEMENT_H);
-            this.animationSwitch.render(ctx);
-            ctx.batcher.unclip();
-            currentY += animH;
-        }
-
-        return currentY;
+        return this.sections.getOrDefault(this.session.tab, List.of());
     }
 
-    private int renderLightSection(UIContext ctx, int currentY, int rowStep)
+    /** Which light is being edited, for every tab to tell. */
+    private void renderTitle(UIContext ctx)
     {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.lightExpanded, Icons.LIGHT, UITheme.TEXT_SECONDARY, UIKeys.LIGHT_SETTINGS.get(), 0, 0);
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+        int color = 0xFF000000 | ((int) (this.light.r * 255F) << 16) | ((int) (this.light.g * 255F) << 8) | (int) (this.light.b * 255F);
+        String title = this.light.name;
 
-        int animH = (int) this.lightAnimH;
-
-        if (animH > 0)
+        if (title == null || title.isEmpty())
         {
-            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
-            this.renderNameInput(ctx, currentY);
-
-            int drawY = currentY + rowStep;
-
-            this.renderTypeSwitchButtons(ctx, drawY);
-            drawY += rowStep;
-
-            this.trackIntensity.resize(this.x + 10, drawY, this.w - 20, InspectorUiHelper.ELEMENT_H);
-            this.trackIntensity.setValue(this.light.intensity);
-            this.trackIntensity.render(ctx);
-            drawY += rowStep;
-
-            this.colorPicker.resize(this.x + 10, drawY, this.w - 20, 110);
-            this.colorPicker.setColors(this.light.r, this.light.g, this.light.b);
-            this.colorPicker.render(ctx);
-
-            ctx.batcher.unclip();
-            currentY += animH;
+            title = (this.light.isArea() ? UIKeys.PANEL_AREA_TITLE : this.light.isSpot() ? UIKeys.PANEL_SPOT_TITLE : UIKeys.PANEL_POINT_TITLE).get();
         }
 
-        return currentY;
+        ctx.batcher.box(this.x + 6, this.y + 6, this.x + 10, this.y + 16, color);
+        ctx.batcher.icon(this.light.isDirectional() ? Icons.FRUSTUM : Icons.LIGHT, this.x + 13, this.y + 3, color);
+        ctx.batcher.text(UITheme.trimToWidth(title, this.w - 38), this.x + 32, this.y + 7, UITheme.TEXT_PRIMARY);
+        UITheme.drawDividerH(ctx, this.x, this.y + TITLE_H, this.w);
     }
 
-    private void renderNameInput(UIContext ctx, int yPos)
+    private boolean isAnimated()
     {
-        ctx.batcher.box(this.x + 10, yPos, this.x + this.w - 10, yPos + InspectorUiHelper.ELEMENT_H, UITheme.SURFACE_RECESSED);
-        ctx.batcher.outline(this.x + 10, yPos, this.x + this.w - 10, yPos + InspectorUiHelper.ELEMENT_H, this.nameFocused ? UITheme.ACCENT_PRIMARY : UITheme.OUTLINE_CONTROL, 1);
+        return this.light.animation != null && this.light.animation.enabled;
+    }
 
-        String nameText = this.light.name == null ? "" : this.light.name;
-
-        if (nameText.isEmpty() && !this.nameFocused)
+    private void setAnimated(boolean animated)
+    {
+        if (this.light.animation == null)
         {
-            ctx.batcher.text(UIKeys.RENAME_PLACEHOLDER.get(), this.x + 16, yPos + 4, UITheme.TEXT_MUTED);
-        }
-        else
-        {
-            ctx.batcher.text(nameText, this.x + 16, yPos + 4, UITheme.TEXT_ACTIVE);
-
-            if (this.nameFocused && System.currentTimeMillis() / 500L % 2L == 0L)
-            {
-                int safeIdx = Math.min(this.renameCursorIdx, nameText.length());
-                int cursorX = this.x + 16 + CalPlatform.textWidth(nameText.substring(0, safeIdx));
-
-                ctx.batcher.box(cursorX, yPos + 3, cursorX + 1, yPos + 13, UITheme.TEXT_ACTIVE);
-            }
-        }
-    }
-
-    private void renderTypeSwitchButtons(UIContext ctx, int drawY)
-    {
-        int btnW = this.typeButtonWidth();
-        LightKind[] kinds = LightKind.values();
-
-        for (int i = 0; i < kinds.length; i++)
-        {
-            this.renderTypeButton(ctx, this.x + 10 + (btnW + 2) * i, drawY, btnW, typeLabel(kinds[i]), this.light.kind == kinds[i]);
-        }
-    }
-
-    private int typeButtonWidth()
-    {
-        int count = LightKind.values().length;
-
-        return (this.w - 20 - 2 * (count - 1)) / count;
-    }
-
-    private static String typeLabel(LightKind kind)
-    {
-        return switch (kind)
-        {
-            case POINT -> UIKeys.TYPE_POINT.get();
-            case SPOT -> UIKeys.TYPE_SPOT.get();
-            case AREA -> UIKeys.TYPE_AREA.get();
-        };
-    }
-
-    private void renderTypeButton(UIContext ctx, int btnX, int btnY, int btnW, String label, boolean active)
-    {
-        boolean hover = ctx.mouseX >= btnX && ctx.mouseX < btnX + btnW && ctx.mouseY >= btnY && ctx.mouseY < btnY + InspectorUiHelper.ELEMENT_H;
-        int textW = CalPlatform.textWidth(label);
-
-        UITheme.drawSurfaceButton(ctx, btnX, btnY, btnW, InspectorUiHelper.ELEMENT_H, UITheme.ACCENT_PRIMARY, active, hover);
-        ctx.batcher.text(label, btnX + (btnW - textW) / 2, btnY + 4, (active || hover) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
-    }
-
-    private int renderFogSection(UIContext ctx, int currentY, int rowStep)
-    {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.fogExpanded, Icons.PARTICLE, UITheme.TEXT_SECONDARY, UIKeys.PANEL_VOLUMETRIC_FOG.get(), 0, 0);
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-
-        int animH = (int) this.fogAnimH;
-
-        if (animH > 0)
-        {
-            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
-            this.fogSwitch.resize(this.x, currentY, this.w, InspectorUiHelper.ELEMENT_H);
-            this.fogSwitch.render(ctx);
-
-            if (this.light.fogEnabled)
-            {
-                int drawY = currentY + rowStep;
-
-                this.trackBeamStrength.resize(this.x + 10, drawY, this.w - 20, InspectorUiHelper.ELEMENT_H);
-                this.trackBeamStrength.setValue(this.light.beamStrength);
-                this.trackBeamStrength.render(ctx);
-                drawY += rowStep;
-
-                this.trackVlDensity.resize(this.x + 10, drawY, this.w - 20, InspectorUiHelper.ELEMENT_H);
-                this.trackVlDensity.setValue(this.light.vlDensity);
-                this.trackVlDensity.render(ctx);
-                drawY += rowStep;
-
-                this.trackAnisotropy.resize(this.x + 10, drawY, this.w - 20, InspectorUiHelper.ELEMENT_H);
-                this.trackAnisotropy.setValue(this.light.anisotropy);
-                this.trackAnisotropy.render(ctx);
-            }
-
-            ctx.batcher.unclip();
-            currentY += animH;
+            this.light.animation = new LightAnimation();
         }
 
-        return currentY;
-    }
+        this.light.animation.enabled = animated;
 
-    private int renderShadowSection(UIContext ctx, int currentY, int rowStep)
-    {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.shadowExpanded, Icons.FADING, UITheme.TEXT_SECONDARY, UIKeys.PANEL_SHADOWS.get(), 0, 0);
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-
-        int animH = (int) this.shadowAnimH;
-
-        if (animH > 0)
+        if (animated)
         {
-            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
-            this.shadowSwitch.resize(this.x, currentY, this.w, InspectorUiHelper.ELEMENT_H);
-            this.shadowSwitch.render(ctx);
-
-            if (this.light.shadowEnabled)
-            {
-                this.trackBulbSize.resize(this.x + 10, currentY + rowStep, this.w - 20, InspectorUiHelper.ELEMENT_H);
-                this.trackBulbSize.setValue(this.light.bulbSize);
-                this.trackBulbSize.render(ctx);
-            }
-
-            ctx.batcher.unclip();
-            currentY += animH;
+            this.light.animation.resetBase();
         }
 
-        return currentY;
-    }
-
-    private int renderExclusionsSection(UIContext ctx, int currentY, int rowStep)
-    {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.exclusionsExpanded, Icons.INVISIBLE, UITheme.TEXT_SECONDARY, UIKeys.PANEL_EXCLUSIONS.get(), 0, 0);
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-
-        int animH = (int) this.exclusionsAnimH;
-
-        if (animH > 0)
-        {
-            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
-            this.entitiesOnlySwitch.resize(this.x, currentY, this.w, InspectorUiHelper.ELEMENT_H);
-            this.entitiesOnlySwitch.render(ctx);
-            this.blocksOnlySwitch.resize(this.x, currentY + rowStep, this.w, InspectorUiHelper.ELEMENT_H);
-            this.blocksOnlySwitch.render(ctx);
-            ctx.batcher.unclip();
-            currentY += animH;
-        }
-
-        return currentY;
-    }
-
-    private boolean handleLightSectionClick(int mx, int my, int relativeMy, int btn, int currentY, int rowStep)
-    {
-        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, this.x, currentY, this.w))
-        {
-            this.nameFocused = true;
-
-            if (this.light.name == null)
-            {
-                this.light.name = "";
-            }
-
-            this.renameCursorIdx = this.light.name.length();
-            return true;
-        }
-
-        int drawY = currentY + rowStep;
-        int btnW = this.typeButtonWidth();
-        LightKind[] kinds = LightKind.values();
-
-        for (int i = 0; i < kinds.length; i++)
-        {
-            int btnX = this.x + 10 + (btnW + 2) * i;
-
-            if (mx >= btnX && mx < btnX + btnW && relativeMy >= drawY && relativeMy < drawY + InspectorUiHelper.ELEMENT_H)
-            {
-                if (this.light.kind != kinds[i])
-                {
-                    UndoManager.pushState();
-                    LightManager.INSTANCE.convertLightType(this.light.id, kinds[i]);
-                }
-
-                return true;
-            }
-        }
-
-        return this.trackIntensity.mouseClicked(mx, my, btn) || this.colorPicker.mouseClicked(mx, my, btn);
+        this.onUpdate.run();
     }
 
     private void scrollTo(int offset)
     {
-        this.scrollY = Math.max(Math.min(0, this.h - 27 - this.contentH), Math.min(0, offset));
-    }
-
-    private void notifyUpdate()
-    {
-        if (this.onUpdate != null)
-        {
-            this.onUpdate.run();
-        }
+        this.scrollY = Math.max(Math.min(0, this.h - CONTENT_Y - 2 - this.contentH), Math.min(0, offset));
     }
 }

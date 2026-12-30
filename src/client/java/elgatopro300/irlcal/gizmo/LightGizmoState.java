@@ -37,6 +37,8 @@ public class LightGizmoState
     public boolean captured;
 
     public float lastDistanceScale = 1F;
+    /** How much the editor shrinks the image, for the gizmo to keep its size on screen. */
+    public float viewScale = 1F;
     public float lastSx = 1F;
     public float lastSy = 1F;
     public float lastSz = 1F;

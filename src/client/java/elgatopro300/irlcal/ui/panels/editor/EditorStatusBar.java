@@ -13,21 +13,21 @@ import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 /**
  * Renders the bottom BBS CML 3.0-styled status HUD (light counts, camera speed,
- * crisp keycap badges for pressed keys, optional debug coordinates) and panel resize handles.
+ * crisp keycap badges for pressed keys, optional debug coordinates).
  */
 public class EditorStatusBar
 {
     public static final int HEIGHT = 20;
 
-    public void renderStatusBar(UIContext ctx, EditorSessionState session, int width, int barY)
+    public void renderStatusBar(UIContext ctx, EditorSessionState session, int x, int width, int barY)
     {
-        ctx.batcher.box(0, barY, width, barY + HEIGHT, UITheme.surfaceDarkest());
-        UITheme.drawDividerH(ctx, 0, barY, width);
+        ctx.batcher.box(x, barY, x + width, barY + HEIGHT, UITheme.surfaceDarkest());
+        UITheme.drawDividerH(ctx, x, barY, width);
 
         int pointCount = LightManager.INSTANCE.getPointLights().size();
         int spotCount = LightManager.INSTANCE.getSpotLights().size();
         int totalLights = pointCount + spotCount + LightManager.INSTANCE.getLights(LightKind.AREA).size();
-        int leftX = 8;
+        int leftX = x + 8;
 
         if (Icons.LIGHT != null)
         {
@@ -48,19 +48,19 @@ public class EditorStatusBar
 
         String scrollStr = UIKeys.SCROLL_VALUE.get(session.lastScrollY);
         int scrollW = CalPlatform.textWidth(scrollStr);
-        int centerX = (width - scrollW) / 2;
+        int centerX = x + (width - scrollW) / 2;
 
-        if (Icons.CAMERA != null)
+        /* In a narrow window there is only room for the lights */
+        if (centerX - 18 >= leftX)
         {
             ctx.batcher.icon(Icons.CAMERA, centerX - 18, barY + 2, UITheme.TEXT_MUTED);
+            ctx.batcher.text(scrollStr, centerX, barY + 6, UITheme.TEXT_SECONDARY);
         }
 
-        ctx.batcher.text(scrollStr, centerX, barY + 6, UITheme.TEXT_SECONDARY);
-
-        this.renderPressedKeyCaps(ctx, session, width, barY);
+        this.renderPressedKeyCaps(ctx, session, x + width, barY);
     }
 
-    private void renderPressedKeyCaps(UIContext ctx, EditorSessionState session, int width, int barY)
+    private void renderPressedKeyCaps(UIContext ctx, EditorSessionState session, int right, int barY)
     {
         if (session.currentlyPressedKeys.isEmpty())
         {
@@ -75,7 +75,7 @@ public class EditorStatusBar
         }
 
         String[] parts = formatted.split("\\+");
-        int rightX = width - 8;
+        int rightX = right - 8;
 
         for (int i = parts.length - 1; i >= 0; i--)
         {
@@ -91,68 +91,6 @@ public class EditorStatusBar
             rightX -= capW;
             UITheme.drawKeyCap(ctx, key, rightX, barY + 3);
             rightX -= 4;
-        }
-    }
-
-    public void renderResizeHandles(
-        UIContext ctx,
-        EditorSessionState session,
-        boolean hasSelectedLight,
-        int width,
-        int height,
-        int topMenuH,
-        int animLeftW,
-        int animRightW,
-        int animTimelineH,
-        int contentH,
-        boolean hoverLeft,
-        boolean dragLeft,
-        boolean hoverRight,
-        boolean dragRight,
-        boolean hoverTimeline,
-        boolean dragTimeline
-    )
-    {
-        if (session.showLeftSidebar && animLeftW > 0)
-        {
-            this.drawVerticalHandle(ctx, animLeftW, topMenuH, height - HEIGHT, hoverLeft, dragLeft);
-        }
-
-        if (session.showRightSidebar && animRightW > 0)
-        {
-            this.drawVerticalHandle(ctx, width - animRightW, topMenuH, height - HEIGHT, hoverRight, dragRight);
-        }
-
-        if (session.showTimeline && hasSelectedLight && animTimelineH > 0)
-        {
-            if (hoverTimeline || dragTimeline)
-            {
-                int col = dragTimeline ? UITheme.primaryColor() : UITheme.withAlpha(UITheme.primaryColor(), 0.55F);
-
-                ctx.batcher.box(animLeftW, contentH - 1, width - animRightW, contentH + 1, col);
-            }
-
-            boolean active = hoverTimeline || dragTimeline;
-            int handleBg = active ? UITheme.surfaceLight() : UITheme.surfaceRaised();
-            int handleBorder = active ? UITheme.primaryColor() : UITheme.outlineControl();
-            int dotCol = active ? UITheme.TEXT_ACTIVE : UITheme.TEXT_MUTED;
-            int cx = animLeftW + (width - animLeftW - animRightW) / 2;
-
-            ctx.batcher.box(cx - 16, contentH - 3, cx + 16, contentH + 3, handleBg);
-            ctx.batcher.outline(cx - 16, contentH - 3, cx + 16, contentH + 3, handleBorder, 1);
-            ctx.batcher.box(cx - 5, contentH - 1, cx - 3, contentH + 1, dotCol);
-            ctx.batcher.box(cx - 1, contentH - 1, cx + 1, contentH + 1, dotCol);
-            ctx.batcher.box(cx + 3, contentH - 1, cx + 5, contentH + 1, dotCol);
-        }
-    }
-
-    private void drawVerticalHandle(UIContext ctx, int x, int topY, int botY, boolean hovered, boolean dragging)
-    {
-        if (hovered || dragging)
-        {
-            int col = dragging ? UITheme.primaryColor() : UITheme.withAlpha(UITheme.primaryColor(), 0.55F);
-
-            ctx.batcher.box(x - 1, topY, x + 1, botY, col);
         }
     }
 }

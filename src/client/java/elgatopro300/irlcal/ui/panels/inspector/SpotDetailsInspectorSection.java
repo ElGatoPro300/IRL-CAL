@@ -11,7 +11,7 @@ import elgatopro300.irlcal.ui.elements.UITrackpad;
  * Collapsible point-specific (radius, fade), spot-specific (cone, distance, fade) or area-specific
  * (rectangle, distance) inspector section.
  */
-public class SpotDetailsInspectorSection
+public class SpotDetailsInspectorSection implements InspectorSection
 {
     private final LightInstance light;
     private final Runnable onUpdate;
@@ -70,6 +70,7 @@ public class SpotDetailsInspectorSection
         this.areaControls = new AreaShapeControls(light, this::notifyUpdate);
     }
 
+    @Override
     public float getOccupiedHeight()
     {
         return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
@@ -85,6 +86,7 @@ public class SpotDetailsInspectorSection
         return this.light.isSpot() ? 5 : 2;
     }
 
+    @Override
     public int render(UIContext ctx, int x, int currentY, int w)
     {
         int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
@@ -123,6 +125,7 @@ public class SpotDetailsInspectorSection
         return currentY;
     }
 
+    @Override
     public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
     {
         if (InspectorUiHelper.isHeaderHit(mx, relativeMy, x, currentY, w))

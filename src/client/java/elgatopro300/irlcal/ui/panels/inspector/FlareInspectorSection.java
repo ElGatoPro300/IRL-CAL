@@ -13,7 +13,7 @@ import elgatopro300.irlcal.ui.elements.UITrackpad;
  * Collapsible lens flare section (strength, style, size), shown for every light kind.
  * Left click on the style row picks the next style, right click the previous one.
  */
-public class FlareInspectorSection
+public class FlareInspectorSection implements InspectorSection
 {
     private static final int ROWS = 3;
     private static final int BUTTON_RIGHT = 1;
@@ -23,7 +23,7 @@ public class FlareInspectorSection
     private final UITrackpad trackStrength;
     private final UITrackpad trackScale;
 
-    private boolean expanded;
+    private boolean expanded = true;
     private float animHeight = -1F;
 
     public FlareInspectorSection(LightInstance light, Runnable onUpdate)
@@ -58,11 +58,13 @@ public class FlareInspectorSection
         };
     }
 
+    @Override
     public float getOccupiedHeight()
     {
-        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + Math.max(0F, this.animHeight);
+        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
     }
 
+    @Override
     public int render(UIContext ctx, int x, int currentY, int w)
     {
         int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
@@ -97,6 +99,7 @@ public class FlareInspectorSection
         return currentY;
     }
 
+    @Override
     public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
     {
         if (InspectorUiHelper.isHeaderHit(mx, relativeMy, x, currentY, w))

@@ -29,6 +29,12 @@ public class GizmoViewportToolbar
         GizmoMode.TOP
     };
 
+    /* The buttons after the modes */
+    private static final int SPACE = 5;
+    private static final int SNAP = 6;
+    private static final int SETTINGS = 7;
+    private static final int COUNT = 8;
+
     private static final IKey[] MODE_LABELS = {
         UIKeys.GIZMO_MODE_MOVE,
         UIKeys.GIZMO_MODE_SCALE,
@@ -49,77 +55,28 @@ public class GizmoViewportToolbar
         };
     }
 
-    /**
-     * Renders the vertical 20px gizmo toolbar and active hover tooltip.
-     */
-    public void render(UIContext ctx, int viewportX, int viewportY)
+    /** Draws it as a column, or as more of them when the view is too short for one. */
+    public void render(UIContext ctx, int viewportX, int viewportY, int viewportH)
     {
         int x = viewportX + MARGIN;
         int y = viewportY + MARGIN;
-        int totalH = (MODES.length + 3) * BTN_H;
-        GizmoMode currentMode = LightGizmo.INSTANCE.getMode();
-        GizmoSpace currentSpace = LightGizmo.INSTANCE.getSpace();
-        boolean snap = LightGizmo.INSTANCE.isSnapToGrid();
-        String tooltip = null;
-        int tooltipY = y;
+        int rows = rows(viewportH);
+        int columns = (COUNT + rows - 1) / rows;
+        int hovered = buttonAt(ctx.mouseX, ctx.mouseY, x, y, rows);
 
-        UITheme.drawSurfacePanel(ctx, x, y, BAR_W, totalH);
+        UITheme.drawSurfacePanel(ctx, x, y, columns * BAR_W, rows * BTN_H);
 
-        for (int i = 0; i < MODES.length; i++)
+        for (int i = 0; i < COUNT; i++)
         {
-            int by = y + i * BTN_H;
-            boolean active = currentMode == MODES[i];
-            boolean hover = ctx.mouseX >= x && ctx.mouseX < x + BAR_W && ctx.mouseY >= by && ctx.mouseY < by + BTN_H;
-
-            this.drawButton(ctx, x, by, iconForMode(MODES[i]), active, hover);
-
-            if (hover)
-            {
-                tooltip = MODE_LABELS[i].get();
-                tooltipY = by;
-            }
+            this.drawButton(ctx, x + i / rows * BAR_W, y + i % rows * BTN_H, icon(i), isActive(i), hovered == i);
         }
 
-        int spaceY = y + MODES.length * BTN_H;
-        boolean hoverSpace = ctx.mouseX >= x && ctx.mouseX < x + BAR_W && ctx.mouseY >= spaceY && ctx.mouseY < spaceY + BTN_H;
-        Icon spaceIcon = currentSpace == GizmoSpace.LOCAL ? Icons.SPACE_LOCAL : Icons.SPACE_GLOBAL;
-
-        UITheme.drawDividerH(ctx, x + 2, spaceY, BAR_W - 4);
-        this.drawButton(ctx, x, spaceY, spaceIcon, currentSpace == GizmoSpace.LOCAL, hoverSpace);
-
-        if (hoverSpace)
+        if (hovered >= 0)
         {
-            tooltip = (currentSpace == GizmoSpace.LOCAL ? UIKeys.GIZMO_SPACE_LOCAL : UIKeys.GIZMO_SPACE_GLOBAL).get();
-            tooltipY = spaceY;
-        }
-
-        int snapY = spaceY + BTN_H;
-        boolean hoverSnap = ctx.mouseX >= x && ctx.mouseX < x + BAR_W && ctx.mouseY >= snapY && ctx.mouseY < snapY + BTN_H;
-
-        this.drawButton(ctx, x, snapY, Icons.CHECKMARK, snap, hoverSnap);
-
-        if (hoverSnap)
-        {
-            tooltip = UIKeys.GIZMO_SNAP.get();
-            tooltipY = snapY;
-        }
-
-        int gearY = snapY + BTN_H;
-        boolean hoverGear = ctx.mouseX >= x && ctx.mouseX < x + BAR_W && ctx.mouseY >= gearY && ctx.mouseY < gearY + BTN_H;
-
-        this.drawButton(ctx, x, gearY, Icons.GEAR, false, hoverGear);
-
-        if (hoverGear)
-        {
-            tooltip = UIKeys.GIZMO_TAB.get();
-            tooltipY = gearY;
-        }
-
-        if (tooltip != null)
-        {
+            String tooltip = label(hovered);
             int tw = CalPlatform.textWidth(tooltip);
-            int tx = x + BAR_W + 4;
-            int ty = tooltipY + 2;
+            int tx = x + columns * BAR_W + 4;
+            int ty = y + hovered % rows * BTN_H + 2;
 
             ctx.batcher.box(tx + 1, ty + 1, tx + tw + 11, ty + 17, 0x66000000);
             ctx.batcher.box(tx, ty, tx + tw + 10, ty + 16, UITheme.SURFACE_RECESSED);
@@ -131,49 +88,83 @@ public class GizmoViewportToolbar
     /**
      * Handles toolbar clicks, returning true when consumed.
      */
-    public boolean mouseClicked(int mx, int my, int btn, int viewportX, int viewportY, Runnable onOpenGizmoSettings)
+    public boolean mouseClicked(int mx, int my, int btn, int viewportX, int viewportY, int viewportH, Runnable onOpenGizmoSettings)
     {
-        if (btn != 0)
+        int button = btn == 0 ? buttonAt(mx, my, viewportX + MARGIN, viewportY + MARGIN, rows(viewportH)) : -1;
+
+        if (button < 0)
         {
             return false;
         }
 
-        int x = viewportX + MARGIN;
-        int y = viewportY + MARGIN;
-        int totalH = (MODES.length + 3) * BTN_H;
-
-        if (mx < x || mx >= x + BAR_W || my < y || my >= y + totalH)
-        {
-            return false;
-        }
-
-        int index = (my - y) / BTN_H;
-
-        if (index >= 0 && index < MODES.length)
-        {
-            LightGizmo.INSTANCE.setMode(MODES[index]);
-            return true;
-        }
-
-        if (index == MODES.length)
+        if (button == SPACE)
         {
             LightGizmo.INSTANCE.toggleSpace();
-            return true;
         }
-
-        if (index == MODES.length + 1)
+        else if (button == SNAP)
         {
             LightGizmo.INSTANCE.setSnapToGrid(!LightGizmo.INSTANCE.isSnapToGrid());
-            return true;
         }
-
-        if (index == MODES.length + 2 && onOpenGizmoSettings != null)
+        else if (button == SETTINGS)
         {
             onOpenGizmoSettings.run();
-            return true;
+        }
+        else
+        {
+            LightGizmo.INSTANCE.setMode(MODES[button]);
         }
 
-        return false;
+        return true;
+    }
+
+    private static int rows(int viewportH)
+    {
+        return Math.max(1, Math.min(COUNT, (viewportH - MARGIN * 2) / BTN_H));
+    }
+
+    private static int buttonAt(int mx, int my, int x, int y, int rows)
+    {
+        if (mx < x || my < y || my >= y + rows * BTN_H)
+        {
+            return -1;
+        }
+
+        int index = (mx - x) / BAR_W * rows + (my - y) / BTN_H;
+
+        return index < COUNT ? index : -1;
+    }
+
+    private static boolean isActive(int button)
+    {
+        return switch (button)
+        {
+            case SPACE -> LightGizmo.INSTANCE.getSpace() == GizmoSpace.LOCAL;
+            case SNAP -> LightGizmo.INSTANCE.isSnapToGrid();
+            case SETTINGS -> false;
+            default -> LightGizmo.INSTANCE.getMode() == MODES[button];
+        };
+    }
+
+    private static Icon icon(int button)
+    {
+        return switch (button)
+        {
+            case SPACE -> isActive(SPACE) ? Icons.SPACE_LOCAL : Icons.SPACE_GLOBAL;
+            case SNAP -> Icons.CHECKMARK;
+            case SETTINGS -> Icons.GEAR;
+            default -> iconForMode(MODES[button]);
+        };
+    }
+
+    private static String label(int button)
+    {
+        return (switch (button)
+        {
+            case SPACE -> isActive(SPACE) ? UIKeys.GIZMO_SPACE_LOCAL : UIKeys.GIZMO_SPACE_GLOBAL;
+            case SNAP -> UIKeys.GIZMO_SNAP;
+            case SETTINGS -> UIKeys.GIZMO_TAB;
+            default -> MODE_LABELS[button];
+        }).get();
     }
 
     private void drawButton(UIContext ctx, int x, int y, Icon icon, boolean active, boolean hover)
