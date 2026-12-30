@@ -27,6 +27,8 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
 
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
@@ -197,18 +199,30 @@ public final class CalPlatform
         try
         {
             NativeImage image = NativeImage.read(png);
-            int w = image.getWidth();
-            int h = image.getHeight();
-            DynamicTexture tex = new DynamicTexture(() -> "cal_dynamic", image);
-            Identifier id = Identifier.fromNamespaceAndPath("cal", "dyn_" + TEXTURE_SEQ.incrementAndGet());
-            Minecraft.getInstance().getTextureManager().register(id, tex);
-            int glId = ((GlTexture) tex.getTexture()).glId();
-            return new Object[] { tex, glId, w, h, id };
+
+            return registerTexture(new DynamicTexture(() -> "cal_dynamic", image), image.getWidth(), image.getHeight());
         }
         catch (IOException e)
         {
             throw new RuntimeException("Failed to read texture stream", e);
         }
+    }
+
+    /** Same as {@link #createTexture} for an empty texture, which something is copied into later. */
+    public static Object[] createBlankTexture(int width, int height)
+    {
+        RenderSystem.assertOnRenderThread();
+
+        return registerTexture(new SmoothTexture(new NativeImage(width, height, true)), width, height);
+    }
+
+    private static Object[] registerTexture(DynamicTexture tex, int w, int h)
+    {
+        Identifier id = Identifier.fromNamespaceAndPath("cal", "dyn_" + TEXTURE_SEQ.incrementAndGet());
+        Minecraft.getInstance().getTextureManager().register(id, tex);
+        int glId = ((GlTexture) tex.getTexture()).glId();
+
+        return new Object[] { tex, glId, w, h, id };
     }
 
     public static void bindTextureId(int id, boolean nearest)
@@ -388,5 +402,16 @@ public final class CalPlatform
         double z;
         float yaw;
         float pitch;
+    }
+
+    /** Smooths what is drawn at another size, such as the world inside the editor. */
+    private static final class SmoothTexture extends DynamicTexture
+    {
+        private SmoothTexture(NativeImage image)
+        {
+            super(() -> "cal_view", image);
+
+            this.sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, false);
+        }
     }
 }

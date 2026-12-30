@@ -20,4 +20,7 @@ public interface NativeOverlay
 
     /** Draws everything queued since the last flush. */
     void flush();
+
+    /** Copies the finished world image into a texture created by {@code CalPlatform}; false when the sizes differ. */
+    boolean copyWorld(Object textureHandle, int width, int height);
 }

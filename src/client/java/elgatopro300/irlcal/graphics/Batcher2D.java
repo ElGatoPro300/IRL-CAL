@@ -74,6 +74,28 @@ public class Batcher2D
         }
     }
 
+    /** Draws a whole texture stretched into a box. {@code flipped} is for images drawn by the game, which start at the bottom. */
+    public void image(Texture texture, int x, int y, int w, int h, boolean flipped, int color)
+    {
+        /* The size of the texture only turns pixels into coordinates, so the size of the box works as well */
+        CalPlatform.texturedRect(
+            this.ctx,
+            texture.handle,
+            texture.key,
+            texture.id,
+            w,
+            flipped ? -h : h,
+            texture.nearest,
+            0,
+            flipped ? -h : 0,
+            w,
+            h,
+            x,
+            y,
+            color
+        );
+    }
+
     private void drawSingleLayer(Texture texture, int texX, int texY, int texW, int texH, float x, float y, int color)
     {
         CalPlatform.texturedRect(

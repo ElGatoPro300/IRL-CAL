@@ -211,31 +211,36 @@ public final class CalPlatform
     public static Object[] createTexture(InputStream png, boolean nearest)
     {
         RenderSystem.assertOnRenderThread();
-        try
+        try (NativeImage image = NativeImage.read(png))
         {
-            TextureResources tex;
-            int w;
-            int h;
-
-            try (NativeImage image = NativeImage.read(png))
-            {
-                FilterMode filter = nearest ? FilterMode.NEAREST : FilterMode.LINEAR;
-                GpuSampler sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, filter, filter, false);
-
-                w = image.getWidth();
-                h = image.getHeight();
-                tex = TextureResources.from2dImage(() -> "cal_dynamic", image, sampler);
-            }
-
-            Identifier id = Identifier.fromNamespaceAndPath("cal", "dyn_" + TEXTURE_SEQ.incrementAndGet());
-            Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(tex));
-            int glId = GlStates.textureId(tex.texture());
-            return new Object[] { tex, glId, w, h, id };
+            return registerTexture(image, nearest);
         }
         catch (IOException e)
         {
             throw new RuntimeException("Failed to read texture stream", e);
         }
+    }
+
+    /** Same as {@link #createTexture} for an empty texture, which something is copied into later. */
+    public static Object[] createBlankTexture(int width, int height)
+    {
+        RenderSystem.assertOnRenderThread();
+        try (NativeImage image = new NativeImage(width, height, true))
+        {
+            return registerTexture(image, false);
+        }
+    }
+
+    private static Object[] registerTexture(NativeImage image, boolean nearest)
+    {
+        FilterMode filter = nearest ? FilterMode.NEAREST : FilterMode.LINEAR;
+        GpuSampler sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, filter, filter, false);
+        TextureResources tex = TextureResources.from2dImage(() -> "cal_dynamic", image, sampler);
+        Identifier id = Identifier.fromNamespaceAndPath("cal", "dyn_" + TEXTURE_SEQ.incrementAndGet());
+
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(tex));
+
+        return new Object[] { tex, GlStates.textureId(tex.texture()), image.getWidth(), image.getHeight(), id };
     }
 
     public static void bindTextureId(int id, boolean nearest)

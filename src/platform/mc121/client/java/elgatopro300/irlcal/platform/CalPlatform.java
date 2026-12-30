@@ -197,17 +197,30 @@ public final class CalPlatform
         RenderSystem.assertOnRenderThread();
         try
         {
-            NativeImage image = NativeImage.read(png);
-            int w = image.getWidth();
-            int h = image.getHeight();
-            NativeImageBackedTexture tex = new NativeImageBackedTexture(image);
-            int id = tex.getGlId();
-            return new Object[] { tex, id, w, h, null };
+            return registerTexture(NativeImage.read(png));
         }
         catch (IOException e)
         {
             throw new RuntimeException("Failed to read texture stream", e);
         }
+    }
+
+    /** Same as {@link #createTexture} for an empty texture, which something is copied into later. */
+    public static Object[] createBlankTexture(int width, int height)
+    {
+        RenderSystem.assertOnRenderThread();
+
+        return registerTexture(new NativeImage(width, height, true));
+    }
+
+    private static Object[] registerTexture(NativeImage image)
+    {
+        int w = image.getWidth();
+        int h = image.getHeight();
+        NativeImageBackedTexture tex = new NativeImageBackedTexture(image);
+        int id = tex.getGlId();
+
+        return new Object[] { tex, id, w, h, null };
     }
 
     public static void bindTextureId(int id, boolean nearest)

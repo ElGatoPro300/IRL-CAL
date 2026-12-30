@@ -197,6 +197,21 @@ public final class PearlOverlay implements NativeOverlay
         }
     }
 
+    @Override
+    public boolean copyWorld(Object textureHandle, int width, int height)
+    {
+        RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+
+        if (!(textureHandle instanceof TextureResources texture) || target.getColorTexture() == null || target.width != width || target.height != height)
+        {
+            return false;
+        }
+
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(target.getColorTexture(), texture.texture(), 0, 0, 0, 0, 0, width, height);
+
+        return true;
+    }
+
     private void draw(RenderTarget target)
     {
         GpuFormat color = target.getColorTexture().getFormat();

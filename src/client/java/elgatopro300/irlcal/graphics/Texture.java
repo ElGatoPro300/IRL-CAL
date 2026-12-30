@@ -18,23 +18,28 @@ public class Texture
 
     public Texture(InputStream png, boolean nearest)
     {
-        if (png == null)
-        {
-            throw new IllegalArgumentException("PNG input stream cannot be null");
-        }
+        this(CalPlatform.createTexture(png, nearest), nearest);
+    }
 
-        Object[] created = CalPlatform.createTexture(png, nearest);
+    public Texture(InputStream png)
+    {
+        this(png, false);
+    }
+
+    /** An empty texture, to copy something into it later. */
+    public Texture(int width, int height)
+    {
+        this(CalPlatform.createBlankTexture(width, height), false);
+    }
+
+    private Texture(Object[] created, boolean nearest)
+    {
         this.handle = created[0];
         this.id = (Integer) created[1];
         this.width = (Integer) created[2];
         this.height = (Integer) created[3];
         this.key = created.length > 4 ? created[4] : null;
         this.nearest = nearest;
-    }
-
-    public Texture(InputStream png)
-    {
-        this(png, false);
     }
 
     public void bind()

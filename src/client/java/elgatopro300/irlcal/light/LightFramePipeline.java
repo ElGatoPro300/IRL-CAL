@@ -9,6 +9,7 @@ import elgatopro300.irlcal.core.light.iris.IrisShadersState;
 import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.graphics.MainTargetScope;
+import elgatopro300.irlcal.graphics.WorldCapture;
 import elgatopro300.irlcal.light.flare.FlareRenderer;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -150,6 +151,11 @@ public final class LightFramePipeline
         if (BBS_LOADED)
         {
             ClientRuntime.get().guides().flush();
+        }
+
+        if (drawsGizmoAfterWorld())
+        {
+            WorldCapture.INSTANCE.capture();
         }
     }
 }
