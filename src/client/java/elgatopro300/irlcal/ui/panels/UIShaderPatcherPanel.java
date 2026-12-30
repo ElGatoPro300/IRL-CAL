@@ -196,8 +196,8 @@ public class UIShaderPatcherPanel extends UIElement {
         int headerH = 22;
         UITheme.drawOverlayShell(ctx, x, y, w, h, headerH, L10n.get("cal.ui.patcher_title"));
 
-        int colW = 200;
-        int colH = 140;
+        int colW = this.columnWidth();
+        int colH = this.columnHeight();
         int leftColX = x + 15;
         int rightColX = x + w - colW - 15;
         int colY = y + headerH + 20;
@@ -233,6 +233,17 @@ public class UIShaderPatcherPanel extends UIElement {
 
         int statusY = btnY + btnH + 10;
         renderStatusLine(ctx, x + 15, statusY, w - 30);
+    }
+
+    private int columnWidth()
+    {
+        return (this.w - 50) / 2;
+    }
+
+    /** What the rest of the window leaves for the lists. */
+    private int columnHeight()
+    {
+        return this.h - 160;
     }
 
     private void renderColumnHeader(UIContext ctx, int cx, int cy, int cw, String title, boolean withRefresh) {
@@ -374,8 +385,8 @@ public class UIShaderPatcherPanel extends UIElement {
             return true;
         }
 
-        int colW = 200;
-        int colH = 140;
+        int colW = this.columnWidth();
+        int colH = this.columnHeight();
         int leftColX = x + 15;
         int rightColX = x + w - colW - 15;
         int colY = y + 22 + 20;
@@ -441,8 +452,8 @@ public class UIShaderPatcherPanel extends UIElement {
 
     @Override
     public boolean scroll(int mx, int my, double amount) {
-        int colW = 200;
-        int colH = 140;
+        int colW = this.columnWidth();
+        int colH = this.columnHeight();
         int leftColX = x + 15;
         int rightColX = x + w - colW - 15;
         int colY = y + 22 + 20;

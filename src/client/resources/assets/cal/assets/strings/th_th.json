@@ -461,6 +461,7 @@
     "cal.ui.saved_success": "บันทึกการตั้งค่าแสงเรียบร้อยแล้ว!",
     "cal.ui.scroll_value": "ความเร็ว: %.2f",
     "cal.ui.search": "ค้นหาแสง...",
+    "cal.ui.search_any": "ค้นหา...",
     "cal.ui.seconds": "วินาที",
     "cal.ui.settings": "ตั้งค่า",
     "cal.ui.settings_appearance": "รูปลักษณ์",

@@ -80,9 +80,7 @@ public class AreaShapeControls
 
     private int renderRow(UIContext ctx, UITrackpad track, float value, int x, int drawY, int w, int rowStep)
     {
-        track.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-        track.setValue(value);
-        track.render(ctx);
+        InspectorUiHelper.renderTrack(ctx, track, value, x, drawY, w);
 
         return drawY + rowStep;
     }

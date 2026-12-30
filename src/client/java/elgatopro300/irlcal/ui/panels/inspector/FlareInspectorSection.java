@@ -1,19 +1,21 @@
 package elgatopro300.irlcal.ui.panels.inspector;
 
+import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.FlareStyle;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
-import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.panels.timeline.TrackGroup;
+import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 /**
  * Collapsible lens flare section (strength, style, size), shown for every light kind.
  * Left click on the style row picks the next style, right click the previous one.
  */
-public class FlareInspectorSection implements InspectorSection
+public class FlareInspectorSection extends AccordionSection
 {
     private static final int ROWS = 3;
     private static final int BUTTON_RIGHT = 1;
@@ -23,11 +25,10 @@ public class FlareInspectorSection implements InspectorSection
     private final UITrackpad trackStrength;
     private final UITrackpad trackScale;
 
-    private boolean expanded = true;
-    private float animHeight = -1F;
-
-    public FlareInspectorSection(LightInstance light, Runnable onUpdate)
+    public FlareInspectorSection(LightInstance light, EditorSessionState session, Runnable onUpdate)
     {
+        super(session, "flare", TrackGroup.EFFECTS.color);
+
         this.light = light;
         this.onUpdate = onUpdate;
 
@@ -59,64 +60,27 @@ public class FlareInspectorSection implements InspectorSection
     }
 
     @Override
-    public float getOccupiedHeight()
+    protected Icon getIcon()
     {
-        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
+        return Icons.SUN;
     }
 
     @Override
-    public int render(UIContext ctx, int x, int currentY, int w)
+    protected IKey getTitle()
     {
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-        float targetH = this.expanded ? rowStep * ROWS : 0F;
-
-        this.animHeight = InspectorUiHelper.animateHeight(this.animHeight, targetH);
-
-        InspectorUiHelper.drawAccordionHeader(
-            ctx,
-            x,
-            currentY,
-            w,
-            this.expanded,
-            Icons.SUN,
-            0xFFFFFFFF,
-            UIKeys.PANEL_FLARE.get(),
-            0xFF4E342E,
-            0xFF795548
-        );
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-
-        int animH = (int) this.animHeight;
-
-        if (animH > 0)
-        {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH);
-            this.renderBody(ctx, x, currentY, w, rowStep);
-            ctx.batcher.unclip();
-            currentY += animH;
-        }
-
-        return currentY;
+        return UIKeys.PANEL_FLARE;
     }
 
     @Override
-    public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
+    protected int getBodyHeight()
     {
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, x, currentY, w))
-        {
-            this.expanded = !this.expanded;
-            return true;
-        }
+        return ROW_STEP * ROWS;
+    }
 
-        if (!this.expanded)
-        {
-            return false;
-        }
-
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-        int styleY = currentY + InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + rowStep;
-
-        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, styleY, w))
+    @Override
+    protected boolean clickBody(int mx, int my, int relativeMy, int btn, int x, int y, int w)
+    {
+        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, y + ROW_STEP, w))
         {
             FlareStyle current = this.light.flareStyle == null ? FlareStyle.STAR : this.light.flareStyle;
 
@@ -129,27 +93,14 @@ public class FlareInspectorSection implements InspectorSection
         return this.trackStrength.mouseClicked(mx, my, btn) || this.trackScale.mouseClicked(mx, my, btn);
     }
 
-    private void renderBody(UIContext ctx, int x, int currentY, int w, int rowStep)
+    @Override
+    protected void renderBody(UIContext ctx, int x, int y, int w)
     {
-        int drawY = currentY;
-
-        this.trackStrength.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-        this.trackStrength.setValue(this.light.flareStrength);
-        this.trackStrength.render(ctx);
-        drawY += rowStep;
-
         FlareStyle style = this.light.flareStyle == null ? FlareStyle.STAR : this.light.flareStyle;
-        boolean hover = InspectorUiHelper.isRowButtonHit(ctx.mouseX, ctx.mouseY, x, drawY, w);
 
-        ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, hover ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_RAISED);
-        ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, UITheme.OUTLINE_CONTROL, 1);
-        ctx.batcher.text(UIKeys.PROP_FLARE_STYLE.get() + ": " + styleKey(style).get(), x + 16, drawY + 4, hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
-        ctx.batcher.icon(Icons.HORIZONTAL_ARROW, x + w - 26, drawY, UITheme.TEXT_SECONDARY);
-        drawY += rowStep;
-
-        this.trackScale.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-        this.trackScale.setValue(this.light.flareScale);
-        this.trackScale.render(ctx);
+        InspectorUiHelper.renderTrack(ctx, this.trackStrength, this.light.flareStrength, x, y, w);
+        InspectorUiHelper.renderPicker(ctx, x, y + ROW_STEP, w, UIKeys.PROP_FLARE_STYLE.get(), styleKey(style).get(), false);
+        InspectorUiHelper.renderTrack(ctx, this.trackScale, this.light.flareScale, x, y + ROW_STEP * 2, w);
     }
 
     private void notifyUpdate()

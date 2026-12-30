@@ -14,6 +14,7 @@ import elgatopro300.irlcal.ui.animation.UIAnimatedValue;
 import elgatopro300.irlcal.ui.camera.EditorCamera;
 import elgatopro300.irlcal.ui.dock.EditorFrame;
 import elgatopro300.irlcal.ui.dock.EditorTab;
+import elgatopro300.irlcal.ui.elements.popup.UIPopupMenu;
 import elgatopro300.irlcal.ui.panels.editor.EditorFrameController;
 import elgatopro300.irlcal.ui.panels.editor.EditorLightActions;
 import elgatopro300.irlcal.ui.panels.editor.EditorSettingsPopup;
@@ -36,6 +37,7 @@ public class UIEditorPanel extends UIElement
 {
     private static final int PATCHER_W = 450;
     private static final int PATCHER_H = 300;
+    private static final int SCREEN_MARGIN = 4;
     private static final int CATEGORY_KEYBINDS = 2;
     private static final int CATEGORY_GIZMO = 8;
 
@@ -48,7 +50,6 @@ public class UIEditorPanel extends UIElement
     private final LightOutlinerPanel outlinerPanel = new LightOutlinerPanel();
     private final GizmoViewportToolbar gizmoToolbar = new GizmoViewportToolbar();
     private final ViewportStrip viewportStrip;
-    private final ViewportContextMenu contextMenu = new ViewportContextMenu();
     private final EditorStatusBar statusBar = new EditorStatusBar();
     private final EditorSettingsPopup settingsPopup = new EditorSettingsPopup();
     private final UIShaderPatcherPanel patcherPanel = new UIShaderPatcherPanel(this::closePatcher);
@@ -94,7 +95,7 @@ public class UIEditorPanel extends UIElement
 
     public void closeContextMenu()
     {
-        this.contextMenu.close();
+        this.session.popups.close();
     }
 
     /** True while the keys go to the interface, so they do not move the camera nor the gizmo. */
@@ -104,6 +105,7 @@ public class UIEditorPanel extends UIElement
             || this.patcherOpen
             || this.isSearching()
             || this.session.trackpads.isActive()
+            || this.session.popups.isTyping()
             || this.isTypingInPanel();
     }
 
@@ -151,12 +153,11 @@ public class UIEditorPanel extends UIElement
             String timelineTooltip = this.timelinePanel.getTooltip();
 
             tooltip = timelineTooltip == null ? tooltip : timelineTooltip;
-            this.timelinePanel.renderPopup(ctx);
         }
 
         this.settingsPopup.render(ctx, this.session, this.w, this.h);
         this.renderPatcher(ctx);
-        this.contextMenu.render(ctx, this.w, this.h);
+        this.session.popups.render(ctx);
 
         if (tooltip != null && !this.settingsPopup.isVisible() && !this.patcherOpen)
         {
@@ -186,15 +187,7 @@ public class UIEditorPanel extends UIElement
             return true;
         }
 
-        if (this.isTimelineOpen() && this.timelinePanel.hasPopup())
-        {
-            this.timelinePressed = true;
-            this.timelinePanel.mouseClicked(mx, my, btn);
-
-            return true;
-        }
-
-        if (this.contextMenu.handlePopupClick(mx, my, this.w, this.h) || this.frameController.mouseClicked(mx, my, btn))
+        if (this.session.popups.mouseClicked(mx, my, btn) || this.frameController.mouseClicked(mx, my, btn))
         {
             return true;
         }
@@ -223,7 +216,7 @@ public class UIEditorPanel extends UIElement
 
         return this.viewportStrip.mouseClicked(mx, my, btn)
             || this.gizmoToolbar.mouseClicked(mx, my, btn, this.frame.viewX, this.frame.viewY, this.frame.viewH, () -> this.settingsPopup.openCategory(CATEGORY_GIZMO))
-            || btn == 1 && this.contextMenu.tryOpen(mx, my, this.frame);
+            || btn == 1 && this.openViewMenu(mx, my);
     }
 
     @Override
@@ -244,6 +237,11 @@ public class UIEditorPanel extends UIElement
         if (this.settingsPopup.mouseReleased(mx, my, btn) || this.settingsPopup.isVisible())
         {
             return true;
+        }
+
+        if (this.session.popups.isOpen())
+        {
+            this.session.popups.mouseReleased(mx, my, btn);
         }
 
         if (this.timelinePressed)
@@ -267,6 +265,11 @@ public class UIEditorPanel extends UIElement
         if (this.settingsPopup.isVisible())
         {
             return this.settingsPopup.mouseDragged(mx, my, btn, dx, dy, this.w);
+        }
+
+        if (this.session.popups.isOpen())
+        {
+            return this.session.popups.mouseDragged(mx, my, btn, dx, dy);
         }
 
         if (this.timelinePressed && this.timelinePanel != null)
@@ -295,9 +298,9 @@ public class UIEditorPanel extends UIElement
         {
             this.settingsPopup.scroll(mx, my, amount, this.w, this.h);
         }
-        else if (this.isTimelineOpen() && this.timelinePanel.hasPopup())
+        else if (this.session.popups.isOpen())
         {
-            this.timelinePanel.scroll(mx, my, amount);
+            this.session.popups.scroll(mx, my, amount);
         }
         else if (this.frame.isInSettings(mx, my))
         {
@@ -327,6 +330,13 @@ public class UIEditorPanel extends UIElement
 
         if (this.session.trackpads.keyPressed(keyCode))
         {
+            return true;
+        }
+
+        if (!this.settingsPopup.isVisible() && this.session.popups.isOpen())
+        {
+            this.session.popups.keyPressed(keyCode, scanCode, modifiers);
+
             return true;
         }
 
@@ -403,6 +413,13 @@ public class UIEditorPanel extends UIElement
             return this.settingsPopup.charTyped(character, modifiers);
         }
 
+        if (this.session.popups.isOpen())
+        {
+            this.session.popups.charTyped(character, modifiers);
+
+            return true;
+        }
+
         return this.isSearching() && this.outlinerPanel.charTyped(character)
             || this.inspectorPanel != null && this.inspectorPanel.charTyped(character, modifiers)
             || this.isTimelineOpen() && this.timelinePanel.charTyped(character, modifiers)
@@ -414,10 +431,31 @@ public class UIEditorPanel extends UIElement
         LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
 
         this.session.trackpads.clear();
+        this.session.popups.close();
         this.timelinePressed = false;
         this.inspectorPanel = selected == null ? null : new LightInspectorPanel(selected, this.session, () -> {});
         this.timelinePanel = selected == null ? null : new AnimationEditorPanel(selected, this.session);
         this.lastSelected = selected;
+    }
+
+    private boolean openViewMenu(int mx, int my)
+    {
+        UIPopupMenu menu = ViewportContextMenu.create(mx, my, this.frame);
+
+        if (menu == null)
+        {
+            return false;
+        }
+
+        /* Changing the light closes what was open for the other one */
+        if (LightGizmo.INSTANCE.getSelectedLight() != this.lastSelected)
+        {
+            this.rebuildLightPanels();
+        }
+
+        this.session.popups.open(menu);
+
+        return true;
     }
 
     private void openTab(EditorTab tab)
@@ -456,6 +494,13 @@ public class UIEditorPanel extends UIElement
         {
             this.inspectorPanel.resize(contentX, contentY + 1, contentW, this.h - contentY - 1);
             this.inspectorPanel.render(ctx);
+
+            if (this.session.tab == EditorTab.ANIMATION && this.isTimelineOpen() && this.timelinePanel.hasDetachedOptions())
+            {
+                int optionsY = contentY + 1 + this.inspectorPanel.getContentBottom();
+
+                this.timelinePanel.renderOptions(ctx, contentX, optionsY, contentW, this.h - optionsY);
+            }
         }
         else
         {
@@ -487,6 +532,11 @@ public class UIEditorPanel extends UIElement
         {
             this.toolsPanel.mouseClicked(mx, my, btn, contentX, contentY + 1, contentW);
         }
+        else if (this.isOverTimelineOptions(mx, my))
+        {
+            this.timelinePressed = true;
+            this.timelinePanel.mouseClicked(mx, my, btn);
+        }
         else if (this.inspectorPanel != null)
         {
             this.inspectorPanel.mouseClicked(mx, my, btn);
@@ -506,6 +556,10 @@ public class UIEditorPanel extends UIElement
         {
             this.toolsPanel.scroll(amount, this.h - contentY - 1);
         }
+        else if (this.isOverTimelineOptions(mx, my))
+        {
+            this.timelinePanel.scroll(mx, my, amount);
+        }
         else if (this.inspectorPanel != null)
         {
             this.inspectorPanel.scroll(mx, my, amount);
@@ -515,6 +569,11 @@ public class UIEditorPanel extends UIElement
     private boolean isTimelineOpen()
     {
         return this.session.layout.showTimeline && this.timelinePanel != null;
+    }
+
+    private boolean isOverTimelineOptions(int mx, int my)
+    {
+        return this.isTimelineOpen() && this.timelinePanel.isInOptions(mx, my);
     }
 
     private boolean isSearching()
@@ -566,7 +625,11 @@ public class UIEditorPanel extends UIElement
 
         ctx.batcher.box(0, 0, this.w, this.h, UITheme.withAlpha(0xFF0B0B0E, 0.56F * scale));
         ctx.batcher.pushScaleCentered(this.w / 2F, this.h / 2F, scale);
-        this.patcherPanel.resize((this.w - PATCHER_W) / 2, (this.h - PATCHER_H) / 2, PATCHER_W, PATCHER_H);
+
+        int width = Math.min(PATCHER_W, this.w - SCREEN_MARGIN * 2);
+        int height = Math.min(PATCHER_H, this.h - SCREEN_MARGIN * 2);
+
+        this.patcherPanel.resize((this.w - width) / 2, (this.h - height) / 2, width, height);
         this.patcherPanel.render(ctx);
         ctx.batcher.popTransform();
     }

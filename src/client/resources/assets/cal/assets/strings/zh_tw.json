@@ -461,6 +461,7 @@
     "cal.ui.saved_success": "燈光設定已成功儲存！",
     "cal.ui.scroll_value": "速度：%.2f",
     "cal.ui.search": "搜尋燈光...",
+    "cal.ui.search_any": "搜索...",
     "cal.ui.seconds": "秒",
     "cal.ui.settings": "設定",
     "cal.ui.settings_appearance": "外觀",

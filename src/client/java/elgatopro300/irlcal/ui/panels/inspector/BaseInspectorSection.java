@@ -1,5 +1,6 @@
 package elgatopro300.irlcal.ui.panels.inspector;
 
+import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightKind;
@@ -7,16 +8,18 @@ import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
+import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.elements.UIColorPicker;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.panels.timeline.TrackGroup;
+import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 /** What every light has: its name, its type, its intensity and its color. */
-public class BaseInspectorSection implements InspectorSection
+public class BaseInspectorSection extends AccordionSection
 {
-    private static final int ROW_STEP = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
     private static final int PICKER_H = 110;
 
     private final LightInstance light;
@@ -24,13 +27,13 @@ public class BaseInspectorSection implements InspectorSection
     private final UITrackpad intensity;
 
     private UIColorPicker color;
-    private boolean expanded = true;
     private boolean nameFocused;
     private int nameCursor;
-    private float animHeight = -1F;
 
-    public BaseInspectorSection(LightInstance light, Runnable onUpdate)
+    public BaseInspectorSection(LightInstance light, EditorSessionState session, Runnable onUpdate)
     {
+        super(session, "light", TrackGroup.LIGHT.color);
+
         this.light = light;
         this.onUpdate = onUpdate;
         this.intensity = new UITrackpad(UIKeys.PROP_INTENSITY, light.intensity, 0F, 20F, (value) ->
@@ -50,7 +53,7 @@ public class BaseInspectorSection implements InspectorSection
     /** True while the name or the color of the light is being typed. */
     public boolean isTyping()
     {
-        return this.nameFocused || this.expanded && this.color.isTyping();
+        return this.nameFocused || this.isExpanded() && this.color.isTyping();
     }
 
     public void unfocus()
@@ -59,37 +62,32 @@ public class BaseInspectorSection implements InspectorSection
     }
 
     @Override
-    public float getOccupiedHeight()
+    protected Icon getIcon()
     {
-        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
+        return Icons.LIGHT;
     }
 
     @Override
-    public int render(UIContext ctx, int x, int y, int w)
+    protected IKey getTitle()
     {
-        this.animHeight = InspectorUiHelper.animateHeight(this.animHeight, this.expanded ? ROW_STEP * 3 + PICKER_H + InspectorUiHelper.GAP : 0F);
-        InspectorUiHelper.drawAccordionHeader(ctx, x, y, w, this.expanded, Icons.LIGHT, UITheme.TEXT_SECONDARY, UIKeys.LIGHT_SETTINGS.get(), 0, 0);
+        return UIKeys.LIGHT_SETTINGS;
+    }
 
-        int rowY = y + InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-        int height = (int) this.animHeight;
+    @Override
+    protected int getBodyHeight()
+    {
+        return ROW_STEP * 3 + PICKER_H + InspectorUiHelper.GAP;
+    }
 
-        if (height <= 0)
-        {
-            return rowY;
-        }
-
-        ctx.batcher.clip(x + 2, rowY, w - 4, height);
-        this.renderName(ctx, x, rowY, w);
-        this.renderTypes(ctx, x, rowY + ROW_STEP, w);
-        this.intensity.resize(x + 10, rowY + ROW_STEP * 2, w - 20, InspectorUiHelper.ELEMENT_H);
-        this.intensity.setValue(this.light.intensity);
-        this.intensity.render(ctx);
-        this.color.resize(x + 10, rowY + ROW_STEP * 3, w - 20, PICKER_H);
+    @Override
+    protected void renderBody(UIContext ctx, int x, int y, int w)
+    {
+        this.renderName(ctx, x, y, w);
+        this.renderTypes(ctx, x, y + ROW_STEP, w);
+        InspectorUiHelper.renderTrack(ctx, this.intensity, this.light.intensity, x, y + ROW_STEP * 2, w);
+        this.color.resize(x + 10, y + ROW_STEP * 3, w - 20, PICKER_H);
         this.color.setColors(this.light.r, this.light.g, this.light.b);
         this.color.render(ctx);
-        ctx.batcher.unclip();
-
-        return rowY + height;
     }
 
     @Override
@@ -97,21 +95,13 @@ public class BaseInspectorSection implements InspectorSection
     {
         this.nameFocused = false;
 
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, x, y, w))
-        {
-            this.expanded = !this.expanded;
+        return super.mouseClicked(mx, my, relativeMy, btn, x, y, w);
+    }
 
-            return true;
-        }
-
-        if (!this.expanded)
-        {
-            return false;
-        }
-
-        int rowY = y + InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-
-        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, rowY, w))
+    @Override
+    protected boolean clickBody(int mx, int my, int relativeMy, int btn, int x, int y, int w)
+    {
+        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, y, w))
         {
             this.nameFocused = true;
             this.nameCursor = this.name().length();
@@ -119,7 +109,7 @@ public class BaseInspectorSection implements InspectorSection
             return true;
         }
 
-        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, rowY + ROW_STEP, w))
+        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, y + ROW_STEP, w))
         {
             this.pickType(mx - x - 10, typeWidth(w));
 
@@ -143,7 +133,7 @@ public class BaseInspectorSection implements InspectorSection
     {
         if (!this.nameFocused)
         {
-            return this.expanded && this.color.keyPressed(key, scan, action);
+            return this.isExpanded() && this.color.keyPressed(key, scan, action);
         }
 
         String name = this.name();
@@ -178,7 +168,7 @@ public class BaseInspectorSection implements InspectorSection
     {
         if (!this.nameFocused)
         {
-            return this.expanded && this.color.charTyped(character, modifiers);
+            return this.isExpanded() && this.color.charTyped(character, modifiers);
         }
 
         if (!Character.isISOControl(character))
@@ -214,8 +204,7 @@ public class BaseInspectorSection implements InspectorSection
     {
         String name = this.name();
 
-        ctx.batcher.box(x + 10, y, x + w - 10, y + InspectorUiHelper.ELEMENT_H, UITheme.SURFACE_RECESSED);
-        ctx.batcher.outline(x + 10, y, x + w - 10, y + InspectorUiHelper.ELEMENT_H, this.nameFocused ? UITheme.ACCENT_PRIMARY : UITheme.OUTLINE_CONTROL, 1);
+        UITheme.drawInputBox(ctx, x + 10, y, w - 20, InspectorUiHelper.ELEMENT_H, this.nameFocused, InspectorUiHelper.isRowButtonHit(ctx.mouseX, ctx.mouseY, x, y, w));
 
         if (name.isEmpty() && !this.nameFocused)
         {

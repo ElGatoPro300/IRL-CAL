@@ -14,6 +14,7 @@ public final class TimelineBounds
     private static final int OPTIONS_W = 160;
     private static final int OPTIONS_NARROW_W = 140;
     private static final int MIN_GRAPH_W = 220;
+    private static final int MIN_NARROW_GRAPH_W = 100;
     private static final int FIT_MARGIN = 30;
 
     public int x;
@@ -27,6 +28,8 @@ public final class TimelineBounds
     public int bodyH;
     public int optionsX;
     public int optionsW;
+    /** The options do not fit at all, and have to be shown somewhere else. */
+    public boolean detachedOptions;
 
     /**
      * @param needsOptions without room for everything, the options only take their place while there are some
@@ -41,7 +44,8 @@ public final class TimelineBounds
         boolean narrow = w < LABELS_W + OPTIONS_W + MIN_GRAPH_W;
 
         this.labelsW = narrow ? LABELS_NARROW_W : LABELS_W;
-        this.optionsW = narrow ? needsOptions ? Math.min(OPTIONS_NARROW_W, Math.max(0, w - this.labelsW - 40)) : 0 : OPTIONS_W;
+        this.detachedOptions = w < LABELS_NARROW_W + OPTIONS_NARROW_W + MIN_NARROW_GRAPH_W;
+        this.optionsW = !narrow ? OPTIONS_W : needsOptions && !this.detachedOptions ? OPTIONS_NARROW_W : 0;
         this.optionsX = x + w - this.optionsW;
         this.graphX = x + this.labelsW;
         this.graphW = Math.max(1, this.optionsX - this.graphX);
@@ -72,11 +76,6 @@ public final class TimelineBounds
     public boolean isInLabels(double mx, double my)
     {
         return mx >= this.x && mx < this.graphX && my >= this.bodyY && my < this.bottom();
-    }
-
-    public boolean isInOptions(double mx, double my)
-    {
-        return this.optionsW > 0 && mx >= this.optionsX && mx < this.x + this.w && my >= this.y && my < this.bottom();
     }
 
     public float toX(TimelineView view, double time)

@@ -8,7 +8,6 @@ import elgatopro300.irlcal.ui.UITheme;
 public abstract class UIPopup extends UIElement
 {
     private static final int SCREEN_MARGIN = 4;
-    private static final int BACKGROUND = 0xF00B0E14;
 
     private boolean closed;
 
@@ -36,8 +35,6 @@ public abstract class UIPopup extends UIElement
     @Override
     public void render(UIContext ctx)
     {
-        /* Nothing under it can be read through the glass */
-        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, BACKGROUND);
         UITheme.drawContextMenuPanel(ctx, this.x, this.y, this.w, this.h);
         this.renderContent(ctx);
     }

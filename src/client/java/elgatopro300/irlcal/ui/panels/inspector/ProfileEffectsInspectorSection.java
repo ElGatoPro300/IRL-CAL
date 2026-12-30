@@ -1,18 +1,22 @@
 package elgatopro300.irlcal.ui.panels.inspector;
 
+import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.light.LightProfileRegistration;
 import elgatopro300.irlcal.manager.LightEffectsProfile;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.elements.UISwitch;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.panels.timeline.TrackGroup;
+import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 /**
  * Collapsible inspector section for per-light volumetric and outline profile overrides.
  */
-public class ProfileEffectsInspectorSection implements InspectorSection
+public class ProfileEffectsInspectorSection extends AccordionSection
 {
     private final LightInstance light;
     private final Runnable onUpdate;
@@ -37,11 +41,10 @@ public class ProfileEffectsInspectorSection implements InspectorSection
     private final UITrackpad trackOutFrontStrength;
     private final UITrackpad trackOutGlowStrength;
 
-    private boolean expanded;
-    private float animHeight = -1F;
-
-    public ProfileEffectsInspectorSection(LightInstance light, Runnable onUpdate)
+    public ProfileEffectsInspectorSection(LightInstance light, EditorSessionState session, Runnable onUpdate)
     {
+        super(session, "profile", TrackGroup.EFFECTS.color);
+
         this.light = light;
         this.onUpdate = onUpdate;
         LightEffectsProfile p = light.getProfile();
@@ -70,73 +73,32 @@ public class ProfileEffectsInspectorSection implements InspectorSection
     }
 
     @Override
-    public float getOccupiedHeight()
+    protected Icon getIcon()
     {
-        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
-    }
-
-    /**
-     * Renders the collapsible per-light profile header and active volumetric/outline rows.
-     */
-    @Override
-    public int render(UIContext ctx, int x, int currentY, int w)
-    {
-        LightEffectsProfile p = this.light.getProfile();
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-        int rows = 4 + (p.customVl ? 7 : 0) + (p.customOutline ? 9 : 0);
-        float targetH = this.expanded ? (rowStep * rows) : 0F;
-
-        this.animHeight = InspectorUiHelper.animateHeight(this.animHeight, targetH);
-        this.syncSwitches(p);
-
-        InspectorUiHelper.drawAccordionHeader(
-            ctx,
-            x,
-            currentY,
-            w,
-            this.expanded,
-            Icons.PROPERTIES,
-            0xFFFFFFFF,
-            UIKeys.PROFILE_TITLE.get(),
-            0xFF4A148C,
-            0xFF6A1B9A
-        );
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-
-        int animH = (int) this.animHeight;
-
-        if (animH > 0)
-        {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH);
-            this.renderBody(ctx, x, currentY, w, rowStep, p);
-            ctx.batcher.unclip();
-            currentY += animH;
-        }
-
-        return currentY;
+        return Icons.PROPERTIES;
     }
 
     @Override
-    public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
+    protected IKey getTitle()
     {
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
+        return UIKeys.PROFILE_TITLE;
+    }
+
+    @Override
+    protected int getBodyHeight()
+    {
+        return ROW_STEP * (4 + (this.light.getProfile().customVl ? 7 : 0) + (this.light.getProfile().customOutline ? 9 : 0));
+    }
+
+    @Override
+    protected boolean clickBody(int mx, int my, int relativeMy, int btn, int x, int y, int w)
+    {
         LightEffectsProfile p = this.light.getProfile();
 
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, x, currentY, w))
-        {
-            this.expanded = !this.expanded;
-            return true;
-        }
-
-        if (!this.expanded)
-        {
-            return false;
-        }
-
-        int drawY = currentY + InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+        int drawY = y;
 
         if (this.customVlSwitch.mouseClicked(mx, my, btn)) return true;
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, drawY, w))
         {
@@ -144,7 +106,7 @@ public class ProfileEffectsInspectorSection implements InspectorSection
             this.notifyUpdate();
             return true;
         }
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         if (p.customVl)
         {
@@ -158,11 +120,11 @@ public class ProfileEffectsInspectorSection implements InspectorSection
             {
                 return true;
             }
-            drawY += rowStep * 7;
+            drawY += ROW_STEP * 7;
         }
 
         if (this.customOutlineSwitch.mouseClicked(mx, my, btn)) return true;
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, drawY, w))
         {
@@ -170,7 +132,7 @@ public class ProfileEffectsInspectorSection implements InspectorSection
             this.notifyUpdate();
             return true;
         }
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         if (p.customOutline)
         {
@@ -200,82 +162,79 @@ public class ProfileEffectsInspectorSection implements InspectorSection
         this.outlineGlowSwitch.setValue(p.outlineGlow);
     }
 
-    private void renderBody(UIContext ctx, int x, int currentY, int w, int rowStep, LightEffectsProfile p)
+    @Override
+    protected void renderBody(UIContext ctx, int x, int y, int w)
     {
-        int drawY = currentY;
+        LightEffectsProfile p = this.light.getProfile();
+        int drawY = y;
+
+        this.syncSwitches(p);
 
         this.customVlSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
         this.customVlSwitch.render(ctx);
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, UIKeys.PROFILE_COPY_GLOBALS.get() + " (VL)");
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         if (p.customVl)
         {
             this.vlEnabledSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
             this.vlEnabledSwitch.render(ctx);
-            drawY += rowStep;
+            drawY += ROW_STEP;
 
-            this.renderTrack(ctx, this.trackVlIntensity, p.vlIntensity, x, drawY, w);
-            drawY += rowStep;
-            this.renderTrack(ctx, this.trackVlMaxDist, p.vlMaxDist, x, drawY, w);
-            drawY += rowStep;
+            InspectorUiHelper.renderTrack(ctx, this.trackVlIntensity, p.vlIntensity, x, drawY, w);
+            drawY += ROW_STEP;
+            InspectorUiHelper.renderTrack(ctx, this.trackVlMaxDist, p.vlMaxDist, x, drawY, w);
+            drawY += ROW_STEP;
 
             this.vlShadowsSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
             this.vlShadowsSwitch.render(ctx);
-            drawY += rowStep;
+            drawY += ROW_STEP;
 
-            this.renderTrack(ctx, this.trackVlTipBoost, p.vlTipBoost, x, drawY, w);
-            drawY += rowStep;
-            this.renderTrack(ctx, this.trackVlTipRadius, p.vlTipRadius, x, drawY, w);
-            drawY += rowStep;
+            InspectorUiHelper.renderTrack(ctx, this.trackVlTipBoost, p.vlTipBoost, x, drawY, w);
+            drawY += ROW_STEP;
+            InspectorUiHelper.renderTrack(ctx, this.trackVlTipRadius, p.vlTipRadius, x, drawY, w);
+            drawY += ROW_STEP;
 
             this.vlNoiseSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
             this.vlNoiseSwitch.render(ctx);
-            drawY += rowStep;
+            drawY += ROW_STEP;
         }
 
         this.customOutlineSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
         this.customOutlineSwitch.render(ctx);
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, UIKeys.PROFILE_COPY_GLOBALS.get() + " (Rim)");
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         if (p.customOutline)
         {
             this.outlineEnabledSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
             this.outlineEnabledSwitch.render(ctx);
-            drawY += rowStep;
+            drawY += ROW_STEP;
 
-            this.renderTrack(ctx, this.trackOutStrength, p.outlineStrength, x, drawY, w);
-            drawY += rowStep;
-            this.renderTrack(ctx, this.trackOutPixelSize, p.outlinePixelSize, x, drawY, w);
-            drawY += rowStep;
-            this.renderTrack(ctx, this.trackOutFresnel, p.outlineFresnel, x, drawY, w);
-            drawY += rowStep;
-            this.renderTrack(ctx, this.trackOutBack, p.outlineBack, x, drawY, w);
-            drawY += rowStep;
+            InspectorUiHelper.renderTrack(ctx, this.trackOutStrength, p.outlineStrength, x, drawY, w);
+            drawY += ROW_STEP;
+            InspectorUiHelper.renderTrack(ctx, this.trackOutPixelSize, p.outlinePixelSize, x, drawY, w);
+            drawY += ROW_STEP;
+            InspectorUiHelper.renderTrack(ctx, this.trackOutFresnel, p.outlineFresnel, x, drawY, w);
+            drawY += ROW_STEP;
+            InspectorUiHelper.renderTrack(ctx, this.trackOutBack, p.outlineBack, x, drawY, w);
+            drawY += ROW_STEP;
 
             this.outlineFrontSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
             this.outlineFrontSwitch.render(ctx);
-            drawY += rowStep;
-            this.renderTrack(ctx, this.trackOutFrontStrength, p.outlineFrontStrength, x, drawY, w);
-            drawY += rowStep;
+            drawY += ROW_STEP;
+            InspectorUiHelper.renderTrack(ctx, this.trackOutFrontStrength, p.outlineFrontStrength, x, drawY, w);
+            drawY += ROW_STEP;
 
             this.outlineGlowSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
             this.outlineGlowSwitch.render(ctx);
-            drawY += rowStep;
-            this.renderTrack(ctx, this.trackOutGlowStrength, p.outlineGlowStrength, x, drawY, w);
+            drawY += ROW_STEP;
+            InspectorUiHelper.renderTrack(ctx, this.trackOutGlowStrength, p.outlineGlowStrength, x, drawY, w);
         }
-    }
-
-    private void renderTrack(UIContext ctx, UITrackpad track, float value, int x, int y, int w)
-    {
-        track.resize(x + 10, y, w - 20, InspectorUiHelper.ELEMENT_H);
-        track.setValue(value);
-        track.render(ctx);
     }
 
     private void notifyUpdate()

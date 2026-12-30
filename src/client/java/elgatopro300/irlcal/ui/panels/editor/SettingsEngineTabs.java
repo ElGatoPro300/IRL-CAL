@@ -21,12 +21,21 @@ public class SettingsEngineTabs
     public static final int COL_W = 200;
     public static final int ITEM_SPACING = 20;
 
+    private static final int SECOND_COLUMN_X = 215;
+    private static final int STACKED_GAP = 6;
+    private static final int SHADOWS_COLUMN_H = 152;
+    private static final int SURFACE_COLUMN_H = 80;
+    private static final int OUTLINE_COLUMN_H = 92;
+    private static final int AUTO_LIGHTS_COLUMN_H = 60;
+
     private final List<TrackpadBinding> shadowTracks = new ArrayList<>();
     private final List<TrackpadBinding> surfaceTracks = new ArrayList<>();
     private final List<TrackpadBinding> volumetricLeftTracks = new ArrayList<>();
     private final List<TrackpadBinding> volumetricRightTracks = new ArrayList<>();
     private final List<TrackpadBinding> outlineTracks = new ArrayList<>();
     private final List<TrackpadBinding> autoLightTracks = new ArrayList<>();
+
+    private int width;
 
     public SettingsEngineTabs()
     {
@@ -145,6 +154,22 @@ public class SettingsEngineTabs
         ));
     }
 
+    /** Whether the second column of a tab goes below the first one, as there is no room beside it. */
+    public static boolean isStacked(int width)
+    {
+        return width < SECOND_COLUMN_X + COL_W;
+    }
+
+    public static int secondColumnX(int contentX, int width)
+    {
+        return isStacked(width) ? contentX : contentX + SECOND_COLUMN_X;
+    }
+
+    public static int secondColumnY(int startY, int width, int firstColumnH)
+    {
+        return isStacked(width) ? startY + firstColumnH + STACKED_GAP : startY;
+    }
+
     public static void drawCheckbox(UIContext ctx, int x, int y, int hitW, String label, boolean checked)
     {
         int toggleW = 18;
@@ -215,6 +240,11 @@ public class SettingsEngineTabs
         }
 
         return false;
+    }
+
+    public void setWidth(int width)
+    {
+        this.width = width;
     }
 
     public void renderTab(UIContext ctx, int category, int contentX, int startY)
@@ -290,7 +320,7 @@ public class SettingsEngineTabs
         curY += ITEM_SPACING;
         drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.HOLD_BAKE.get(), LightConfig.holdBake);
 
-        this.renderTrackpadColumn(ctx, this.shadowTracks, contentX + 215, startY);
+        this.renderTrackpadColumn(ctx, this.shadowTracks, secondColumnX(contentX, this.width), secondColumnY(startY, this.width, SHADOWS_COLUMN_H));
     }
 
     private void renderSurfaceTab(UIContext ctx, int contentX, int startY)
@@ -305,18 +335,20 @@ public class SettingsEngineTabs
         curY += ITEM_SPACING;
         drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.LENS_FLARES.get(), LightConfig.lensFlares);
 
-        this.renderTrackpadColumn(ctx, this.surfaceTracks, contentX + 215, startY);
+        this.renderTrackpadColumn(ctx, this.surfaceTracks, secondColumnX(contentX, this.width), secondColumnY(startY, this.width, SURFACE_COLUMN_H));
     }
 
     private void renderVolumetricsTab(UIContext ctx, int contentX, int startY)
     {
         this.renderTrackpadColumn(ctx, this.volumetricLeftTracks, contentX, startY);
 
-        int rightColX = contentX + 215;
+        int rightColX = secondColumnX(contentX, this.width);
 
-        this.renderTrackpadColumn(ctx, this.volumetricRightTracks, rightColX, startY);
+        int rightColY = secondColumnY(startY, this.width, this.volumetricLeftTracks.size() * ITEM_SPACING);
 
-        int togglesY = startY + this.volumetricRightTracks.size() * ITEM_SPACING;
+        this.renderTrackpadColumn(ctx, this.volumetricRightTracks, rightColX, rightColY);
+
+        int togglesY = rightColY + this.volumetricRightTracks.size() * ITEM_SPACING;
 
         drawCheckbox(ctx, rightColX, togglesY, 90, UIKeys.VL_SHADOWS_TOGGLE.get(), LightConfig.vlShadows);
         drawCheckbox(ctx, rightColX + 100, togglesY, 90, UIKeys.VL_NOISE_TOGGLE.get(), LightConfig.vlNoise);
@@ -347,7 +379,7 @@ public class SettingsEngineTabs
         curY += ITEM_SPACING;
         drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.OUTLINE_GLOW_TOGGLE.get(), LightConfig.outlineGlow);
 
-        this.renderTrackpadColumn(ctx, this.outlineTracks, contentX + 215, startY);
+        this.renderTrackpadColumn(ctx, this.outlineTracks, secondColumnX(contentX, this.width), secondColumnY(startY, this.width, OUTLINE_COLUMN_H));
     }
 
     private void renderAutoLightsTab(UIContext ctx, int contentX, int startY)
@@ -364,16 +396,17 @@ public class SettingsEngineTabs
             drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.AUTO_LIGHT_SHADOWS.get(), LightConfig.autoLightShadows);
         }
 
-        int rightColX = contentX + 215;
+        int rightColX = secondColumnX(contentX, this.width);
+        int rightColY = secondColumnY(startY, this.width, AUTO_LIGHTS_COLUMN_H);
 
         if (LightConfig.autoLights)
         {
-            this.renderTrackpadColumn(ctx, this.autoLightTracks, rightColX, startY);
-            curY = startY + this.autoLightTracks.size() * ITEM_SPACING;
+            this.renderTrackpadColumn(ctx, this.autoLightTracks, rightColX, rightColY);
+            curY = rightColY + this.autoLightTracks.size() * ITEM_SPACING;
         }
         else
         {
-            curY = startY;
+            curY = rightColY;
         }
 
         ctx.batcher.text(UIKeys.AUTO_LIGHT_ACTIVE.get(AutoLightManager.activeCount()), rightColX, curY, UITheme.TEXT_MUTED);
@@ -427,8 +460,8 @@ public class SettingsEngineTabs
             return true;
         }
 
-        int rightColX = contentX + 215;
-        int togglesY = startY + this.volumetricRightTracks.size() * ITEM_SPACING;
+        int rightColX = secondColumnX(contentX, this.width);
+        int togglesY = secondColumnY(startY, this.width, this.volumetricLeftTracks.size() * ITEM_SPACING) + this.volumetricRightTracks.size() * ITEM_SPACING;
 
         if (isCheckboxHit(mx, my, rightColX, togglesY, 90)) { LightConfig.vlShadows = !LightConfig.vlShadows; return true; }
         if (isCheckboxHit(mx, my, rightColX + 100, togglesY, 90)) { LightConfig.vlNoise = !LightConfig.vlNoise; return true; }

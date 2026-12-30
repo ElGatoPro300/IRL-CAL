@@ -461,6 +461,7 @@
     "cal.ui.saved_success": "تنظیمات نور با موفقیت ذخیره شد!",
     "cal.ui.scroll_value": "سرعت: %.2f",
     "cal.ui.search": "جستجوی نور...",
+    "cal.ui.search_any": "جستجو...",
     "cal.ui.seconds": "ثانیه",
     "cal.ui.settings": "تنظیمات",
     "cal.ui.settings_appearance": "ظاهر",

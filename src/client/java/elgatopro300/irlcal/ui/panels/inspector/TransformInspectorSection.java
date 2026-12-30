@@ -6,10 +6,12 @@ import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.math.LightOrientationMath;
 import elgatopro300.irlcal.platform.CalPlatform;
+import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.panels.timeline.TrackGroup;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 import net.minecraft.client.MinecraftClient;
@@ -20,7 +22,7 @@ import java.util.Locale;
 /**
  * Collapsible inspector section with the position and the rotation of a light, and what can be done with both.
  */
-public class TransformInspectorSection implements InspectorSection
+public class TransformInspectorSection extends AccordionSection
 {
     /** The world ends there. */
     private static final float MAX_POSITION = 30000000F;
@@ -34,12 +36,10 @@ public class TransformInspectorSection implements InspectorSection
     private final UITrackpad[] position;
     private final UITrackpad[] rotation;
 
-    private boolean expanded = true;
-    private int bottom;
-    private float animHeight = -1F;
-
     public TransformInspectorSection(LightInstance light, EditorSessionState session, Runnable onUpdate)
     {
+        super(session, "transform", TrackGroup.TRANSFORM.color);
+
         this.light = light;
         this.onUpdate = onUpdate;
         this.menu = new TransformMenu(light, session, onUpdate);
@@ -56,34 +56,32 @@ public class TransformInspectorSection implements InspectorSection
     }
 
     @Override
-    public float getOccupiedHeight()
+    protected Icon getIcon()
     {
-        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
+        return Icons.MOVE_TO;
     }
 
     @Override
-    public int render(UIContext ctx, int x, int currentY, int w)
+    protected IKey getTitle()
     {
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
+        return UIKeys.TRANSFORM;
+    }
 
-        this.animHeight = InspectorUiHelper.animateHeight(this.animHeight, this.expanded ? rowStep * (this.light.isDirectional() ? 4 : 2) : 0F);
-        InspectorUiHelper.drawAccordionHeader(ctx, x, currentY, w, this.expanded, Icons.MOVE_TO, UITheme.TEXT_SECONDARY, UIKeys.TRANSFORM.get(), 0, 0);
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+    @Override
+    protected int getBodyHeight()
+    {
+        return ROW_STEP * (this.light.isDirectional() ? 4 : 2);
+    }
 
-        int animH = (int) this.animHeight;
-
-        if (animH <= 0)
-        {
-            return currentY;
-        }
-
-        ctx.batcher.clip(x + 2, currentY, w - 4, animH);
+    @Override
+    protected void renderBody(UIContext ctx, int x, int y, int w)
+    {
         this.position[0].setValue((float) this.light.x);
         this.position[1].setValue((float) this.light.y);
         this.position[2].setValue((float) this.light.z);
-        this.renderAxes(ctx, Icons.ALL_DIRECTIONS, this.position, x, currentY, w);
+        this.renderAxes(ctx, Icons.ALL_DIRECTIONS, this.position, x, y, w);
 
-        int drawY = currentY + rowStep;
+        int drawY = y + ROW_STEP;
 
         if (this.light.isDirectional())
         {
@@ -91,7 +89,7 @@ public class TransformInspectorSection implements InspectorSection
             this.rotation[1].setValue(this.light.ry);
             this.rotation[2].setValue(this.light.rz);
             this.renderAxes(ctx, Icons.ORBIT, this.rotation, x, drawY, w);
-            drawY += rowStep;
+            drawY += ROW_STEP;
         }
 
         this.renderButtons(ctx, x, drawY, w);
@@ -106,55 +104,26 @@ public class TransformInspectorSection implements InspectorSection
                 String.format(Locale.ROOT, "%.2f", this.light.dz)
             );
 
-            ctx.batcher.text(direction, x + 10, drawY + rowStep + 4, UITheme.TEXT_MUTED);
+            ctx.batcher.text(direction, x + 10, drawY + ROW_STEP + 4, UITheme.TEXT_MUTED);
         }
-
-        ctx.batcher.unclip();
-
-        return currentY + animH;
-    }
-
-    /** Drawn after the whole inspector, as it covers the sections below. */
-    public void renderMenu(UIContext ctx)
-    {
-        this.menu.render(ctx);
-    }
-
-    public boolean menuClicked(int mx, int my)
-    {
-        return this.menu.mouseClicked(mx, my);
-    }
-
-    /** End of the inspector, for the menu to stay inside. */
-    public void setBottom(int bottom)
-    {
-        this.bottom = bottom;
     }
 
     @Override
-    public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
+    public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int y, int w)
     {
-        boolean inside = mx >= x && mx < x + w && relativeMy >= currentY && relativeMy < currentY + this.getOccupiedHeight();
-
-        if (inside && btn == BUTTON_RIGHT)
+        if (btn == BUTTON_RIGHT && mx >= x && mx < x + w && relativeMy >= y && relativeMy < y + this.getOccupiedHeight())
         {
-            this.menu.open(mx, my, x + 2, x + w - 2, this.bottom);
+            this.menu.open(mx, my);
 
             return true;
         }
 
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, x, currentY, w))
-        {
-            this.expanded = !this.expanded;
+        return super.mouseClicked(mx, my, relativeMy, btn, x, y, w);
+    }
 
-            return true;
-        }
-
-        if (!inside || !this.expanded)
-        {
-            return false;
-        }
-
+    @Override
+    protected boolean clickBody(int mx, int my, int relativeMy, int btn, int x, int y, int w)
+    {
         for (int i = 0; i < 3; i++)
         {
             if (this.position[i].mouseClicked(mx, my, btn) || this.light.isDirectional() && this.rotation[i].mouseClicked(mx, my, btn))
@@ -163,8 +132,7 @@ public class TransformInspectorSection implements InspectorSection
             }
         }
 
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-        int buttonsY = currentY + InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + rowStep * (this.light.isDirectional() ? 2 : 1);
+        int buttonsY = y + ROW_STEP * (this.light.isDirectional() ? 2 : 1);
 
         if (!InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, buttonsY, w))
         {
@@ -183,7 +151,7 @@ public class TransformInspectorSection implements InspectorSection
         }
         else if (button == 2)
         {
-            this.menu.open(mx, my, x + 2, x + w - 2, this.bottom);
+            this.menu.open(mx, my);
         }
 
         return true;

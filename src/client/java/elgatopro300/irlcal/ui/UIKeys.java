@@ -361,6 +361,7 @@ public class UIKeys {
     public static final IKey TIMELINE_ADD_KF = IKey.lang("cal.ui.timeline_add_kf");
     public static final IKey TIMELINE_DEL_KF = IKey.lang("cal.ui.timeline_del_kf");
     public static final IKey POSITION = IKey.lang("cal.ui.position");
+    public static final IKey SEARCH_ANY = IKey.lang("cal.ui.search_any");
     public static final IKey TIMELINE_CURVE_MODE = IKey.lang("cal.ui.timeline_curve_mode");
     public static final IKey KEYFRAME_TICK = IKey.lang("cal.ui.keyframe_tick");
     public static final IKey KEYFRAME_VALUE = IKey.lang("cal.ui.keyframe_value");

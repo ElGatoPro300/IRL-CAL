@@ -1,14 +1,18 @@
 package elgatopro300.irlcal.ui.panels.inspector;
 
+import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.light.cookie.CookieArray;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.platform.CalPlatform;
+import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.elements.UISwitch;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.panels.timeline.TrackGroup;
+import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,7 +22,7 @@ import java.util.List;
 /**
  * Collapsible Gobo / Cookie projection inspector section for spot lights.
  */
-public class GoboInspectorSection implements InspectorSection
+public class GoboInspectorSection extends AccordionSection
 {
     private final LightInstance light;
     private final Runnable onUpdate;
@@ -26,12 +30,12 @@ public class GoboInspectorSection implements InspectorSection
     private final UITrackpad trackCookieScale;
     private final UISwitch cookieInvertSwitch;
 
-    private boolean expanded = true;
     private boolean selectorExpanded;
-    private float animHeight = -1F;
 
-    public GoboInspectorSection(LightInstance light, Runnable onUpdate)
+    public GoboInspectorSection(LightInstance light, EditorSessionState session, Runnable onUpdate)
     {
+        super(session, "gobo", TrackGroup.LIGHT.color);
+
         this.light = light;
         this.onUpdate = onUpdate;
 
@@ -67,80 +71,33 @@ public class GoboInspectorSection implements InspectorSection
     }
 
     @Override
-    public float getOccupiedHeight()
+    protected Icon getIcon()
     {
-        if (!this.light.isDirectional())
-        {
-            return 0F;
-        }
-
-        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
+        return Icons.IMAGE;
     }
 
     @Override
-    public int render(UIContext ctx, int x, int currentY, int w)
+    protected IKey getTitle()
     {
-        if (!this.light.isDirectional())
-        {
-            this.animHeight = 0F;
-            return currentY;
-        }
-
-        int numGobos = 1 + CookieArray.available().size();
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-        float targetH = this.expanded ? (rowStep * (6 + (this.selectorExpanded ? numGobos : 0))) : 0F;
-
-        this.animHeight = InspectorUiHelper.animateHeight(this.animHeight, targetH);
-        this.cookieInvertSwitch.setValue(this.light.cookieInvert);
-
-        InspectorUiHelper.drawAccordionHeader(
-            ctx,
-            x,
-            currentY,
-            w,
-            this.expanded,
-            Icons.IMAGE,
-            0xFFFFFFFF,
-            UIKeys.PANEL_GOBO.get(),
-            0xFF004D40,
-            0xFF00796B
-        );
-        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-
-        int animH = (int) this.animHeight;
-
-        if (animH > 0)
-        {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH);
-            this.renderBody(ctx, x, currentY, w, rowStep);
-            ctx.batcher.unclip();
-            currentY += animH;
-        }
-
-        return currentY;
+        return UIKeys.PANEL_GOBO;
     }
 
     @Override
-    public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int currentY, int w)
+    protected int getBodyHeight()
     {
-        if (!this.light.isDirectional())
-        {
-            return false;
-        }
+        return ROW_STEP * (6 + (this.selectorExpanded ? 1 + CookieArray.available().size() : 0));
+    }
 
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, x, currentY, w))
-        {
-            this.expanded = !this.expanded;
-            return true;
-        }
+    @Override
+    protected boolean isAvailable()
+    {
+        return this.light.isDirectional();
+    }
 
-        if (!this.expanded)
-        {
-            return false;
-        }
-
-        int drawY = currentY + InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
+    @Override
+    protected boolean clickBody(int mx, int my, int relativeMy, int btn, int x, int y, int w)
+    {
+        int drawY = y;
 
         if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, drawY, w))
         {
@@ -148,7 +105,7 @@ public class GoboInspectorSection implements InspectorSection
             return true;
         }
 
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         if (this.selectorExpanded)
         {
@@ -167,7 +124,7 @@ public class GoboInspectorSection implements InspectorSection
                     return true;
                 }
 
-                drawY += rowStep;
+                drawY += ROW_STEP;
             }
         }
 
@@ -178,7 +135,7 @@ public class GoboInspectorSection implements InspectorSection
             return true;
         }
 
-        drawY += rowStep * 3;
+        drawY += ROW_STEP * 3;
 
         if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, drawY, w))
         {
@@ -192,7 +149,7 @@ public class GoboInspectorSection implements InspectorSection
             return true;
         }
 
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, x, drawY, w))
         {
@@ -203,16 +160,13 @@ public class GoboInspectorSection implements InspectorSection
         return false;
     }
 
-    private void renderBody(UIContext ctx, int x, int currentY, int w, int rowStep)
+    @Override
+    protected void renderBody(UIContext ctx, int x, int y, int w)
     {
-        int drawY = currentY;
-        boolean hoverSelect = InspectorUiHelper.isRowButtonHit(ctx.mouseX, ctx.mouseY, x, drawY, w);
+        int drawY = y;
 
-        ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, hoverSelect ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_RAISED);
-        ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, this.selectorExpanded ? UITheme.ACCENT_PRIMARY : UITheme.OUTLINE_CONTROL, 1);
-        ctx.batcher.text(UIKeys.PROP_GOBO_NAME.get() + ": " + this.light.goboName, x + 16, drawY + 4, UITheme.TEXT_PRIMARY);
-        ctx.batcher.icon(this.selectorExpanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW, x + w - 26, drawY, UITheme.TEXT_SECONDARY);
-        drawY += rowStep;
+        InspectorUiHelper.renderPicker(ctx, x, drawY, w, UIKeys.PROP_GOBO_NAME.get(), this.light.goboName, this.selectorExpanded);
+        drawY += ROW_STEP;
 
         if (this.selectorExpanded)
         {
@@ -223,26 +177,23 @@ public class GoboInspectorSection implements InspectorSection
 
                 UITheme.drawSurfaceButton(ctx, x + 12, drawY, w - 24, InspectorUiHelper.ELEMENT_H, UITheme.ACCENT_PRIMARY, isCurrent, hoverItem);
                 ctx.batcher.text(name, x + 18, drawY + 4, (isCurrent || hoverItem) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
-                drawY += rowStep;
+                drawY += ROW_STEP;
             }
         }
 
-        this.trackGoboRotation.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-        this.trackGoboRotation.setValue(this.light.goboRotation);
-        this.trackGoboRotation.render(ctx);
-        drawY += rowStep;
+        InspectorUiHelper.renderTrack(ctx, this.trackGoboRotation, this.light.goboRotation, x, drawY, w);
+        drawY += ROW_STEP;
 
-        this.trackCookieScale.resize(x + 10, drawY, w - 20, InspectorUiHelper.ELEMENT_H);
-        this.trackCookieScale.setValue(this.light.cookieScale);
-        this.trackCookieScale.render(ctx);
-        drawY += rowStep;
+        InspectorUiHelper.renderTrack(ctx, this.trackCookieScale, this.light.cookieScale, x, drawY, w);
+        drawY += ROW_STEP;
 
+        this.cookieInvertSwitch.setValue(this.light.cookieInvert);
         this.cookieInvertSwitch.resize(x, drawY, w, InspectorUiHelper.ELEMENT_H);
         this.cookieInvertSwitch.render(ctx);
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, UIKeys.PROP_GOBO_REFRESH.get());
-        drawY += rowStep;
+        drawY += ROW_STEP;
 
         InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, UIKeys.PROP_GOBO_FOLDER.get());
     }

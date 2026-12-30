@@ -20,7 +20,7 @@ import java.util.Locale;
 public class SettingsAppearanceTab
 {
     private static final int ROW_H = 22;
-    private static final int CARD_HEADER_H = 20;
+    private static final int CARD_HEADER_H = 18;
     private static final int CONTROL_W = 136;
     private static final int LANG_COL_W = 176;
     private static final int LANG_ITEM_H = 18;
@@ -68,13 +68,14 @@ public class SettingsAppearanceTab
 
         /* Card 1: Language & Theme */
         boolean hoverCard1 = this.hit(ctx.mouseX, ctx.mouseY, x, curY, w, CARD_HEADER_H);
-        UITheme.drawCardHeader(ctx, x, curY, w, CARD_HEADER_H, UIKeys.SETTINGS_CARD_LANG_THEME.get(), 7, this.langThemeExpanded, UITheme.primaryColor(), hoverCard1);
+        UITheme.drawSectionBody(ctx, x, curY, w, CARD_HEADER_H + (this.langThemeExpanded ? 6 + ROW_H * 7 : 0));
+        UITheme.drawSectionHeader(ctx, x, curY, w, CARD_HEADER_H, Icons.MATERIAL, UIKeys.SETTINGS_CARD_LANG_THEME.get(), 7, this.langThemeExpanded, UITheme.primaryColor(), hoverCard1);
         curY += CARD_HEADER_H + 6;
 
         if (this.langThemeExpanded)
         {
             /* Language row */
-            ctx.batcher.text(UIKeys.LANGUAGE.get(), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(UITheme.trimToWidth(UIKeys.LANGUAGE.get(), rightColX - x - 10), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
             boolean hoverLang = this.hit(ctx.mouseX, ctx.mouseY, rightColX, curY, CONTROL_W, 18);
             UITheme.drawSurfaceButton(ctx, rightColX, curY, CONTROL_W, 18, UITheme.ACCENT_PRIMARY, this.showLanguageDropdown, hoverLang);
             String langLabel = UITheme.trimToWidth(this.currentLanguageLabel(), CONTROL_W - 22);
@@ -86,19 +87,19 @@ public class SettingsAppearanceTab
             curY += ROW_H;
 
             /* Primary Color */
-            ctx.batcher.text(UIKeys.THEME_PRIMARY_COLOR.get(), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(UITheme.trimToWidth(UIKeys.THEME_PRIMARY_COLOR.get(), rightColX - x - 10), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
             boolean hoverPri = this.hit(ctx.mouseX, ctx.mouseY, rightColX, curY, CONTROL_W, 18);
             UITheme.drawHexColorButton(ctx, rightColX, curY, CONTROL_W, 18, EditorSettings.INSTANCE.primaryColor, hoverPri || this.activeColorPickerTarget == 1);
             curY += ROW_H;
 
             /* Secondary Color */
-            ctx.batcher.text(UIKeys.THEME_SECONDARY_COLOR.get(), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(UITheme.trimToWidth(UIKeys.THEME_SECONDARY_COLOR.get(), rightColX - x - 10), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
             boolean hoverSec = this.hit(ctx.mouseX, ctx.mouseY, rightColX, curY, CONTROL_W, 18);
             UITheme.drawHexColorButton(ctx, rightColX, curY, CONTROL_W, 18, EditorSettings.INSTANCE.secondaryColor, hoverSec || this.activeColorPickerTarget == 2);
             curY += ROW_H;
 
             /* Quick accent presets */
-            ctx.batcher.text(UIKeys.THEME_ACCENT.get(), x + 6, curY + 5, UITheme.TEXT_SECONDARY);
+            ctx.batcher.text(UITheme.trimToWidth(UIKeys.THEME_ACCENT.get(), rightColX - x - 10), x + 6, curY + 5, UITheme.TEXT_SECONDARY);
             int swatchW = 19;
             for (int i = 0; i < UIThemePalette.PRESET_PRIMARY.length; i++)
             {
@@ -128,13 +129,14 @@ public class SettingsAppearanceTab
 
         /* Card 2: Interface & Controls */
         boolean hoverCard2 = this.hit(ctx.mouseX, ctx.mouseY, x, curY, w, CARD_HEADER_H);
-        UITheme.drawCardHeader(ctx, x, curY, w, CARD_HEADER_H, UIKeys.SETTINGS_CARD_CONTROLS.get(), 4, this.controlsExpanded, 0xFF00C896, hoverCard2);
+        UITheme.drawSectionBody(ctx, x, curY, w, CARD_HEADER_H + (this.controlsExpanded ? 6 + ROW_H * 4 : 0));
+        UITheme.drawSectionHeader(ctx, x, curY, w, CARD_HEADER_H, Icons.GEAR, UIKeys.SETTINGS_CARD_CONTROLS.get(), 4, this.controlsExpanded, 0xFF00C896, hoverCard2);
         curY += CARD_HEADER_H + 6;
 
         if (this.controlsExpanded)
         {
             /* GUI Scale slider */
-            ctx.batcher.text(UIKeys.GUI_SCALE.get(), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(UITheme.trimToWidth(UIKeys.GUI_SCALE.get(), rightColX - x - 40), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
             String scaleStr = String.valueOf(EditorSettings.INSTANCE.guiScale);
             ctx.batcher.text(scaleStr, rightColX - 24, curY + 5, UITheme.TEXT_ACTIVE);
             float scaleT = Math.max(0F, Math.min(1F, (EditorSettings.INSTANCE.guiScale - 1F) / 3F));
@@ -143,7 +145,7 @@ public class SettingsAppearanceTab
             curY += ROW_H;
 
             /* Gizmo Size slider */
-            ctx.batcher.text(UIKeys.GIZMO_SIZE.get(), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(UITheme.trimToWidth(UIKeys.GIZMO_SIZE.get(), rightColX - x - 40), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
             String gizmoStr = String.format(Locale.ROOT, "%.1f", EditorSettings.INSTANCE.gizmoSize);
             ctx.batcher.text(gizmoStr, rightColX - 30, curY + 5, UITheme.TEXT_ACTIVE);
             float gizmoT = Math.max(0F, Math.min(1F, EditorSettings.INSTANCE.gizmoSize / 20F));
@@ -152,7 +154,7 @@ public class SettingsAppearanceTab
             curY += ROW_H;
 
             /* Time Unit segmented */
-            ctx.batcher.text(UIKeys.TIME_UNIT.get(), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(UITheme.trimToWidth(UIKeys.TIME_UNIT.get(), rightColX - x - 10), x + 6, curY + 5, UITheme.TEXT_PRIMARY);
             SettingsEngineTabs.drawSegmentedBar(
                 ctx,
                 rightColX,
@@ -433,7 +435,7 @@ public class SettingsAppearanceTab
     {
         boolean hover = this.hit(ctx.mouseX, ctx.mouseY, x, y, w, 18);
 
-        ctx.batcher.text(label, x + 6, y + 5, hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+        ctx.batcher.text(UITheme.trimToWidth(label, w - 42), x + 6, y + 5, hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
         UITheme.drawToggleControl(ctx, x + w - 30, y + 3, 24, 12, on ? 1F : 0F, hover ? 1F : 0F, UITheme.ACCENT_PRIMARY);
     }
 

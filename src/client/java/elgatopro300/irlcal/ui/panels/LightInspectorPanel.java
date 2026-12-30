@@ -18,6 +18,7 @@ import elgatopro300.irlcal.ui.panels.inspector.ProfileEffectsInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.RowsInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.SpotDetailsInspectorSection;
 import elgatopro300.irlcal.ui.panels.inspector.TransformInspectorSection;
+import elgatopro300.irlcal.ui.panels.timeline.TrackGroup;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 import java.util.EnumMap;
@@ -35,7 +36,6 @@ public class LightInspectorPanel extends UIElement
     private final Runnable onUpdate;
     private final Map<EditorTab, List<InspectorSection>> sections = new EnumMap<>(EditorTab.class);
     private final BaseInspectorSection baseSection;
-    private final TransformInspectorSection transformSection;
 
     private EditorTab shownTab;
     private int scrollY;
@@ -46,19 +46,18 @@ public class LightInspectorPanel extends UIElement
         this.light = light;
         this.session = session;
         this.onUpdate = onUpdate;
-        this.baseSection = new BaseInspectorSection(light, onUpdate);
-        this.transformSection = new TransformInspectorSection(light, session, onUpdate);
+        this.baseSection = new BaseInspectorSection(light, session, onUpdate);
 
-        this.sections.put(EditorTab.TRANSFORM, List.of(this.transformSection));
-        this.sections.put(EditorTab.LIGHT, List.of(this.baseSection, new SpotDetailsInspectorSection(light, onUpdate), this.createExclusions()));
-        this.sections.put(EditorTab.FOG, List.of(this.createFog(), this.createShadows(), new ProfileEffectsInspectorSection(light, onUpdate)));
-        this.sections.put(EditorTab.TEXTURE, List.of(new GoboInspectorSection(light, onUpdate), new FlareInspectorSection(light, onUpdate)));
+        this.sections.put(EditorTab.TRANSFORM, List.of(new TransformInspectorSection(light, session, onUpdate)));
+        this.sections.put(EditorTab.LIGHT, List.of(this.baseSection, new SpotDetailsInspectorSection(light, session, onUpdate), this.createExclusions()));
+        this.sections.put(EditorTab.FOG, List.of(this.createFog(), this.createShadows(), new ProfileEffectsInspectorSection(light, session, onUpdate)));
+        this.sections.put(EditorTab.TEXTURE, List.of(new GoboInspectorSection(light, session, onUpdate), new FlareInspectorSection(light, session, onUpdate)));
         this.sections.put(EditorTab.ANIMATION, List.of(this.createAnimation()));
     }
 
     private RowsInspectorSection createExclusions()
     {
-        return new RowsInspectorSection(Icons.INVISIBLE, UIKeys.PANEL_EXCLUSIONS, () -> true)
+        return new RowsInspectorSection(this.session, "exclusions", TrackGroup.LIGHT.color, Icons.INVISIBLE, UIKeys.PANEL_EXCLUSIONS, () -> true)
             .toggle(new UISwitch(UIKeys.PROP_ENTITIES_ONLY, this.light.entitiesOnly, (value) ->
             {
                 this.light.entitiesOnly = value;
@@ -73,7 +72,7 @@ public class LightInspectorPanel extends UIElement
 
     private RowsInspectorSection createFog()
     {
-        return new RowsInspectorSection(Icons.PARTICLE, UIKeys.PANEL_VOLUMETRIC_FOG, () -> this.light.fogEnabled)
+        return new RowsInspectorSection(this.session, "fog", TrackGroup.FOG.color, Icons.PARTICLE, UIKeys.PANEL_VOLUMETRIC_FOG, () -> this.light.fogEnabled)
             .toggle(new UISwitch(UIKeys.PANEL_FOG_ENABLED, this.light.fogEnabled, (value) ->
             {
                 this.light.fogEnabled = value;
@@ -98,7 +97,7 @@ public class LightInspectorPanel extends UIElement
 
     private RowsInspectorSection createShadows()
     {
-        return new RowsInspectorSection(Icons.FADING, UIKeys.PANEL_SHADOWS, () -> this.light.shadowEnabled)
+        return new RowsInspectorSection(this.session, "shadows", TrackGroup.FOG.color, Icons.FADING, UIKeys.PANEL_SHADOWS, () -> this.light.shadowEnabled)
             .toggle(new UISwitch(UIKeys.PANEL_SHADOW_ENABLED, this.light.shadowEnabled, (value) ->
             {
                 this.light.shadowEnabled = value;
@@ -113,8 +112,14 @@ public class LightInspectorPanel extends UIElement
 
     private RowsInspectorSection createAnimation()
     {
-        return new RowsInspectorSection(Icons.FILM, UIKeys.ANIMATIONS, () -> true)
+        return new RowsInspectorSection(this.session, "animation", TrackGroup.EFFECTS.color, Icons.FILM, UIKeys.ANIMATIONS, () -> true)
             .toggle(new UISwitch(UIKeys.PANEL_FOG_ENABLED, this.isAnimated(), this::setAnimated), this::isAnimated);
+    }
+
+    /** End of the sections of the open tab, from the top of the panel. */
+    public int getContentBottom()
+    {
+        return CONTENT_Y + this.contentH;
     }
 
     /** True while the name or the color of the light is being typed. */
@@ -136,7 +141,6 @@ public class LightInspectorPanel extends UIElement
 
         this.renderTitle(ctx);
         this.scrollTo(this.scrollY);
-        this.transformSection.setBottom(this.y + this.h);
         ctx.batcher.clip(this.x + 2, this.y + CONTENT_Y, this.w - 4, this.h - CONTENT_Y - 2);
 
         int start = this.y + CONTENT_Y + this.scrollY;
@@ -149,22 +153,12 @@ public class LightInspectorPanel extends UIElement
 
         this.contentH = sectionY - start;
         ctx.batcher.unclip();
-
-        if (this.shownTab == EditorTab.TRANSFORM)
-        {
-            this.transformSection.renderMenu(ctx);
-        }
     }
 
     @Override
     public boolean mouseClicked(int mx, int my, int btn)
     {
         this.baseSection.unfocus();
-
-        if (this.session.tab == EditorTab.TRANSFORM && this.transformSection.menuClicked(mx, my))
-        {
-            return true;
-        }
 
         /* The rows that are scrolled out of the list are still there */
         if (!this.isHovered(mx, my) || my < this.y + CONTENT_Y)

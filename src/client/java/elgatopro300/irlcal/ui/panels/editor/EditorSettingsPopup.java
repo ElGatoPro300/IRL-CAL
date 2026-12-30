@@ -44,7 +44,14 @@ public class EditorSettingsPopup
     private static final int MODAL_W = 620;
     private static final int MODAL_H = 392;
     private static final int TITLE_H = 26;
-    private static final int SIDE_W = 166;
+    private static final int SIDE_WIDTH = 166;
+    private static final int SIDE_NARROW_WIDTH = 116;
+    private static final int NARROW_WINDOW = 560;
+    private static final int CATEGORIES_Y = 32;
+    private static final int SCREEN_MARGIN = 4;
+    private static final int SCROLL_RANGE = 220;
+    private static final int STACKED_SCROLL_RANGE = 340;
+    private static final int CATEGORY_KEYBINDS = 2;
     private static final int PAD = 8;
 
     private final SettingsAppearanceTab appearanceTab = new SettingsAppearanceTab();
@@ -56,6 +63,8 @@ public class EditorSettingsPopup
     private boolean visible;
     private int selectedCategory = 1; /* 1=Appearance, 2=Keybinds, 3=Presets, 4..7=Engine, 8=Gizmo, 9=Surface */
     private int contentScrollY;
+    private int sideScrollY;
+    private int sideContentH;
     private String searchQuery = "";
     private boolean searchFocused;
     private boolean uiGroupExpanded = true;
@@ -89,6 +98,22 @@ public class EditorSettingsPopup
         return this.visible;
     }
 
+    /** The window is as big as it can be on small screens. */
+    private static int modalW(int screenW)
+    {
+        return Math.min(MODAL_W, screenW - SCREEN_MARGIN * 2);
+    }
+
+    private static int sideW(int screenW)
+    {
+        return screenW < NARROW_WINDOW ? SIDE_NARROW_WIDTH : SIDE_WIDTH;
+    }
+
+    private static int modalH(int screenH)
+    {
+        return Math.min(MODAL_H, screenH - SCREEN_MARGIN * 2);
+    }
+
     public void open()
     {
         this.visible = true;
@@ -116,12 +141,22 @@ public class EditorSettingsPopup
             return false;
         }
 
-        int pX = (screenW - MODAL_W) / 2;
-        int pY = (screenH - MODAL_H) / 2;
+        int pX = (screenW - modalW(screenW)) / 2;
+        int pY = (screenH - modalH(screenH)) / 2;
 
-        if (mx >= pX + SIDE_W + PAD && mx < pX + MODAL_W - PAD && my >= pY + TITLE_H && my < pY + MODAL_H - PAD)
+        if (mx >= pX && mx < pX + sideW(screenW) + PAD)
         {
-            this.contentScrollY = Math.max(-220, Math.min(0, this.contentScrollY + (int) (amount * 18D)));
+            this.sideScrollY += (int) (amount * 18D);
+
+            return true;
+        }
+
+        if (mx >= pX + sideW(screenW) + PAD && mx < pX + modalW(screenW) - PAD && my >= pY + TITLE_H && my < pY + modalH(screenH) - PAD)
+        {
+            int visibleH = modalH(screenH) - TITLE_H - PAD * 2 - 42;
+            int range = this.selectedCategory == CATEGORY_KEYBINDS ? Math.max(0, this.keybindsTab.getHeight() - visibleH) : SettingsEngineTabs.isStacked(modalW(screenW) - sideW(screenW) - PAD * 3 - 20) ? STACKED_SCROLL_RANGE : SCROLL_RANGE;
+
+            this.contentScrollY = Math.max(-range, Math.min(0, this.contentScrollY + (int) (amount * 18D)));
             return true;
         }
 
@@ -144,13 +179,13 @@ public class EditorSettingsPopup
         ctx.batcher.box(0, 0, screenW, screenH, (alpha << 24) | 0x07090E);
         ctx.batcher.pushScaleCentered(screenW / 2F, screenH / 2F, scale);
 
-        int pX = (screenW - MODAL_W) / 2;
-        int pY = (screenH - MODAL_H) / 2;
+        int pX = (screenW - modalW(screenW)) / 2;
+        int pY = (screenH - modalH(screenH)) / 2;
         int sideX = pX + PAD;
         int sideY = pY + TITLE_H + PAD;
-        int sideH = MODAL_H - TITLE_H - PAD * 2;
-        int paneX = sideX + SIDE_W + PAD;
-        int paneW = MODAL_W - SIDE_W - PAD * 3;
+        int sideH = modalH(screenH) - TITLE_H - PAD * 2;
+        int paneX = sideX + sideW(screenW) + PAD;
+        int paneW = modalW(screenW) - sideW(screenW) - PAD * 3;
         int contentX = paneX + 10;
         int contentW = paneW - 20;
 
@@ -195,13 +230,13 @@ public class EditorSettingsPopup
             return false;
         }
 
-        int pX = (screenW - MODAL_W) / 2;
-        int pY = (screenH - MODAL_H) / 2;
+        int pX = (screenW - modalW(screenW)) / 2;
+        int pY = (screenH - modalH(screenH)) / 2;
         int sideX = pX + PAD;
         int sideY = pY + TITLE_H + PAD;
-        int sideH = MODAL_H - TITLE_H - PAD * 2;
-        int paneX = sideX + SIDE_W + PAD;
-        int paneW = MODAL_W - SIDE_W - PAD * 3;
+        int sideH = modalH(screenH) - TITLE_H - PAD * 2;
+        int paneX = sideX + sideW(screenW) + PAD;
+        int paneW = modalW(screenW) - sideW(screenW) - PAD * 3;
         int contentX = paneX + 10;
         int contentW = paneW - 20;
         int clipTop = sideY + 8 + 28;
@@ -212,19 +247,19 @@ public class EditorSettingsPopup
             return this.appearanceTab.mouseClicked(mx, my, btn, contentX, clipTop + this.contentScrollY, contentW);
         }
 
-        if (mx < pX || mx >= pX + MODAL_W || my < pY || my >= pY + MODAL_H)
+        if (mx < pX || mx >= pX + modalW(screenW) || my < pY || my >= pY + modalH(screenH))
         {
             this.close(session);
             return true;
         }
 
-        if (mx >= pX + MODAL_W - 26 && mx < pX + MODAL_W - 2 && my >= pY + 2 && my < pY + TITLE_H - 2)
+        if (mx >= pX + modalW(screenW) - 26 && mx < pX + modalW(screenW) - 2 && my >= pY + 2 && my < pY + TITLE_H - 2)
         {
             this.close(session);
             return true;
         }
 
-        if (mx >= sideX && mx < sideX + SIDE_W && my >= sideY && my < sideY + sideH)
+        if (mx >= sideX && mx < sideX + sideW(screenW) && my >= sideY && my < sideY + sideH)
         {
             return this.handleSidebarClick(mx, my, sideX, sideY, session);
         }
@@ -254,9 +289,9 @@ public class EditorSettingsPopup
             return false;
         }
 
-        int pX = (screenW - MODAL_W) / 2;
-        int paneX = pX + PAD + SIDE_W + PAD;
-        int paneW = MODAL_W - SIDE_W - PAD * 3;
+        int pX = (screenW - modalW(screenW)) / 2;
+        int paneX = pX + PAD + sideW(screenW) + PAD;
+        int paneW = modalW(screenW) - sideW(screenW) - PAD * 3;
         int contentX = paneX + 10;
         int contentW = paneW - 20;
 
@@ -352,8 +387,8 @@ public class EditorSettingsPopup
 
     private void renderWindowShell(UIContext ctx, int pX, int pY, int sideX, int sideY, int sideH, int paneX, int paneW)
     {
-        UITheme.drawOverlayShell(ctx, pX, pY, MODAL_W, MODAL_H, TITLE_H, UIKeys.SETTINGS.get());
-        UITheme.drawSurfacePane(ctx, sideX, sideY, SIDE_W, sideH);
+        UITheme.drawOverlayShell(ctx, pX, pY, modalW(ctx.screenW), modalH(ctx.screenH), TITLE_H, UIKeys.SETTINGS.get());
+        UITheme.drawSurfacePane(ctx, sideX, sideY, sideW(ctx.screenW), sideH);
         UITheme.drawSurfacePane(ctx, paneX, sideY, paneW, sideH);
     }
 
@@ -361,7 +396,7 @@ public class EditorSettingsPopup
     {
         int searchX = sideX + 6;
         int searchY = sideY + 6;
-        int searchW = SIDE_W - 12;
+        int searchW = sideW(ctx.screenW) - 12;
         boolean hoverSearch = ctx.mouseX >= searchX && ctx.mouseX < searchX + searchW && ctx.mouseY >= searchY && ctx.mouseY < searchY + 18;
 
         UITheme.drawInputBox(ctx, searchX, searchY, searchW, 18, this.searchFocused, hoverSearch);
@@ -371,30 +406,38 @@ public class EditorSettingsPopup
             ctx.batcher.icon(Icons.SEARCH, searchX + 2, searchY + 1, this.searchFocused ? UITheme.primaryColor() : UITheme.TEXT_MUTED);
         }
 
-        String disp = this.searchQuery.isEmpty() ? UIKeys.SEARCH.get() : this.searchQuery;
+        String disp = this.searchQuery.isEmpty() ? UIKeys.SEARCH_ANY.get() : this.searchQuery;
 
         ctx.batcher.text(UITheme.trimToWidth(disp, searchW - 24), searchX + 20, searchY + 5, this.searchQuery.isEmpty() ? UITheme.TEXT_MUTED : UITheme.TEXT_ACTIVE);
 
-        int curY = searchY + 26;
+        int listY = sideY + CATEGORIES_Y - 2;
+        int listH = sideH - CATEGORIES_Y;
+
+        this.sideScrollY = Math.max(Math.min(0, listH - this.sideContentH), Math.min(0, this.sideScrollY));
+
+        int curY = sideY + CATEGORIES_Y + this.sideScrollY;
         int[] uiCats = { 1, 2 };
         int[] engineCats = { 3, 4, 5, 6, 7, 8, 9 };
 
+        ctx.batcher.clip(sideX, listY, sideW(ctx.screenW), listH);
         curY = this.renderCategoryGroup(ctx, sideX, curY, UIKeys.SETTINGS_GROUP_UI.get(), this.uiGroupExpanded, uiCats);
         curY += 6;
-        this.renderCategoryGroup(ctx, sideX, curY, UIKeys.SETTINGS_GROUP_ENGINE.get(), this.engineGroupExpanded, engineCats);
+        curY = this.renderCategoryGroup(ctx, sideX, curY, UIKeys.SETTINGS_GROUP_ENGINE.get(), this.engineGroupExpanded, engineCats);
+        ctx.batcher.unclip();
+        this.sideContentH = curY - sideY - CATEGORIES_Y - this.sideScrollY;
     }
 
     private int renderCategoryGroup(UIContext ctx, int sideX, int curY, String groupTitle, boolean expanded, int[] cats)
     {
-        boolean hoverHeader = ctx.mouseX >= sideX + 4 && ctx.mouseX < sideX + SIDE_W - 4 && ctx.mouseY >= curY && ctx.mouseY < curY + 18;
+        boolean hoverHeader = ctx.mouseX >= sideX + 4 && ctx.mouseX < sideX + sideW(ctx.screenW) - 4 && ctx.mouseY >= curY && ctx.mouseY < curY + 18;
 
-        ctx.batcher.text(UITheme.trimToWidth(groupTitle, SIDE_W - 26), sideX + 8, curY + 5, hoverHeader ? UITheme.TEXT_ACTIVE : UITheme.primaryColor());
+        ctx.batcher.text(UITheme.trimToWidth(groupTitle, sideW(ctx.screenW) - 26), sideX + 8, curY + 5, hoverHeader ? UITheme.TEXT_ACTIVE : UITheme.primaryColor());
 
         Icon chevron = expanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW;
 
         if (chevron != null)
         {
-            ctx.batcher.icon(chevron, sideX + SIDE_W - 20, curY + 1, UITheme.TEXT_SECONDARY);
+            ctx.batcher.icon(chevron, sideX + sideW(ctx.screenW) - 20, curY + 1, UITheme.TEXT_SECONDARY);
         }
 
         curY += 20;
@@ -416,14 +459,14 @@ public class EditorSettingsPopup
             }
 
             boolean active = this.selectedCategory == cat;
-            boolean hover = ctx.mouseX >= sideX + 4 && ctx.mouseX < sideX + SIDE_W - 4 && ctx.mouseY >= curY && ctx.mouseY < curY + 20;
+            boolean hover = ctx.mouseX >= sideX + 4 && ctx.mouseX < sideX + sideW(ctx.screenW) - 4 && ctx.mouseY >= curY && ctx.mouseY < curY + 20;
 
             if (active)
             {
                 ctx.batcher.gradientH(
                     sideX + 4,
                     curY,
-                    sideX + SIDE_W - 4,
+                    sideX + sideW(ctx.screenW) - 4,
                     curY + 20,
                     UITheme.withAlpha(UITheme.primaryColor(), 0.72F),
                     UITheme.withAlpha(UITheme.secondaryColor(), 0.16F)
@@ -431,7 +474,7 @@ public class EditorSettingsPopup
             }
             else if (hover)
             {
-                ctx.batcher.box(sideX + 4, curY, sideX + SIDE_W - 4, curY + 20, UITheme.isSurfaceBlur() ? 0x26FFFFFF : UITheme.surfaceRaised());
+                ctx.batcher.box(sideX + 4, curY, sideX + sideW(ctx.screenW) - 4, curY + 20, UITheme.isSurfaceBlur() ? 0x26FFFFFF : UITheme.surfaceRaised());
             }
 
             Icon icon = this.categoryIcon(cat);
@@ -441,7 +484,7 @@ public class EditorSettingsPopup
                 ctx.batcher.icon(icon, sideX + 8, curY + 2, (active || hover) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
             }
 
-            ctx.batcher.text(UITheme.trimToWidth(name, SIDE_W - 34), sideX + 28, curY + 6, (active || hover) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(UITheme.trimToWidth(name, sideW(ctx.screenW) - 34), sideX + 28, curY + 6, (active || hover) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
             curY += 21;
         }
 
@@ -459,7 +502,13 @@ public class EditorSettingsPopup
         }
 
         this.searchFocused = false;
-        int curY = searchY + 26;
+
+        if (my < sideY + CATEGORIES_Y)
+        {
+            return true;
+        }
+
+        int curY = sideY + CATEGORIES_Y + this.sideScrollY;
         int[] uiCats = { 1, 2 };
         int[] engineCats = { 3, 4, 5, 6, 7, 8, 9 };
 
@@ -531,6 +580,9 @@ public class EditorSettingsPopup
 
     private void renderCategoryContent(UIContext ctx, EditorSessionState session, int contentX, int startY, int contentW)
     {
+        this.gizmoTab.setWidth(contentW);
+        this.engineTabs.setWidth(contentW);
+
         switch (this.selectedCategory)
         {
             case 1 -> this.appearanceTab.render(ctx, contentX, startY, contentW);
@@ -543,6 +595,9 @@ public class EditorSettingsPopup
 
     private void handleCategoryClick(int mx, int my, int btn, EditorSessionState session, int contentX, int startY, int contentW)
     {
+        this.gizmoTab.setWidth(contentW);
+        this.engineTabs.setWidth(contentW);
+
         switch (this.selectedCategory)
         {
             case 1 -> this.appearanceTab.mouseClicked(mx, my, btn, contentX, startY, contentW);

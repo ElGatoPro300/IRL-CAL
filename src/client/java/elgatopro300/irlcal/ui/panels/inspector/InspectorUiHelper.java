@@ -1,19 +1,19 @@
 package elgatopro300.irlcal.ui.panels.inspector;
 
-import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.EditorSettings;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
 
 /**
  * Shared drawing and layout helpers for collapsible Light Inspector sections.
  */
 public final class InspectorUiHelper
 {
-    public static final int HEADER_H = 18;
+    public static final int HEADER_H = 16;
     public static final int ELEMENT_H = 16;
     public static final int GAP = 3;
 
@@ -21,50 +21,26 @@ public final class InspectorUiHelper
     {
     }
 
-    public static float animateHeight(float current, float target)
+    /** A row with the number of a property. */
+    public static void renderTrack(UIContext ctx, UITrackpad track, float value, int x, int y, int w)
     {
-        if (current < 0F || EditorSettings.INSTANCE.simplifyAnimations)
-        {
-            return target;
-        }
-
-        return current + (target - current) * 0.25F;
+        track.resize(x + 10, y, w - 20, ELEMENT_H);
+        track.setValue(value);
+        track.render(ctx);
     }
 
-    public static void drawAccordionHeader(
-        UIContext ctx,
-        int x,
-        int y,
-        int w,
-        boolean expanded,
-        Icon icon,
-        int iconColor,
-        String title,
-        int idleBg,
-        int hoverBg
-    )
+    /** A row that opens a list, or goes to the next of a few options. */
+    public static void renderPicker(UIContext ctx, int x, int y, int w, String label, String value, boolean open)
     {
-        boolean hover = isHeaderHit(ctx.mouseX, ctx.mouseY, x, y, w);
-        int tint = iconColor == 0 ? UITheme.TEXT_SECONDARY : iconColor;
+        boolean hover = isRowButtonHit(ctx.mouseX, ctx.mouseY, x, y, w);
+        int color = open || hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY;
+        int labelW = Math.min((w - 48) / 2, CalPlatform.textWidth(label));
+        String shown = UITheme.trimToWidth(value, w - 52 - labelW);
 
-        UITheme.drawSectionHeader(
-            ctx,
-            x + 6,
-            y,
-            w - 12,
-            HEADER_H,
-            expanded,
-            icon,
-            hover ? UITheme.TEXT_ACTIVE : tint,
-            title,
-            UITheme.ACCENT_PRIMARY,
-            hover
-        );
-    }
-
-    public static boolean isHeaderHit(int mx, int my, int x, int y, int w)
-    {
-        return mx >= x + 6 && mx < x + w - 6 && my >= y && my < y + HEADER_H;
+        UITheme.drawSurfaceButton(ctx, x + 10, y, w - 20, ELEMENT_H, UITheme.ACCENT_PRIMARY, open, hover);
+        ctx.batcher.text(UITheme.trimToWidth(label, labelW), x + 16, y + 4, UITheme.TEXT_SECONDARY);
+        ctx.batcher.text(shown, x + w - 28 - CalPlatform.textWidth(shown), y + 4, color);
+        ctx.batcher.icon(open ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW, x + w - 27, y, color);
     }
 
     public static String kindLabel(LightKind kind)

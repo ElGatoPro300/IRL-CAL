@@ -461,6 +461,7 @@
     "cal.ui.saved_success": "조명 설정이 저장되었습니다!",
     "cal.ui.scroll_value": "속도: %.2f",
     "cal.ui.search": "조명 검색...",
+    "cal.ui.search_any": "검색...",
     "cal.ui.seconds": "초",
     "cal.ui.settings": "설정",
     "cal.ui.settings_appearance": "외관",

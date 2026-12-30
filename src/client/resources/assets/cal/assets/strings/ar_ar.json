@@ -461,6 +461,7 @@
     "cal.ui.saved_success": "تم حفظ إعدادات الإضاءة بنجاح!",
     "cal.ui.scroll_value": "السرعة: %.2f",
     "cal.ui.search": "البحث عن أضواء...",
+    "cal.ui.search_any": "بحث...",
     "cal.ui.seconds": "ثوانٍ",
     "cal.ui.settings": "الإعدادات",
     "cal.ui.settings_appearance": "المظهر",

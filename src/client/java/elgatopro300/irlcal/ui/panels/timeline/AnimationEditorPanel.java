@@ -14,7 +14,6 @@ import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.elements.popup.PopupAction;
 import elgatopro300.irlcal.ui.elements.popup.UIColorPopup;
-import elgatopro300.irlcal.ui.elements.popup.UIPopup;
 import elgatopro300.irlcal.ui.elements.popup.UIPopupMenu;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
@@ -33,6 +32,7 @@ public class AnimationEditorPanel extends UIElement
         PLAY, STOP, ENABLE, CURVES, FIT
     }
 
+    private final EditorSessionState session;
     private final TimelineModel model;
     private final TimelineView view;
     private final TimelineBounds bounds = new TimelineBounds();
@@ -44,9 +44,7 @@ public class AnimationEditorPanel extends UIElement
     private final KeyframeOptions options;
 
     private List<TimelineRow> rows = List.of();
-    private UIPopup popup;
-    private int screenW;
-    private int screenH;
+    private boolean optionsShown;
     private int mouseX;
     private int mouseY;
     private long lastLabelClick;
@@ -54,6 +52,7 @@ public class AnimationEditorPanel extends UIElement
 
     public AnimationEditorPanel(LightInstance light, EditorSessionState session)
     {
+        this.session = session;
         this.view = session.timeline;
         this.model = new TimelineModel(light, this.view);
         this.actions = new KeyframeActions(this.model);
@@ -66,20 +65,12 @@ public class AnimationEditorPanel extends UIElement
 
     public boolean isTyping()
     {
-        return this.options.isTyping() || this.popup != null && this.popup.isTyping();
-    }
-
-    /** Whether a menu is open, which gets the mouse before anything else. */
-    public boolean hasPopup()
-    {
-        return this.popup != null;
+        return this.options.isTyping();
     }
 
     @Override
     public void render(UIContext ctx)
     {
-        this.screenW = ctx.screenW;
-        this.screenH = ctx.screenH;
         this.mouseX = ctx.mouseX;
         this.mouseY = ctx.mouseY;
         this.model.refresh();
@@ -124,21 +115,30 @@ public class AnimationEditorPanel extends UIElement
         this.input.render(ctx);
         this.renderButtons(ctx, animation);
 
+        this.optionsShown = false;
+
         if (this.bounds.optionsW > 0)
         {
-            this.options.resize(this.bounds.optionsX, this.y, this.bounds.optionsW, this.h);
-            this.options.render(ctx);
+            this.renderOptions(ctx, this.bounds.optionsX, this.y, this.bounds.optionsW, this.h);
         }
     }
 
-    /** Over the whole editor. */
-    public void renderPopup(UIContext ctx)
+    /** Whether the options do not fit beside the keyframes, and {@link #renderOptions} has to be called with another place. */
+    public boolean hasDetachedOptions()
     {
-        if (this.popup != null)
-        {
-            this.popup.render(ctx);
-            this.forgetClosedPopup();
-        }
+        return this.bounds.detachedOptions;
+    }
+
+    public void renderOptions(UIContext ctx, int x, int y, int w, int h)
+    {
+        this.optionsShown = true;
+        this.options.resize(x, y, w, h);
+        this.options.render(ctx);
+    }
+
+    public boolean isInOptions(int mx, int my)
+    {
+        return this.optionsShown && this.options.isHovered(mx, my);
     }
 
     /** What the button or option under the cursor does, or null. */
@@ -146,7 +146,7 @@ public class AnimationEditorPanel extends UIElement
     {
         Button button = this.buttonAt(this.mouseX, this.mouseY);
 
-        if (this.popup != null || this.input.isBusy())
+        if (this.session.popups.isOpen() || this.input.isBusy())
         {
             return null;
         }
@@ -156,7 +156,7 @@ public class AnimationEditorPanel extends UIElement
             return this.tooltip(button).get();
         }
 
-        KeyframeOption option = this.bounds.optionsW > 0 ? this.options.optionAt(this.mouseX, this.mouseY) : null;
+        KeyframeOption option = this.optionsShown ? this.options.optionAt(this.mouseX, this.mouseY) : null;
 
         return option == null ? null : switch (option)
         {
@@ -263,20 +263,12 @@ public class AnimationEditorPanel extends UIElement
     @Override
     public boolean mouseClicked(int mx, int my, int btn)
     {
-        if (this.popup != null)
-        {
-            this.popup.mouseClicked(mx, my, btn);
-            this.forgetClosedPopup();
-
-            return true;
-        }
-
         if (this.input.isInMode())
         {
             return this.input.mouseClicked(this.rows, mx, my, btn);
         }
 
-        if (this.bounds.isInOptions(mx, my))
+        if (this.isInOptions(mx, my))
         {
             return this.options.mouseClicked(mx, my, btn);
         }
@@ -311,11 +303,6 @@ public class AnimationEditorPanel extends UIElement
     @Override
     public boolean mouseReleased(int mx, int my, int btn)
     {
-        if (this.popup != null)
-        {
-            this.popup.mouseReleased(mx, my, btn);
-        }
-
         this.input.mouseReleased(this.rows);
 
         return this.options.mouseReleased(mx, my, btn);
@@ -324,11 +311,6 @@ public class AnimationEditorPanel extends UIElement
     @Override
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
     {
-        if (this.popup != null)
-        {
-            return this.popup.mouseDragged(mx, my, btn, dx, dy);
-        }
-
         this.input.mouseDragged(mx, my);
 
         return this.options.mouseDragged(mx, my, btn, dx, dy);
@@ -337,12 +319,7 @@ public class AnimationEditorPanel extends UIElement
     @Override
     public boolean scroll(int mx, int my, double amount)
     {
-        if (this.popup != null)
-        {
-            return this.popup.scroll(mx, my, amount);
-        }
-
-        if (this.bounds.isInOptions(mx, my))
+        if (this.isInOptions(mx, my))
         {
             return this.options.scroll(mx, my, amount);
         }
@@ -355,16 +332,6 @@ public class AnimationEditorPanel extends UIElement
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
-        if (this.popup != null)
-        {
-            if (!this.popup.keyPressed(keyCode, scanCode, modifiers) && TimelineKeys.isEscape(keyCode))
-            {
-                this.popup = null;
-            }
-
-            return true;
-        }
-
         return this.options.keyPressed(keyCode, scanCode, modifiers)
             || this.keys.keyPressed(keyCode, modifiers, this.isHovered(this.mouseX, this.mouseY));
     }
@@ -372,22 +339,14 @@ public class AnimationEditorPanel extends UIElement
     @Override
     public boolean charTyped(char chr, int modifiers)
     {
-        return this.popup != null ? this.popup.charTyped(chr, modifiers) : this.options.charTyped(chr, modifiers);
-    }
-
-    private void forgetClosedPopup()
-    {
-        if (this.popup != null && this.popup.isClosed())
-        {
-            this.popup = null;
-        }
+        return this.options.charTyped(chr, modifiers);
     }
 
     private void openInterpolations()
     {
         if (this.model.selected() != null)
         {
-            this.popup = new InterpolationPopup(this.model, this.actions, this.mouseX, this.mouseY, this.screenW, this.screenH);
+            this.session.popups.open(new InterpolationPopup(this.model, this.actions, this.mouseX, this.mouseY, this.session.frame.windowW, this.session.frame.windowH));
         }
     }
 
@@ -396,11 +355,13 @@ public class AnimationEditorPanel extends UIElement
         LightKeyframe keyframe = this.model.selected();
         int left = this.options.optionX(option);
         int top = this.options.optionsY() + 18;
+        int windowW = this.session.frame.windowW;
+        int windowH = this.session.frame.windowH;
 
-        this.popup = switch (option)
+        this.session.popups.open(switch (option)
         {
-            case INTERPOLATION -> new InterpolationPopup(this.model, this.actions, left, top, this.screenW, this.screenH);
-            case SHAPE -> new UIPopupMenu(this.shapeActions(), left, top, this.screenW, this.screenH);
+            case INTERPOLATION -> new InterpolationPopup(this.model, this.actions, left, top, windowW, windowH);
+            case SHAPE -> new UIPopupMenu(this.shapeActions(), left, top, windowW, windowH);
             case COLOR -> new UIColorPopup(
                 keyframe.color == null ? TimelineTrackCatalog.getTrackColor(this.model.trackOf(keyframe).property) : keyframe.color,
                 (color) -> this.model.selection.forEach((selected) -> selected.color = color),
@@ -408,10 +369,10 @@ public class AnimationEditorPanel extends UIElement
                 () -> this.model.selection.forEach((selected) -> selected.color = null),
                 left,
                 top,
-                this.screenW,
-                this.screenH
+                windowW,
+                windowH
             );
-        };
+        });
     }
 
     private List<PopupAction> shapeActions()
@@ -445,6 +406,6 @@ public class AnimationEditorPanel extends UIElement
             this.view.active = track.property;
         }
 
-        this.popup = new UIPopupMenu(this.keys.menu(track, time), mx, my, this.screenW, this.screenH);
+        this.session.popups.open(new UIPopupMenu(this.keys.menu(track, time), mx, my, this.session.frame.windowW, this.session.frame.windowH));
     }
 }

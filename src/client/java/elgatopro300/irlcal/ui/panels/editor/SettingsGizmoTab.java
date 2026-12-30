@@ -19,6 +19,8 @@ public class SettingsGizmoTab
 {
     private final List<TrackpadBinding> leftTracks = new ArrayList<>();
 
+    private int width;
+
     public SettingsGizmoTab()
     {
         this.leftTracks.add(new TrackpadBinding(
@@ -79,6 +81,11 @@ public class SettingsGizmoTab
         ));
     }
 
+    public void setWidth(int width)
+    {
+        this.width = width;
+    }
+
     /**
      * Renders the two-column CML 3.0 gizmo configuration panel.
      */
@@ -94,8 +101,8 @@ public class SettingsGizmoTab
             curY += SettingsEngineTabs.ITEM_SPACING;
         }
 
-        int rightX = contentX + 215;
-        int ry = startY;
+        int rightX = SettingsEngineTabs.secondColumnX(contentX, this.width);
+        int ry = SettingsEngineTabs.secondColumnY(startY, this.width, this.leftTracks.size() * SettingsEngineTabs.ITEM_SPACING);
         String[] styles = {
             UIKeys.GIZMO_STYLE_1.get(),
             UIKeys.GIZMO_STYLE_2.get(),
@@ -136,8 +143,8 @@ public class SettingsGizmoTab
             }
         }
 
-        int rightX = contentX + 215;
-        int ry = startY + 12;
+        int rightX = SettingsEngineTabs.secondColumnX(contentX, this.width);
+        int ry = SettingsEngineTabs.secondColumnY(startY, this.width, this.leftTracks.size() * SettingsEngineTabs.ITEM_SPACING) + 12;
 
         if (SettingsEngineTabs.handleSegmentedClick(mx, my, rightX, ry, SettingsEngineTabs.COL_W, 16, 3, i ->
         {

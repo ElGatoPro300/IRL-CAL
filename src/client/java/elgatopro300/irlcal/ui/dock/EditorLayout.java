@@ -1,5 +1,9 @@
 package elgatopro300.irlcal.ui.dock;
 
+import java.util.Arrays;
+import java.util.Set;
+import java.util.TreeSet;
+
 /**
  * Arrangement of the light editor chosen by the user: the settings beside the view and the
  * timeline below it. Pure data, saved as a short text.
@@ -14,6 +18,9 @@ public final class EditorLayout
     private static final int DEFAULT_TIMELINE_H = 150;
     /** What was saved before the view had its own frame starts differently, and is ignored. */
     private static final String VERSION = "v2";
+    private static final String SECTION_SEPARATOR = ";";
+    /** Sections that start folded. */
+    private static final Set<String> FOLDED = Set.of("profile");
 
     public boolean showSettings = true;
     public boolean showTimeline;
@@ -21,6 +28,7 @@ public final class EditorLayout
     /** Zero follows the size of the window. */
     public int settingsW;
     public int timelineH = DEFAULT_TIMELINE_H;
+    public final Set<String> foldedSections = new TreeSet<>(FOLDED);
 
     public void reset()
     {
@@ -29,6 +37,16 @@ public final class EditorLayout
         this.swappedSides = false;
         this.settingsW = 0;
         this.timelineH = DEFAULT_TIMELINE_H;
+        this.foldedSections.clear();
+        this.foldedSections.addAll(FOLDED);
+    }
+
+    public void toggleSection(String id)
+    {
+        if (!this.foldedSections.remove(id))
+        {
+            this.foldedSections.add(id);
+        }
     }
 
     public int settingsWidth(int windowW)
@@ -46,14 +64,15 @@ public final class EditorLayout
     public String serialize()
     {
         return String.join(",", VERSION, flag(this.showSettings), flag(this.showTimeline), flag(this.swappedSides),
-            String.valueOf(this.settingsW), String.valueOf(this.timelineH));
+            String.valueOf(this.settingsW), String.valueOf(this.timelineH), String.join(SECTION_SEPARATOR, this.foldedSections));
     }
 
     public boolean deserialize(String raw)
     {
-        String[] parts = raw == null ? new String[0] : raw.split(",");
+        String[] parts = raw == null ? new String[0] : raw.split(",", -1);
 
-        if (parts.length != 6 || !parts[0].equals(VERSION))
+        /* The folded sections came later */
+        if (parts.length != 6 && parts.length != 7 || !parts[0].equals(VERSION))
         {
             return false;
         }
@@ -68,6 +87,12 @@ public final class EditorLayout
             this.swappedSides = parts[3].equals("1");
             this.settingsW = Math.max(0, savedSettingsW);
             this.timelineH = Math.max(MIN_TIMELINE_H, savedTimelineH);
+
+            if (parts.length == 7)
+            {
+                this.foldedSections.clear();
+                Arrays.stream(parts[6].split(SECTION_SEPARATOR)).filter((id) -> !id.isEmpty()).forEach(this.foldedSections::add);
+            }
 
             return true;
         }

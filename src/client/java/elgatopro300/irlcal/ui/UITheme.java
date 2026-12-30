@@ -41,6 +41,9 @@ public final class UITheme
     public static final int TEXT_MUTED = 0xFF727B8A;
     public static final int TEXT_ACTIVE = 0xFFFFFFFF;
 
+    /** Under the glass of what floats, so nothing behind it can be read. */
+    private static final int POPUP_BACKDROP = 0xF00B0E14;
+
     public static final int AXIS_X = 0xFFE53935;
     public static final int AXIS_Y = 0xFF43A047;
     public static final int AXIS_Z = 0xFF1E88E5;
@@ -174,6 +177,7 @@ public final class UITheme
     public static void drawOverlayShell(UIContext ctx, int x, int y, int w, int h, int titleH, String title)
     {
         drawDropShadow(ctx, x, y, w, h, 4);
+        ctx.batcher.box(x, y, x + w, y + h, POPUP_BACKDROP);
         drawSurfacePanel(ctx, x, y, w, h);
 
         ctx.batcher.box(x + 1, y + 1, x + w - 1, y + titleH, 0xFF151922);
@@ -239,15 +243,18 @@ public final class UITheme
     }
 
     /**
-     * BBS CML 3.0 collapsible settings card header with left accent stripe, horizontal wash,
-     * option count, and expand/collapse chevron.
+     * Header of a foldable group of options, as {@code UISection} of BBS CML 3.0.
+     *
+     * @param icon or null
+     * @param count of its options, or 0 to not show it
      */
-    public static void drawCardHeader(
+    public static void drawSectionHeader(
         UIContext ctx,
         int x,
         int y,
         int w,
         int h,
+        Icon icon,
         String title,
         int count,
         boolean expanded,
@@ -255,35 +262,42 @@ public final class UITheme
         boolean hover
     )
     {
-        float hAnim = UIAnimationRegistry.hover(x, y, w, h, 3, hover);
-        int washColor = (accent == 0 || accent == ACCENT_PRIMARY) ? primaryColor() : UIThemePalette.opaque(accent);
-        int bg = isSurfaceBlur()
-            ? interpolateColor(0x28000000, 0x42000000, hAnim)
-            : interpolateColor(surfaceDark(), surfaceRaised(), hAnim);
-        float leftA = (expanded ? 0.20F : 0.10F) + 0.10F * hAnim;
-        float rightA = 0.03F + 0.06F * hAnim;
+        float factor = UIAnimationRegistry.hover(x, y, w, h, 3, hover);
+        int color = accent == 0 || accent == ACCENT_PRIMARY ? primaryColor() : UIThemePalette.opaque(accent);
+        int text = interpolateColor(TEXT_PRIMARY, TEXT_ACTIVE, factor);
+        int right = x + w - 18;
+        int textX = x + 8;
 
-        ctx.batcher.box(x, y, x + w, y + h, bg);
-        ctx.batcher.gradientH(x, y, x + w, y + h, withAlpha(washColor, leftA), withAlpha(washColor, rightA));
-        ctx.batcher.box(x, y, x + 2, y + h, washColor);
-        ctx.batcher.outline(x, y, x + w, y + h, isSurfaceBlur() ? glassOutline() : outlineControl(), 1);
-        ctx.batcher.text(title, x + 8, y + (h - 8) / 2, interpolateColor(TEXT_PRIMARY, TEXT_ACTIVE, hAnim));
+        ctx.batcher.box(x, y, x + w, y + h, interpolateColor(0x24000000, 0x36000000, factor));
+        ctx.batcher.gradientH(x, y, x + w, y + h, withAlpha(color, 0.18F + 0.16F * factor), withAlpha(color, 0.03F + 0.07F * factor));
+        ctx.batcher.box(x, y, x + 2, y + h, color);
+        ctx.batcher.box(x, y + h - 1, x + w, y + h, 0x18FFFFFF);
+        ctx.batcher.icon(expanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW, right, y + (h - 16) / 2, interpolateColor(TEXT_SECONDARY, TEXT_ACTIVE, factor));
 
-        Icon chevron = expanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW;
-        int rightX = x + w - 18;
-
-        if (chevron != null)
+        if (icon != null)
         {
-            ctx.batcher.icon(chevron, rightX, y + (h - chevron.h) / 2, interpolateColor(TEXT_SECONDARY, TEXT_ACTIVE, hAnim));
+            ctx.batcher.icon(icon, x + 4, y + (h - icon.h) / 2, interpolateColor(color, TEXT_ACTIVE, 0.25F + 0.5F * factor));
+            textX = x + 23;
         }
 
         if (count > 0)
         {
-            String countStr = String.valueOf(count);
-            int cw = CalPlatform.textWidth(countStr);
+            String label = String.valueOf(count);
 
-            ctx.batcher.text(countStr, rightX - cw - 6, y + (h - 8) / 2, TEXT_MUTED);
+            right -= CalPlatform.textWidth(label) + 4;
+            ctx.batcher.text(label, right, y + (h - 8) / 2, TEXT_MUTED);
         }
+
+        ctx.batcher.text(trimToWidth(title, right - textX - 4), textX, y + (h - 8) / 2, text);
+    }
+
+    /** Fill and border around a whole section, with its header. */
+    public static void drawSectionBody(UIContext ctx, int x, int y, int w, int h)
+    {
+        int fill = isSurfaceBlur() ? 0x25000000 : surfaceRecessed();
+
+        ctx.batcher.box(x, y, x + w, y + h, fill);
+        ctx.batcher.outline(x, y, x + w, y + h, isSurfaceBlur() ? glassOutline() : outlineFor(fill), 1);
     }
 
     /**
@@ -359,6 +373,7 @@ public final class UITheme
     public static void drawContextMenuPanel(UIContext ctx, int x, int y, int w, int h)
     {
         drawDropShadow(ctx, x, y, w, h, 3);
+        ctx.batcher.box(x, y, x + w, y + h, POPUP_BACKDROP);
 
         if (isSurfaceBlur())
         {
@@ -491,48 +506,6 @@ public final class UITheme
         ctx.batcher.text(label, x + (capW - textW) / 2, y + 3, 0xFF141820);
 
         return capW;
-    }
-
-    public static void drawSectionHeader(
-        UIContext ctx,
-        int x,
-        int y,
-        int w,
-        int h,
-        boolean expanded,
-        Icon icon,
-        int iconColor,
-        String title,
-        int accent,
-        boolean hover
-    )
-    {
-        int headerBg = hover ? surfaceRaised() : surfaceDark();
-        int washColor = (accent == 0 || accent == ACCENT_PRIMARY) ? primaryColor() : UIThemePalette.opaque(accent);
-        float leftA = expanded ? (hover ? 0.22F : 0.14F) : (hover ? 0.15F : 0.06F);
-        float rightA = hover ? 0.05F : 0.02F;
-
-        ctx.batcher.box(x, y, x + w, y + h, headerBg);
-        ctx.batcher.gradientH(x, y, x + w, y + h, withAlpha(washColor, leftA), withAlpha(washColor, rightA));
-        ctx.batcher.box(x, y, x + 2, y + h, expanded ? withAlpha(washColor, 0.90F) : outlineControl());
-
-        Icon chevron = expanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW;
-
-        if (chevron != null)
-        {
-            ctx.batcher.icon(chevron, x + 5, y + (h - chevron.h) / 2, hover ? TEXT_ACTIVE : TEXT_SECONDARY);
-        }
-
-        int textX = x + 22;
-
-        if (icon != null)
-        {
-            ctx.batcher.icon(icon, x + 22, y + (h - icon.h) / 2, iconColor);
-            textX = x + 40;
-        }
-
-        ctx.batcher.text(title, textX, y + (h - 8) / 2, hover ? TEXT_ACTIVE : TEXT_PRIMARY);
-        drawDividerH(ctx, x, y + h - 1, w);
     }
 
     public static void drawToggleControl(

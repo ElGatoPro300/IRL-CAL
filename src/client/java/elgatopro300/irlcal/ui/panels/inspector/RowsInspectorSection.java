@@ -4,9 +4,9 @@ import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIElement;
-import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.elements.UISwitch;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,23 +14,20 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /** Section made of one control per row, which may show only the first while the option it turns on is off. */
-public class RowsInspectorSection implements InspectorSection
+public class RowsInspectorSection extends AccordionSection
 {
-    private static final int ROW_STEP = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
-
     private final Icon icon;
     private final IKey title;
     private final BooleanSupplier enabled;
     private final List<Row> rows = new ArrayList<>();
 
-    private boolean expanded = true;
-    private float animHeight = -1F;
-
     /**
      * @param enabled whether the rows after the first are shown
      */
-    public RowsInspectorSection(Icon icon, IKey title, BooleanSupplier enabled)
+    public RowsInspectorSection(EditorSessionState session, String id, int accent, Icon icon, IKey title, BooleanSupplier enabled)
     {
+        super(session, id, accent);
+
         this.icon = icon;
         this.title = title;
         this.enabled = enabled;
@@ -52,44 +49,40 @@ public class RowsInspectorSection implements InspectorSection
     }
 
     @Override
-    public int render(UIContext ctx, int x, int y, int w)
+    protected Icon getIcon()
     {
-        this.animHeight = InspectorUiHelper.animateHeight(this.animHeight, this.expanded ? this.visibleRows() * ROW_STEP : 0F);
-        InspectorUiHelper.drawAccordionHeader(ctx, x, y, w, this.expanded, this.icon, UITheme.TEXT_SECONDARY, this.title.get(), 0, 0);
-
-        int rowY = y + InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
-        int height = (int) this.animHeight;
-
-        if (height > 0)
-        {
-            ctx.batcher.clip(x + 2, rowY, w - 4, height);
-
-            for (int i = 0; i < this.visibleRows(); i++)
-            {
-                Row row = this.rows.get(i);
-
-                row.sync.run();
-                row.element.resize(x + row.margin, rowY + i * ROW_STEP, w - row.margin * 2, InspectorUiHelper.ELEMENT_H);
-                row.element.render(ctx);
-            }
-
-            ctx.batcher.unclip();
-        }
-
-        return rowY + Math.max(0, height);
+        return this.icon;
     }
 
     @Override
-    public boolean mouseClicked(int mx, int my, int relativeMy, int btn, int x, int y, int w)
+    protected IKey getTitle()
     {
-        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, x, y, w))
+        return this.title;
+    }
+
+    @Override
+    protected int getBodyHeight()
+    {
+        return this.visibleRows() * ROW_STEP;
+    }
+
+    @Override
+    protected void renderBody(UIContext ctx, int x, int y, int w)
+    {
+        for (int i = 0; i < this.visibleRows(); i++)
         {
-            this.expanded = !this.expanded;
+            Row row = this.rows.get(i);
 
-            return true;
+            row.sync.run();
+            row.element.resize(x + row.margin, y + i * ROW_STEP, w - row.margin * 2, InspectorUiHelper.ELEMENT_H);
+            row.element.render(ctx);
         }
+    }
 
-        for (int i = 0; this.expanded && i < this.visibleRows(); i++)
+    @Override
+    protected boolean clickBody(int mx, int my, int relativeMy, int btn, int x, int y, int w)
+    {
+        for (int i = 0; i < this.visibleRows(); i++)
         {
             if (this.rows.get(i).element.mouseClicked(mx, my, btn))
             {
@@ -98,12 +91,6 @@ public class RowsInspectorSection implements InspectorSection
         }
 
         return false;
-    }
-
-    @Override
-    public float getOccupiedHeight()
-    {
-        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + (int) Math.max(0F, this.animHeight);
     }
 
     private int visibleRows()

@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class SettingsKeybindsTab
 {
-    private static final int CARD_H = 20;
+    private static final int CARD_H = 18;
     private static final int ROW_H = 21;
     private static final int BTN_W = 104;
 
@@ -55,7 +55,8 @@ public class SettingsKeybindsTab
             List<KeybindRegistry.Entry> entries = KeybindRegistry.byCategory(cat);
             boolean hoverHeader = this.hit(ctx.mouseX, ctx.mouseY, x, curY, w, CARD_H);
 
-            UITheme.drawCardHeader(ctx, x, curY, w, CARD_H, titles[cat], entries.size(), this.expanded[cat], accents[cat], hoverHeader);
+            UITheme.drawSectionBody(ctx, x, curY, w, CARD_H + (this.expanded[cat] ? 5 + ROW_H * entries.size() : 0));
+            UITheme.drawSectionHeader(ctx, x, curY, w, CARD_H, null, titles[cat], entries.size(), this.expanded[cat], accents[cat], hoverHeader);
             curY += CARD_H + 5;
 
             if (!this.expanded[cat])
@@ -72,7 +73,7 @@ public class SettingsKeybindsTab
                 boolean hoverBtn = this.hit(ctx.mouseX, ctx.mouseY, btnX, curY, BTN_W, 17);
                 boolean hoverReset = entry.isModified() && this.hit(ctx.mouseX, ctx.mouseY, resetX, curY, 18, 17);
 
-                ctx.batcher.text(entry.label.get(), x + 6, curY + 4, UITheme.TEXT_PRIMARY);
+                ctx.batcher.text(UITheme.trimToWidth(entry.label.get(), btnX - x - 10), x + 6, curY + 4, UITheme.TEXT_PRIMARY);
                 UITheme.drawSurfaceButton(ctx, btnX, curY, BTN_W, 17, isRec ? UITheme.ACCENT_RED : UITheme.ACCENT_PRIMARY, isRec, hoverBtn);
 
                 String label = isRec ? "..." : entry.current.format(KeyNameHelper::getKeyName);
@@ -99,6 +100,19 @@ public class SettingsKeybindsTab
         UITheme.drawSurfaceButton(ctx, x, curY, resetAllW, 18, UITheme.ACCENT_RED, false, hoverResetAll);
         String resetLabel = UIKeys.KEYBIND_RESET_ALL.get();
         ctx.batcher.text(resetLabel, x + (resetAllW - CalPlatform.textWidth(resetLabel)) / 2, curY + 5, hoverResetAll ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+    }
+
+    /** Of all its cards and the button under them. */
+    public int getHeight()
+    {
+        int height = 24;
+
+        for (int cat = 0; cat < 3; cat++)
+        {
+            height += CARD_H + 5 + (this.expanded[cat] ? KeybindRegistry.byCategory(cat).size() * ROW_H + 6 : 4);
+        }
+
+        return height;
     }
 
     public boolean mouseClicked(int mx, int my, int x, int y, int w)

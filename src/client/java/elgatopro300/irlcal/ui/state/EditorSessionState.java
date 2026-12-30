@@ -6,6 +6,7 @@ import elgatopro300.irlcal.ui.EditorSettings;
 import elgatopro300.irlcal.ui.dock.EditorFrame;
 import elgatopro300.irlcal.ui.dock.EditorLayout;
 import elgatopro300.irlcal.ui.dock.EditorTab;
+import elgatopro300.irlcal.ui.elements.popup.PopupHost;
 import elgatopro300.irlcal.ui.elements.trackpad.TrackpadFocus;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineView;
 
@@ -24,6 +25,7 @@ public class EditorSessionState
     public final EditorLayout layout = new EditorLayout();
     public final EditorFrame frame = new EditorFrame();
     public final TimelineView timeline = new TimelineView();
+    public final PopupHost popups = new PopupHost();
 
     public LightInstanceDto copiedLight;
     public LightTransform copiedTransform;
