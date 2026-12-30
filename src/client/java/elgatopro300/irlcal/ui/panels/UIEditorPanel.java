@@ -25,6 +25,7 @@ import elgatopro300.irlcal.ui.panels.editor.GizmoViewportToolbar;
 import elgatopro300.irlcal.ui.panels.editor.LightOutlinerPanel;
 import elgatopro300.irlcal.ui.panels.editor.ViewportContextMenu;
 import elgatopro300.irlcal.ui.panels.editor.ViewportStrip;
+import elgatopro300.irlcal.ui.panels.timeline.AnimationEditorPanel;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 /**
@@ -144,6 +145,15 @@ public class UIEditorPanel extends UIElement
         }
 
         this.frameController.renderBorders(ctx);
+
+        if (this.isTimelineOpen())
+        {
+            String timelineTooltip = this.timelinePanel.getTooltip();
+
+            tooltip = timelineTooltip == null ? tooltip : timelineTooltip;
+            this.timelinePanel.renderPopup(ctx);
+        }
+
         this.settingsPopup.render(ctx, this.session, this.w, this.h);
         this.renderPatcher(ctx);
         this.contextMenu.render(ctx, this.w, this.h);
@@ -176,8 +186,9 @@ public class UIEditorPanel extends UIElement
             return true;
         }
 
-        if (this.isTimelineOpen() && this.timelinePanel.isShowEasingDropdown())
+        if (this.isTimelineOpen() && this.timelinePanel.hasPopup())
         {
+            this.timelinePressed = true;
             this.timelinePanel.mouseClicked(mx, my, btn);
 
             return true;
@@ -283,6 +294,10 @@ public class UIEditorPanel extends UIElement
         else if (this.settingsPopup.isVisible())
         {
             this.settingsPopup.scroll(mx, my, amount, this.w, this.h);
+        }
+        else if (this.isTimelineOpen() && this.timelinePanel.hasPopup())
+        {
+            this.timelinePanel.scroll(mx, my, amount);
         }
         else if (this.frame.isInSettings(mx, my))
         {
@@ -401,7 +416,7 @@ public class UIEditorPanel extends UIElement
         this.session.trackpads.clear();
         this.timelinePressed = false;
         this.inspectorPanel = selected == null ? null : new LightInspectorPanel(selected, this.session, () -> {});
-        this.timelinePanel = selected == null ? null : new AnimationEditorPanel(selected, () -> {});
+        this.timelinePanel = selected == null ? null : new AnimationEditorPanel(selected, this.session);
         this.lastSelected = selected;
     }
 

@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.manager;
 
 import elgatopro300.irlcal.CALLights;
+import elgatopro300.irlcal.animation.LightAnimation;
 import elgatopro300.irlcal.gizmo.LightGizmo;
 
 import com.google.gson.Gson;
@@ -8,7 +9,9 @@ import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Pure snapshot-based undo/redo history manager for persistent lights.
@@ -111,6 +114,19 @@ public class UndoManager
 
     private static void restoreState(String json)
     {
+        Map<Integer, LightAnimation> animations = new HashMap<>();
+
+        for (LightKind kind : LightKind.values())
+        {
+            for (LightInstance light : LightManager.INSTANCE.getLights(kind))
+            {
+                if (light.animation != null)
+                {
+                    animations.put(light.id, light.animation);
+                }
+            }
+        }
+
         LightManager.INSTANCE.clear();
 
         CALUndoState state = GSON.fromJson(json, STATE_TYPE);
@@ -121,6 +137,16 @@ public class UndoManager
             {
                 LightDtoMapper.applyToManager(LightManager.INSTANCE, dto, false);
             }
+
+            animations.forEach((id, animation) ->
+            {
+                LightInstance light = LightManager.INSTANCE.findById(id);
+
+                if (light != null && light.animation != null)
+                {
+                    light.animation.continueFrom(animation);
+                }
+            });
 
             LightInstance selected = LightManager.INSTANCE.findById(state.selectedLightId);
 

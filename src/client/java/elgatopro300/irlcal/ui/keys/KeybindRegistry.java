@@ -24,6 +24,16 @@ public final class KeybindRegistry
     public static final String ADD_KEYFRAME = "add_keyframe";
     public static final String DELETE_KEYFRAME = "delete_keyframe";
     public static final String TOGGLE_CURVE_MODE = "toggle_curve_mode";
+    public static final String PICK_INTERPOLATION = "pick_interpolation";
+    public static final String SCALE_TIME = "scale_time";
+    public static final String STACK_KEYFRAMES = "stack_keyframes";
+    public static final String SPREAD_KEYFRAMES = "spread_keyframes";
+    public static final String SELECT_SAME = "select_same";
+    public static final String SELECT_LEFT = "select_left";
+    public static final String SELECT_RIGHT = "select_right";
+    public static final String SELECT_PREVIOUS = "select_previous";
+    public static final String SELECT_NEXT = "select_next";
+    public static final String FIT_TIMELINE = "fit_timeline";
     public static final String UNDO = "undo";
     public static final String REDO = "redo";
     public static final String COPY = "copy";
@@ -48,13 +58,23 @@ public final class KeybindRegistry
         register(COPY, CAT_EDITOR, UIKeys.KEY_COPY, new KeyCombo(CalInputKeys.KEY_C, true, false, false));
         register(PASTE, CAT_EDITOR, UIKeys.KEY_PASTE, new KeyCombo(CalInputKeys.KEY_V, true, false, false));
         register(SELECT_ALL, CAT_EDITOR, UIKeys.KEY_SELECT_ALL, new KeyCombo(CalInputKeys.KEY_A, true, false, false));
-        register(TOGGLE_PANELS, CAT_EDITOR, UIKeys.KEY_TOGGLE_PANELS, new KeyCombo(72 /* H */));
+        register(TOGGLE_PANELS, CAT_EDITOR, UIKeys.KEY_TOGGLE_PANELS, new KeyCombo(CalInputKeys.KEY_H));
         register(SAVE_LIGHTS, CAT_EDITOR, UIKeys.SAVE, new KeyCombo(CalInputKeys.KEY_S, true, false, false));
 
         register(PLAY_PAUSE, CAT_TIMELINE, UIKeys.KEY_PLAY_PAUSE, new KeyCombo(CalInputKeys.KEY_SPACE));
         register(ADD_KEYFRAME, CAT_TIMELINE, UIKeys.KEY_ADD_KEYFRAME, new KeyCombo(CalInputKeys.KEY_V));
         register(DELETE_KEYFRAME, CAT_TIMELINE, UIKeys.KEY_DELETE_KEYFRAME, new KeyCombo(CalInputKeys.KEY_DELETE));
         register(TOGGLE_CURVE_MODE, CAT_TIMELINE, UIKeys.TIMELINE_CURVE_MODE, new KeyCombo(CalInputKeys.KEY_G));
+        register(PICK_INTERPOLATION, CAT_TIMELINE, UIKeys.KEYFRAME_INTERPOLATION, new KeyCombo(CalInputKeys.KEY_T, false, true, false));
+        register(SCALE_TIME, CAT_TIMELINE, UIKeys.KEYFRAMES_SCALE_TIME, new KeyCombo(CalInputKeys.KEY_V, false, true, false));
+        register(STACK_KEYFRAMES, CAT_TIMELINE, UIKeys.KEYFRAMES_STACK, new KeyCombo(CalInputKeys.KEY_B));
+        register(SPREAD_KEYFRAMES, CAT_TIMELINE, UIKeys.KEYFRAMES_SPREAD, new KeyCombo(CalInputKeys.KEY_B, false, false, true));
+        register(SELECT_SAME, CAT_TIMELINE, UIKeys.KEYFRAMES_SELECT_SAME, new KeyCombo(CalInputKeys.KEY_L, false, true, false));
+        register(SELECT_LEFT, CAT_TIMELINE, UIKeys.KEYFRAMES_SELECT_LEFT, new KeyCombo(CalInputKeys.KEY_COMMA, true, false, false));
+        register(SELECT_RIGHT, CAT_TIMELINE, UIKeys.KEYFRAMES_SELECT_RIGHT, new KeyCombo(CalInputKeys.KEY_PERIOD, true, false, false));
+        register(SELECT_PREVIOUS, CAT_TIMELINE, UIKeys.KEYFRAMES_SELECT_PREVIOUS, new KeyCombo(CalInputKeys.KEY_LEFT_BRACKET));
+        register(SELECT_NEXT, CAT_TIMELINE, UIKeys.KEYFRAMES_SELECT_NEXT, new KeyCombo(CalInputKeys.KEY_RIGHT_BRACKET));
+        register(FIT_TIMELINE, CAT_TIMELINE, UIKeys.TIMELINE_FIT, new KeyCombo(CalInputKeys.KEY_HOME));
 
         register(INTERP_LINEAR, CAT_INTERP, UIKeys.INTERP_LINEAR_KEY, new KeyCombo(CalInputKeys.KEY_L));
         register(INTERP_STEP, CAT_INTERP, UIKeys.INTERP_STEP_KEY, new KeyCombo(CalInputKeys.KEY_P));

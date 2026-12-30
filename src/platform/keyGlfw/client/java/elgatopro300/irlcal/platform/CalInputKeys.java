@@ -32,6 +32,11 @@ public final class CalInputKeys
     public static final int KEY_F8 = GLFW.GLFW_KEY_F8;
     public static final int KEY_SPACE = GLFW.GLFW_KEY_SPACE;
     public static final int KEY_ENTER = GLFW.GLFW_KEY_ENTER;
+    public static final int KEY_H = GLFW.GLFW_KEY_H;
+    public static final int KEY_COMMA = GLFW.GLFW_KEY_COMMA;
+    public static final int KEY_PERIOD = GLFW.GLFW_KEY_PERIOD;
+    public static final int KEY_LEFT_BRACKET = GLFW.GLFW_KEY_LEFT_BRACKET;
+    public static final int KEY_RIGHT_BRACKET = GLFW.GLFW_KEY_RIGHT_BRACKET;
     public static final int KEY_KP_ENTER = GLFW.GLFW_KEY_KP_ENTER;
     public static final int KEY_ESCAPE = GLFW.GLFW_KEY_ESCAPE;
     public static final int KEY_BACKSPACE = GLFW.GLFW_KEY_BACKSPACE;

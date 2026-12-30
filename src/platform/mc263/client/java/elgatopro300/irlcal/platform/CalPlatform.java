@@ -301,6 +301,22 @@ public final class CalPlatform
         });
     }
 
+    /** Draws quads of one color together, each one of 4 points (x, y) in the order of {@link #box}. */
+    public static void quads(Object ctxObj, float[] points, int color)
+    {
+        GuiGraphicsExtractor ctx = (GuiGraphicsExtractor) ctxObj;
+        GuiElements elements = (GuiElements) ctx;
+
+        elements.irlite$addElement(new QuadMesh(new Matrix3x2f(ctx.pose()), elements.irlite$clipArea(), points, color)
+        {
+            @Override
+            public RenderPipeline pipeline()
+            {
+                return RenderPipelines.GUI;
+            }
+        });
+    }
+
     public static void texturedRect(Object ctxObj, Object texHandle, Object texKey, int glId, int texWidth, int texHeight, boolean nearest, int texX, int texY, int texW, int texH, float x, float y, int color)
     {
         if (!(texKey instanceof Identifier id))

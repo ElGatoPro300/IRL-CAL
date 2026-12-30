@@ -3,264 +3,169 @@ package elgatopro300.irlcal.animation;
 import elgatopro300.irlcal.manager.LightEffectsProfile;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightKind;
-import elgatopro300.irlcal.math.LightOrientationMath;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * A container for all animation tracks on a single {@link LightInstance}.
- *
- * <p>When {@link #enabled} is true, {@link #apply(LightInstance, long)} will
- * overwrite the light's properties every tick.  The original/base values are
- * read from {@code baseR}, {@code baseG}, etc., which are captured the moment
- * the animation is first applied so we have a stable reference.
+ * The tracks of a light. While it is enabled, the values with keyframes are written on the light; the rest are left
+ * to be edited.
  */
-public class LightAnimation {
+public class LightAnimation
+{
+    public boolean enabled;
 
-    /** Whether this animation is currently active. */
-    public boolean enabled = false;
-
-    /** The list of property tracks. */
     public List<LightAnimationTrack> tracks = new ArrayList<>();
 
-    // Playback state
-    public transient boolean isPlaying = false;
-    public transient long playbackTimeMs = 0;
-    private transient long lastTickTimeMs = -1;
+    public transient boolean isPlaying;
+    public transient long playbackTimeMs;
 
-    // ----------------------------------------------------------------
-    // Base values — captured from the LightInstance when first applied
-    // so that tracks without keyframes fall back to the original value.
-    // ----------------------------------------------------------------
-    private transient boolean baseCaptured = false;
-    private transient float baseR, baseG, baseB;
-    private transient float baseIntensity;
-    private transient double baseX, baseY, baseZ;
-    private transient float baseRx, baseRy, baseRz;
-    private transient float baseRadius;
-    private transient float baseInnerAngle, baseOuterAngle, baseDistance, baseFade;
-    private transient float baseFogEnabled;
-    private transient float baseFogDispersion, baseFogDensity, baseFogAnisotropy;
-    private transient float baseShadowEnabled;
-    private transient float baseShadowSoftness;
-    private transient float baseFlareStrength;
-    private transient float baseProfVlIntensity;
-    private transient float baseProfVlMaxDist;
-    private transient float baseProfVlTipBoost;
-    private transient float baseProfVlTipRadius;
-    private transient float baseProfOutlineStrength;
-    private transient float baseProfOutlineFresnel;
-    private transient float baseProfOutlineBack;
-    private transient float baseProfOutlineFront;
-    private transient float baseProfOutlineGlow;
+    private transient long lastTimeMs = -1L;
+    /** What the light had in each value before its keyframes changed it. */
+    private transient Map<String, float[]> baseValues = new HashMap<>();
 
-    public LightAnimation() {}
-
-    /** Captures base values from the light for fallback. */
-    private void captureBase(LightInstance light) {
-        baseR            = light.r;
-        baseG            = light.g;
-        baseB            = light.b;
-        baseIntensity    = light.intensity;
-        baseX            = light.x;
-        baseY            = light.y;
-        baseZ            = light.z;
-        baseRx           = light.rx;
-        baseRy           = light.ry;
-        baseRz           = light.rz;
-        baseRadius       = light.radius;
-        baseInnerAngle   = light.angle;
-        baseOuterAngle   = light.soft;
-        baseDistance     = light.distance;
-        baseFade         = light.fade;
-        baseFogEnabled    = light.fogEnabled ? 1f : 0f;
-        baseFogDispersion = light.beamStrength;
-        baseFogDensity   = light.vlDensity;
-        baseFogAnisotropy = light.anisotropy;
-        baseShadowEnabled = light.shadowEnabled ? 1f : 0f;
-        baseShadowSoftness = light.bulbSize;
-        baseFlareStrength = light.flareStrength;
-        LightEffectsProfile p = light.getProfile();
-        baseProfVlIntensity = p.vlIntensity;
-        baseProfVlMaxDist = p.vlMaxDist;
-        baseProfVlTipBoost = p.vlTipBoost;
-        baseProfVlTipRadius = p.vlTipRadius;
-        baseProfOutlineStrength = p.outlineStrength;
-        baseProfOutlineFresnel = p.outlineFresnel;
-        baseProfOutlineBack = p.outlineBack;
-        baseProfOutlineFront = p.outlineFrontStrength;
-        baseProfOutlineGlow = p.outlineGlowStrength;
-        baseCaptured = true;
-    }
-
-    /**
-     * Applies keyframes for the given timestamp to the light.
-     */
-    public void apply(LightInstance light, long currentWorldTimeMs) {
-        if (!enabled || tracks == null || tracks.isEmpty()) return;
-
-        if (!baseCaptured) {
-            captureBase(light);
+    /** Goes on with the time, if it is playing, and writes the animated values on the light. */
+    public void apply(LightInstance light, long now)
+    {
+        if (!this.enabled || this.tracks == null)
+        {
+            return;
         }
 
-        // Advance time if playing
-        if (isPlaying) {
-            if (lastTickTimeMs > 0) {
-                playbackTimeMs += (currentWorldTimeMs - lastTickTimeMs);
+        if (this.isPlaying && this.lastTimeMs > 0L)
+        {
+            this.playbackTimeMs += now - this.lastTimeMs;
+        }
+
+        this.lastTimeMs = now;
+
+        for (LightAnimationTrack track : this.tracks)
+        {
+            if (track == null || track.property == null)
+            {
+                continue;
             }
-            lastTickTimeMs = currentWorldTimeMs;
-        } else {
-            lastTickTimeMs = currentWorldTimeMs;
-        }
 
-        // Compute each track and write to the light
-        for (LightAnimationTrack track : tracks) {
-            if (track == null) continue;
+            if (track.hasKeyframes())
+            {
+                float[] base = this.baseValues.computeIfAbsent(track.property, (property) -> LightProperties.read(light, property));
 
-            if (track.property.equals("transform")) {
-                float[] base = new float[]{ (float) baseX, (float) baseY, (float) baseZ };
-                float[] val = track.evaluateVector(playbackTimeMs, base);
-                light.x = val[0];
-                light.y = val[1];
-                light.z = val[2];
-            } else if (track.property.equals("rotation")) {
-                if (light.isDirectional()) {
-                    float[] base = new float[]{ baseRx, baseRy, baseRz };
-                    float[] val = track.evaluateVector(playbackTimeMs, base);
-                    light.rx = val[0];
-                    light.ry = val[1];
-                    light.rz = val[2];
-                    LightOrientationMath.applyEulerToSpotDirection(light);
-                }
-            } else if (track.property.equals("color")) {
-                float[] base = new float[]{ baseR, baseG, baseB };
-                float[] val = track.evaluateVector(playbackTimeMs, base);
-                light.r = clamp01(val[0]);
-                light.g = clamp01(val[1]);
-                light.b = clamp01(val[2]);
-            } else {
-                if (track.keyframes == null || track.keyframes.isEmpty()) continue;
-                float val = track.evaluate(playbackTimeMs, getBaseValue(track.property));
+                LightProperties.write(light, track.property, track.evaluate(this.playbackTimeMs, base));
+            }
+            else
+            {
+                float[] base = this.baseValues.remove(track.property);
 
-                switch (track.property) {
-                    case "intensity"       -> light.intensity       = Math.max(0f, val);
-                    case "radius"          -> light.radius          = Math.max(0.1f, val);
-                    case "angle"           -> light.angle           = Math.max(1f, val);
-                    case "soft"            -> light.soft            = Math.max(0f, val);
-                    case "distance"        -> light.distance        = Math.max(0f, val);
-                    case "fade"            -> light.fade            = clamp01(val);
-                    case "fogEnabled"      -> light.fogEnabled      = val >= 0.5f;
-                    case "beamStrength"    -> light.beamStrength    = Math.max(0f, val);
-                    case "vlDensity"       -> light.vlDensity       = Math.max(0f, val);
-                    case "anisotropy"      -> light.anisotropy      = val;
-                    case "shadowEnabled"   -> light.shadowEnabled   = val >= 0.5f;
-                    case "bulbSize"        -> light.bulbSize        = Math.max(0f, val);
-                    case "flareStrength"   -> light.flareStrength   = Math.max(0f, val);
-                    case "profVlIntensity" -> { light.getProfile().customVl = true; light.getProfile().vlIntensity = Math.max(0f, val); }
-                    case "profVlMaxDist"   -> { light.getProfile().customVl = true; light.getProfile().vlMaxDist = Math.max(1f, val); }
-                    case "profVlTipBoost"  -> { light.getProfile().customVl = true; light.getProfile().vlTipBoost = Math.max(0f, val); }
-                    case "profVlTipRadius" -> { light.getProfile().customVl = true; light.getProfile().vlTipRadius = Math.max(0.01f, val); }
-                    case "profOutStrength" -> { light.getProfile().customOutline = true; light.getProfile().outlineStrength = Math.max(0f, val); }
-                    case "profOutFresnel"  -> { light.getProfile().customOutline = true; light.getProfile().outlineFresnel = Math.max(0.01f, val); }
-                    case "profOutBack"     -> { light.getProfile().customOutline = true; light.getProfile().outlineBack = Math.max(0f, val); }
-                    case "profOutFront"    -> { light.getProfile().customOutline = true; light.getProfile().outlineFront = true; light.getProfile().outlineFrontStrength = Math.max(0f, val); }
-                    case "profOutGlow"     -> { light.getProfile().customOutline = true; light.getProfile().outlineGlow = true; light.getProfile().outlineGlowStrength = Math.max(0f, val); }
+                /* Its last keyframe was just removed */
+                if (base != null)
+                {
+                    LightProperties.write(light, track.property, base);
                 }
             }
         }
     }
 
-    /** Resets the base capture so it will re-capture next apply(). Useful after manual edits. */
-    public void resetBase() {
-        baseCaptured = false;
+    /** The value a track has now: of its keyframes, or of the light without them. */
+    public float[] currentValue(LightInstance light, LightAnimationTrack track, float localTime)
+    {
+        return track.evaluateLocal(localTime, LightProperties.read(light, track.property));
     }
 
-    private float getBaseValue(String property) {
-        return switch (property) {
-            case "r"               -> baseR;
-            case "g"               -> baseG;
-            case "b"               -> baseB;
-            case "intensity"       -> baseIntensity;
-            case "x"               -> (float) baseX;
-            case "y"               -> (float) baseY;
-            case "z"               -> (float) baseZ;
-            case "rx"              -> baseRx;
-            case "ry"              -> baseRy;
-            case "rz"              -> baseRz;
-            case "radius"          -> baseRadius;
-            case "angle"           -> baseInnerAngle;
-            case "soft"            -> baseOuterAngle;
-            case "distance"        -> baseDistance;
-            case "fade"            -> baseFade;
-            case "fogEnabled"      -> baseFogEnabled;
-            case "beamStrength"    -> baseFogDispersion;
-            case "vlDensity"       -> baseFogDensity;
-            case "anisotropy"      -> baseFogAnisotropy;
-            case "shadowEnabled"   -> baseShadowEnabled;
-            case "bulbSize"        -> baseShadowSoftness;
-            case "flareStrength"   -> baseFlareStrength;
-            case "profVlIntensity" -> baseProfVlIntensity;
-            case "profVlMaxDist"   -> baseProfVlMaxDist;
-            case "profVlTipBoost"  -> baseProfVlTipBoost;
-            case "profVlTipRadius" -> baseProfVlTipRadius;
-            case "profOutStrength" -> baseProfOutlineStrength;
-            case "profOutFresnel"  -> baseProfOutlineFresnel;
-            case "profOutBack"     -> baseProfOutlineBack;
-            case "profOutFront"    -> baseProfOutlineFront;
-            case "profOutGlow"     -> baseProfOutlineGlow;
-            default                -> 0f;
-        };
+    /** Stops changing the light, which goes back to the values it had. */
+    public void disable(LightInstance light)
+    {
+        this.enabled = false;
+        this.isPlaying = false;
+        this.baseValues.forEach((property, value) -> LightProperties.write(light, property, value));
+        this.baseValues.clear();
     }
 
-    /** Synchronizes animation tracks to the fixed ones for the current light type. */
-    public void synchronizeTracks(boolean isSpot) {
-        synchronizeTracks(isSpot, null);
+    /** Goes on where another one was, after the light has been replaced by an older or newer copy. */
+    public void continueFrom(LightAnimation other)
+    {
+        this.isPlaying = other.isPlaying;
+        this.playbackTimeMs = other.playbackTimeMs;
+        this.lastTimeMs = other.lastTimeMs;
+        this.baseValues.putAll(other.baseValues);
     }
 
-    /** Synchronizes animation tracks including per-light profile overrides when active. */
-    public void synchronizeTracks(boolean isSpot, LightEffectsProfile profile) {
-        synchronizeTracks(isSpot ? LightKind.SPOT : LightKind.POINT, profile);
+    /** Takes the values of the light as they are now as the ones without animation. */
+    public void resetBase()
+    {
+        this.baseValues.clear();
     }
 
-    /** Synchronizes animation tracks for the given light kind, including per-light profile overrides. */
-    public void synchronizeTracks(LightKind kind, LightEffectsProfile profile) {
-        List<String> fixedProps = new ArrayList<>();
-        if (kind == LightKind.SPOT) {
-            fixedProps.addAll(List.of("transform", "rotation", "color", "intensity", "angle", "soft", "distance", "fade", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
-        } else if (kind == LightKind.AREA) {
-            fixedProps.addAll(List.of("transform", "rotation", "color", "intensity", "distance", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
-        } else {
-            fixedProps.addAll(List.of("transform", "color", "intensity", "radius", "fade", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
-        }
-        fixedProps.add("flareStrength");
-        if (profile != null && profile.customVl) {
-            fixedProps.addAll(List.of("profVlIntensity", "profVlMaxDist", "profVlTipBoost", "profVlTipRadius"));
-        }
-        if (profile != null && profile.customOutline) {
-            fixedProps.addAll(List.of("profOutStrength", "profOutFresnel", "profOutBack", "profOutFront", "profOutGlow"));
+    /** Milliseconds of the longest track. */
+    public float getLength()
+    {
+        float length = 1F;
+
+        for (LightAnimationTrack track : this.tracks)
+        {
+            length = Math.max(length, track.duration);
         }
 
-        List<LightAnimationTrack> newTracks = new ArrayList<>();
-        for (String prop : fixedProps) {
-            LightAnimationTrack existing = null;
-            if (this.tracks != null) {
-                for (LightAnimationTrack t : this.tracks) {
-                    if (t != null && t.property != null && t.property.equals(prop)) {
-                        existing = t;
-                        break;
-                    }
-                }
+        return length;
+    }
+
+    /** Where the playback is inside of the length of the animation. */
+    public float getCursor()
+    {
+        float length = this.getLength();
+
+        for (LightAnimationTrack track : this.tracks)
+        {
+            if (track.looping)
+            {
+                return this.playbackTimeMs % length;
             }
-            if (existing == null) {
-                existing = new LightAnimationTrack(prop, 2000f);
-            }
-            newTracks.add(existing);
         }
-        this.tracks = newTracks;
+
+        return Math.min(length, this.playbackTimeMs);
     }
 
-    private float clamp01(float v) {
-        return Math.max(0f, Math.min(1f, v));
+    public LightAnimationTrack getTrack(String property)
+    {
+        for (LightAnimationTrack track : this.tracks)
+        {
+            if (track.property.equals(property))
+            {
+                return track;
+            }
+        }
+
+        return null;
+    }
+
+    /** Leaves only the tracks that the light can have, in their order, and adds the missing ones without keyframes. */
+    public void synchronizeTracks(LightKind kind, LightEffectsProfile profile)
+    {
+        List<String> properties = LightProperties.of(kind, profile);
+
+        if (this.tracks == null)
+        {
+            this.tracks = new ArrayList<>();
+        }
+
+        this.tracks.removeIf((track) -> track == null || track.property == null || track.keyframes == null);
+
+        List<LightAnimationTrack> ordered = new ArrayList<>();
+
+        for (String property : properties)
+        {
+            LightAnimationTrack track = this.getTrack(property);
+
+            if (track == null)
+            {
+                track = new LightAnimationTrack(property);
+                track.duration = this.tracks.isEmpty() ? LightAnimationTrack.DEFAULT_DURATION : this.getLength();
+            }
+
+            ordered.add(track);
+        }
+
+        this.tracks = ordered;
     }
 }

@@ -7,6 +7,7 @@ import elgatopro300.irlcal.ui.dock.EditorFrame;
 import elgatopro300.irlcal.ui.dock.EditorLayout;
 import elgatopro300.irlcal.ui.dock.EditorTab;
 import elgatopro300.irlcal.ui.elements.trackpad.TrackpadFocus;
+import elgatopro300.irlcal.ui.panels.timeline.TimelineView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +23,7 @@ public class EditorSessionState
     public final TrackpadFocus trackpads = new TrackpadFocus(this::isKeyPressed);
     public final EditorLayout layout = new EditorLayout();
     public final EditorFrame frame = new EditorFrame();
+    public final TimelineView timeline = new TimelineView();
 
     public LightInstanceDto copiedLight;
     public LightTransform copiedTransform;

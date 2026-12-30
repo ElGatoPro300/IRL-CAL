@@ -49,6 +49,12 @@ public class Batcher2D
         this.box(x1, y1, x2 - x1, y2 - y1, leftColor, rightColor, leftColor, rightColor);
     }
 
+    /** Many shapes of four corners at once, see {@link QuadBuilder}. */
+    public void quads(float[] points, int color)
+    {
+        CalPlatform.quads(this.ctx, points, color);
+    }
+
     public void outline(float x1, float y1, float x2, float y2, int color, int border)
     {
         this.box(x1, y1, x1 + border, y2, color);

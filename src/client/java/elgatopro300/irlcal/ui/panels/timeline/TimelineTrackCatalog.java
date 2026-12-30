@@ -1,22 +1,16 @@
 package elgatopro300.irlcal.ui.panels.timeline;
 
-import elgatopro300.irlcal.animation.LightInterpolation;
 import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.ui.UIKeys;
 
 /**
- * Icon, color, label, and scalar range metadata for animation tracks and easing curves.
+ * Icon, color, label, and scalar range metadata for animation tracks.
  */
 public final class TimelineTrackCatalog
 {
     private TimelineTrackCatalog()
     {
-    }
-
-    public static Icon getInterpIcon(LightInterpolation interp)
-    {
-        return interp == null ? Icons.INTERP_LINEAR : TimelineEasingOverlay.iconFor(interp);
     }
 
     public static Icon getTrackIcon(String property)
@@ -53,7 +47,7 @@ public final class TimelineTrackCatalog
 
         return switch (property)
         {
-            case "transform" -> UIKeys.TRANSFORM.get();
+            case "transform" -> UIKeys.POSITION.get();
             case "rotation" -> UIKeys.DIRECTION.get();
             case "color" -> UIKeys.COLOR.get();
             case "intensity" -> UIKeys.PROP_INTENSITY_LABEL.get();
@@ -84,29 +78,34 @@ public final class TimelineTrackCatalog
 
     public static int getTrackColor(String property)
     {
-        if (property == null)
-        {
-            return 0xFFFFFFFF;
-        }
-
-        if (property.startsWith("shadow"))
-        {
-            return 0xFF8888FF;
-        }
-
-        if (property.startsWith("fog"))
-        {
-            return 0xFFCCCCCC;
-        }
-
         return switch (property)
         {
             case "transform" -> 0xFF42A5F5;
             case "rotation" -> 0xFFAB47BC;
             case "color" -> 0xFFFFCA28;
             case "intensity" -> 0xFFFF7043;
-            default -> 0xFFE0E0E0;
+            case "radius", "distance" -> 0xFF66BB6A;
+            case "angle" -> 0xFF26C6DA;
+            case "soft" -> 0xFF4DD0E1;
+            case "fade" -> 0xFF9CCC65;
+            case "fogEnabled", "beamStrength", "vlDensity", "anisotropy" -> 0xFF90A4AE;
+            case "shadowEnabled", "bulbSize" -> 0xFF8888FF;
+            case "flareStrength" -> 0xFFFFEE58;
+            default -> property.startsWith("profVl") ? 0xFF26A69A : property.startsWith("profOut") ? 0xFFEC407A : 0xFFE0E0E0;
         };
+    }
+
+    /** Leaves a number of a value inside of what the light accepts. */
+    public static float clamp(String property, float value)
+    {
+        float[] bounds = switch (property)
+        {
+            case "transform", "rotation" -> null;
+            case "color", "fogEnabled", "shadowEnabled" -> new float[] { 0F, 1F };
+            default -> getScalarBounds(property);
+        };
+
+        return bounds == null ? value : Math.max(bounds[0], Math.min(bounds[1], value));
     }
 
     /**

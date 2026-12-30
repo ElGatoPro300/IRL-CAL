@@ -253,11 +253,14 @@ public class LightInspectorPanel extends UIElement
             this.light.animation = new LightAnimation();
         }
 
-        this.light.animation.enabled = animated;
-
         if (animated)
         {
+            this.light.animation.enabled = true;
             this.light.animation.resetBase();
+        }
+        else
+        {
+            this.light.animation.disable(this.light);
         }
 
         this.onUpdate.run();

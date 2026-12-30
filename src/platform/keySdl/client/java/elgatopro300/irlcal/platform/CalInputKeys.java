@@ -34,6 +34,11 @@ public final class CalInputKeys
     public static final int KEY_F8 = InputConstants.KEY_F8;
     public static final int KEY_SPACE = InputConstants.KEY_SPACE;
     public static final int KEY_ENTER = InputConstants.KEY_RETURN;
+    public static final int KEY_H = InputConstants.KEY_H;
+    public static final int KEY_COMMA = InputConstants.KEY_COMMA;
+    public static final int KEY_PERIOD = InputConstants.KEY_PERIOD;
+    public static final int KEY_LEFT_BRACKET = InputConstants.KEY_LBRACKET;
+    public static final int KEY_RIGHT_BRACKET = InputConstants.KEY_RBRACKET;
     public static final int KEY_KP_ENTER = InputConstants.KEY_NUMPADENTER;
     public static final int KEY_ESCAPE = InputConstants.KEY_ESCAPE;
     public static final int KEY_BACKSPACE = InputConstants.KEY_BACKSPACE;

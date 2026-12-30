@@ -258,6 +258,23 @@ public final class CalPlatform
         BufferRenderer.drawWithGlobalProgram(builder.end());
     }
 
+    /** Draws quads of one color together, each one of 4 points (x, y) in the order of {@link #box}. */
+    public static void quads(Object ctxObj, float[] points, int color)
+    {
+        DrawContext ctx = (DrawContext) ctxObj;
+        Matrix4f matrix4f = ctx.getMatrices().peek().getPositionMatrix();
+        BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+
+        for (int i = 0; i < points.length; i += 2)
+        {
+            builder.vertex(matrix4f, points[i], points[i + 1], 0).color(color);
+        }
+
+        RenderSystem.enableBlend();
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        BufferRenderer.drawWithGlobalProgram(builder.end());
+    }
+
     public static void texturedRect(Object ctxObj, Object texHandle, Object texKey, int glId, int texWidth, int texHeight, boolean nearest, int texX, int texY, int texW, int texH, float x, float y, int color)
     {
         DrawContext ctx = (DrawContext) ctxObj;

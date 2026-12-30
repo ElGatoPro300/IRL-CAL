@@ -3,7 +3,7 @@ package elgatopro300.irlcal.animation;
 import java.util.Locale;
 
 /**
- * Pure time-formatting and unit-conversion utilities for timeline ticks/seconds display.
+ * Pure unit-conversion utilities for timeline ticks/seconds display.
  */
 public final class TimelineTimeFormatter
 {
@@ -11,14 +11,17 @@ public final class TimelineTimeFormatter
     {
     }
 
-    public static String formatTime(float ms, boolean ticksMode)
+    /** As short as possible: whole ticks without decimals, seconds with one or two. */
+    public static String formatMark(float ms, boolean ticksMode)
     {
         if (ticksMode)
         {
-            return String.format(Locale.ROOT, "%.1ft", ms / 50F);
+            float ticks = ms / 50F;
+
+            return Math.abs(ticks - Math.round(ticks)) < 0.05F ? String.valueOf(Math.round(ticks)) : String.format(Locale.ROOT, "%.1f", ticks);
         }
 
-        return String.format(Locale.ROOT, "%.2fs", ms / 1000F);
+        return String.format(Locale.ROOT, Math.abs(ms % 100F) < 0.5F ? "%.1fs" : "%.2fs", ms / 1000F);
     }
 
     public static float parseTimeToMs(float visualValue, boolean ticksMode)
