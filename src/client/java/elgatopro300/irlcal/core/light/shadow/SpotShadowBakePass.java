@@ -2,7 +2,7 @@ package elgatopro300.irlcal.core.light.shadow;
 
 import elgatopro300.irlcal.core.light.LightRegistry;
 
-import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.multiplayer.ClientLevel;
 
 import java.util.Collections;
 import java.util.List;
@@ -18,7 +18,7 @@ final class SpotShadowBakePass
     private static final boolean DYNRECT_DEBUG = Boolean.getBoolean("irlite.dynRectDebug");
 
     static void bakeAll(
-        ClientWorld world,
+        ClientLevel world,
         int lightCount,
         boolean cache,
         double camX,

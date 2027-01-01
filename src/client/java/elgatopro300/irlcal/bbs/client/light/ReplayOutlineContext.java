@@ -18,7 +18,7 @@ import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
 import mchorse.bbs_mod.forms.renderers.ModelFormRenderer;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 import net.irisshaders.iris.gl.state.ValueUpdateNotifier;
 
@@ -74,7 +74,7 @@ public final class ReplayOutlineContext
     /** Once per frame, before any form renders: re-tag the film entities. */
     public static void beginFrame()
     {
-        Object now = MinecraftClient.getInstance().world;
+        Object now = Minecraft.getInstance().level;
 
         ClientRuntime.get().replays().beginFrame(now);
 

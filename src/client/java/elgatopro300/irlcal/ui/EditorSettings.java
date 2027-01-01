@@ -5,7 +5,7 @@ import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.ui.keys.KeybindRegistry;
 import elgatopro300.irlcal.ui.keys.SavedKeyCodes;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -148,12 +148,12 @@ public class EditorSettings {
 
     private File getConfigFile()
     {
-        return new File(MinecraftClient.getInstance().runDirectory, "config/irlcal/settings.json");
+        return new File(Minecraft.getInstance().gameDirectory, "config/irlcal/settings.json");
     }
 
     private File getLegacyConfigFile()
     {
-        return new File(MinecraftClient.getInstance().runDirectory, "config/cal_lights_settings.json");
+        return new File(Minecraft.getInstance().gameDirectory, "config/cal_lights_settings.json");
     }
 
     public void ensureLoaded()

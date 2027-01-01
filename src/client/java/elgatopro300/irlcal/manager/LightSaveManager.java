@@ -2,8 +2,9 @@ package elgatopro300.irlcal.manager;
 
 import elgatopro300.irlcal.CALLightsClient;
 import elgatopro300.irlcal.light.LightConfig;
+import elgatopro300.irlcal.platform.GameNames;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -26,9 +27,9 @@ public class LightSaveManager
 
     private static String lastWorldId;
 
-    public static void tick(MinecraftClient client)
+    public static void tick(Minecraft client)
     {
-        if (client.world == null)
+        if (client.level == null)
         {
             if (lastWorldId != null)
             {
@@ -147,19 +148,19 @@ public class LightSaveManager
         }
     }
 
-    private static String getCurrentWorldId(MinecraftClient client)
+    private static String getCurrentWorldId(Minecraft client)
     {
-        if (client.isInSingleplayer() && client.getServer() != null)
+        if (client.isLocalServer() && client.getSingleplayerServer() != null)
         {
-            return "singleplayer_" + client.getServer().getSaveProperties().getLevelName();
+            return "singleplayer_" + client.getSingleplayerServer().getWorldData().getLevelName();
         }
-        else if (client.getCurrentServerEntry() != null)
+        else if (client.getCurrentServer() != null)
         {
-            return "multiplayer_" + client.getCurrentServerEntry().address.replace(":", "_");
+            return "multiplayer_" + client.getCurrentServer().ip.replace(":", "_");
         }
-        else if (client.world != null)
+        else if (client.level != null)
         {
-            return "world_" + client.world.getRegistryKey().getValue().getPath();
+            return "world_" + GameNames.dimensionPath(client.level);
         }
 
         return null;
@@ -167,7 +168,7 @@ public class LightSaveManager
 
     private static File getSaveFile(String worldId)
     {
-        File dir = new File(MinecraftClient.getInstance().runDirectory, "config/irlcal/saved_lights");
+        File dir = new File(Minecraft.getInstance().gameDirectory, "config/irlcal/saved_lights");
 
         if (!dir.exists())
         {
@@ -181,7 +182,7 @@ public class LightSaveManager
 
     private static File getLegacySaveFile(String worldId)
     {
-        File dir = new File(MinecraftClient.getInstance().runDirectory, "config/cal_lights/saved_lights");
+        File dir = new File(Minecraft.getInstance().gameDirectory, "config/cal_lights/saved_lights");
         String safeId = worldId.replaceAll("[^a-zA-Z0-9_.-]", "_");
 
         return new File(dir, safeId + ".json");

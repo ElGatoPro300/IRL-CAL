@@ -7,8 +7,8 @@ import elgatopro300.irlcal.bbs.client.light.BbsSilhouetteBridge;
 import mchorse.bbs_mod.blocks.entities.ModelBlockEntity;
 import mchorse.bbs_mod.forms.forms.MobForm;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.Vec3;
 
 /** Thin CML adapter for the Core shadow source contract. */
 public final class IRLiteBbsCasterSource implements ShadowCasterSource
@@ -38,7 +38,7 @@ public final class IRLiteBbsCasterSource implements ShadowCasterSource
     }
 
     @Override
-    public void collect(ClientWorld world, Vec3d camera, float tickDelta, OccluderSink sink)
+    public void collect(ClientLevel world, Vec3 camera, float tickDelta, OccluderSink sink)
     {
         this.silhouettes.beginFrame();
         this.collector.collect(world, camera, tickDelta, sink);

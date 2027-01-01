@@ -1,12 +1,12 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class NativeShadowBlocks
 {
@@ -16,16 +16,16 @@ final class NativeShadowBlocks
 
     static boolean isCutout(BlockState state, BlockPos pos)
     {
-        return RenderLayers.getBlockLayer(state) == RenderLayer.getCutout() || RenderLayers.getBlockLayer(state) == RenderLayer.getCutoutMipped();
+        return ItemBlockRenderTypes.getChunkRenderType(state) == RenderType.cutout() || ItemBlockRenderTypes.getChunkRenderType(state) == RenderType.cutoutMipped();
     }
 
-    static VoxelShape shape(BlockState state, BlockView world, BlockPos pos)
+    static VoxelShape shape(BlockState state, BlockGetter world, BlockPos pos)
     {
-        return state.getCullingShape();
+        return state.getOcclusionShape();
     }
 
     static boolean sameModel(BlockState left, BlockState right)
     {
-        return MinecraftClient.getInstance().getBlockRenderManager().getModel(left) == MinecraftClient.getInstance().getBlockRenderManager().getModel(right);
+        return Minecraft.getInstance().getBlockRenderer().getBlockModel(left) == Minecraft.getInstance().getBlockRenderer().getBlockModel(right);
     }
 }

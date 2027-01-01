@@ -2,10 +2,10 @@ package elgatopro300.irlcal.client.mixin;
 
 import elgatopro300.irlcal.light.LightFramePipeline;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,24 +25,24 @@ public abstract class GameRendererLightMixin
     }
 
     @Shadow
-    public abstract Matrix4f getBasicProjectionMatrix(float fov);
+    public abstract Matrix4f getProjectionMatrix(float fov);
 
-    @Inject(method = "renderWorld", at = @At("HEAD"))
-    private void irlite$collectLights(RenderTickCounter tickCounter, CallbackInfo ci)
+    @Inject(method = "renderLevel", at = @At("HEAD"))
+    private void irlite$collectLights(DeltaTracker tickCounter, CallbackInfo ci)
     {
-        LightFramePipeline.begin(tickCounter.getTickProgress(true));
+        LightFramePipeline.begin(tickCounter.getGameTimeDeltaPartialTick(true));
         LightFramePipeline.upload();
     }
 
-    @Inject(method = "renderWorld", at = @At("RETURN"))
-    private void cal$captureFallbackMatrices(RenderTickCounter tickCounter, CallbackInfo ci)
+    @Inject(method = "renderLevel", at = @At("RETURN"))
+    private void cal$captureFallbackMatrices(DeltaTracker tickCounter, CallbackInfo ci)
     {
-        Camera cam = MinecraftClient.getInstance().gameRenderer.getCamera();
-        float tickProgress = tickCounter.getTickProgress(true);
+        Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+        float tickProgress = tickCounter.getGameTimeDeltaPartialTick(true);
         Matrix4f modelView = new Matrix4f()
-            .rotateX((float) Math.toRadians(cam.getPitch()))
-            .rotateY((float) Math.toRadians(cam.getYaw() + 180F));
-        Matrix4f projection = this.getBasicProjectionMatrix(this.getFov(cam, tickProgress, true));
+            .rotateX((float) Math.toRadians(cam.xRot()))
+            .rotateY((float) Math.toRadians(cam.yRot() + 180F));
+        Matrix4f projection = this.getProjectionMatrix(this.getFov(cam, tickProgress, true));
         LightFramePipeline.captureFallback(modelView, projection);
     }
 
@@ -50,12 +50,12 @@ public abstract class GameRendererLightMixin
         method = "render",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/render/GameRenderer;renderWorld(Lnet/minecraft/client/render/RenderTickCounter;)V",
+            target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V",
             shift = At.Shift.AFTER
         ),
         require = 1
     )
-    private void cal$flushLightGuides(RenderTickCounter tickCounter, boolean tick, CallbackInfo ci)
+    private void cal$flushLightGuides(DeltaTracker tickCounter, boolean tick, CallbackInfo ci)
     {
         LightFramePipeline.afterWorld();
     }

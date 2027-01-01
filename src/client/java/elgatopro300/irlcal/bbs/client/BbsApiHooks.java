@@ -52,9 +52,9 @@ public final class BbsApiHooks
         FormRenderEvents.BEFORE.register(ReplayOutlineContext::beforeRender);
         FormRenderEvents.AFTER.register(ReplayOutlineContext::afterRender);
 
-        /* Under Iris, BBS renders replays with camera rotation baked into MatrixStack while
+        /* Under Iris, BBS renders replays with camera rotation baked into PoseStack while
          * RenderSystem's ModelView is identity; flush queued replay shadows before returning
-         * to WorldRenderer so they are not double-rotated by WorldRenderer's ModelView later. */
+         * to LevelRenderer so they are not double-rotated by LevelRenderer's ModelView later. */
         FilmEvents.RENDER_AFTER.register((controller, context) ->
         {
             if (BBSRendering.isIrisShadersEnabled() && !BBSRendering.isIrisShadowPass())

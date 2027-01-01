@@ -13,7 +13,7 @@ import mchorse.bbs_mod.forms.forms.StructureForm;
 import mchorse.bbs_mod.modifiers.color.mask.ColorBounds;
 import mchorse.bbs_mod.utils.pose.Transform;
 
-import net.minecraft.util.math.Box;
+import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
@@ -35,7 +35,7 @@ record FormExtents(float halfX, float halfZ, float minY, float maxY)
     }
 
     /** These extents grown to hold a vanilla box that stands on the same feet. */
-    FormExtents include(Box box)
+    FormExtents include(AABB box)
     {
         float width = (float) Math.max(box.maxX - box.minX, box.maxZ - box.minZ) * 0.5F;
 

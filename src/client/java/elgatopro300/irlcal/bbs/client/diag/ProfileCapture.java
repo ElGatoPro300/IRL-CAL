@@ -4,10 +4,11 @@ import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.core.light.shadow.ShadowBaker;
 import elgatopro300.irlcal.light.LightBackendGate;
 import elgatopro300.irlcal.light.LightConfig;
+import elgatopro300.irlcal.platform.GameNames;
 
 import net.fabricmc.loader.api.FabricLoader;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.shaderpack.programs.ProgramSource;
@@ -39,7 +40,7 @@ public final class ProfileCapture
     void start(boolean detailed, boolean sweep)
     {
         Map<String, Object> metadata = new LinkedHashMap<>();
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         metadata.put("schema", 1);
         boolean irisLoaded = FabricLoader.getInstance().isModLoaded("iris");
         metadata.put("shaderpack", irisLoaded ? Iris.getCurrentPackName() : "Iris not loaded");
@@ -53,8 +54,8 @@ public final class ProfileCapture
         boolean gl = LightBackendGate.openGl();
         metadata.put("gpu", gl ? GL11.glGetString(GL11.GL_RENDERER) : "Vulkan");
         metadata.put("glVersion", gl ? GL11.glGetString(GL11.GL_VERSION) : "none");
-        metadata.put("width", mc.getWindow().getFramebufferWidth());
-        metadata.put("height", mc.getWindow().getFramebufferHeight());
+        metadata.put("width", mc.getWindow().getWidth());
+        metadata.put("height", mc.getWindow().getHeight());
         metadata.put("shadowQuality", LightConfig.shadowQuality());
         metadata.put("partialTile", LightConfig.shadowPartialTile());
         metadata.put("overlayReuseDisabled", Boolean.getBoolean("irlite.noOverlayReuse"));
@@ -70,10 +71,10 @@ public final class ProfileCapture
         metadata.put("vlClusterCull", LightConfig.vlClusterCull());
         metadata.put("detailedShadowTimers", detailed);
         metadata.put("vlSweep", sweep);
-        metadata.put("world", mc.world == null ? null : mc.world.getRegistryKey().getValue().toString());
+        metadata.put("world", mc.level == null ? null : GameNames.dimensionId(mc.level));
         metadata.put("camera", RenderApi.cameraPosition(RenderApi.camera()).toString());
-        metadata.put("cameraYaw", RenderApi.camera().getYaw());
-        metadata.put("cameraPitch", RenderApi.camera().getPitch());
+        metadata.put("cameraYaw", GameNames.yaw(RenderApi.camera()));
+        metadata.put("cameraPitch", GameNames.pitch(RenderApi.camera()));
         String json = new GsonBuilder().serializeNulls().create().toJson(metadata);
         System.out.println("[irlite] profile-session: " + json);
         if (!CSV)

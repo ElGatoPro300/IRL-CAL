@@ -8,10 +8,10 @@ import mchorse.bbs_mod.blocks.entities.ModelProperties;
 import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.utils.pose.Transform;
 
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
 
@@ -23,14 +23,14 @@ final class ModelBlockLightSource
     private ModelBlockLightSource()
     {}
 
-    static void collect(ClientWorld world, Vec3d cameraPos, float tickDelta, TraversalScratch scratch)
+    static void collect(ClientLevel world, Vec3 cameraPos, float tickDelta, TraversalScratch scratch)
     {
         List<ModelBlockEntity> blocks = ModelBlockScan.get(world, cameraPos);
 
         for (int i = 0, n = blocks.size(); i < n; i++)
         {
             ModelBlockEntity mbe = blocks.get(i);
-            BlockPos pos = ((BlockEntity) mbe).getPos();
+            BlockPos pos = ((BlockEntity) mbe).getBlockPos();
 
             ModelProperties props;
             try { props = mbe.getProperties(); }

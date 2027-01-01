@@ -1,9 +1,9 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -90,13 +90,13 @@ public final class BlockShadowCache
      *  crosses into another snapped or host cell (and the cached list instance
      *  stays stable in between, which the VBO cache keys on). Blocks the padding
      *  pulls in past the light's range are clipped by the bake far plane. */
-    public static List<BlockShadowEntry> getOrCompute(long id, ClientWorld world,
+    public static List<BlockShadowEntry> getOrCompute(long id, ClientLevel world,
                                                       float lx, float ly, float lz, float radius)
     {
         return getOrCompute(id, world, lx, ly, lz, radius, false, 0F, 0F, 0F, 0F, 0F, 0F);
     }
 
-    public static List<BlockShadowEntry> getOrCompute(long id, ClientWorld world,
+    public static List<BlockShadowEntry> getOrCompute(long id, ClientLevel world,
                                                       float lx, float ly, float lz, float radius,
                                                       boolean clipPlane,
                                                       float planeX, float planeY, float planeZ,
@@ -170,7 +170,7 @@ public final class BlockShadowCache
      * after the section index confirms a lamp is actually nearby, so the
      * common far-away edit still costs one hash lookup.
      */
-    public static boolean invalidateChange(BlockView world, BlockPos pos,
+    public static boolean invalidateChange(BlockGetter world, BlockPos pos,
                                            BlockState oldState, BlockState newState)
     {
         LongOpenHashSet ids = idsCovering(pos);

@@ -1,16 +1,16 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import net.minecraft.client.gl.VertexBuffer;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.renderer.GameRenderer;
 
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.VertexSorter;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
 
 /** Native buffer and matrix boundary for the immediate shadow backend. */
 final class NativeLegacyRender
@@ -19,7 +19,7 @@ final class NativeLegacyRender
     {
     }
 
-    record Projection(Matrix4f matrix, VertexSorter type)
+    record Projection(Matrix4f matrix, VertexSorting type)
     {
     }
 
@@ -35,24 +35,24 @@ final class NativeLegacyRender
 
     static void projection(Matrix4f projection)
     {
-        RenderSystem.setProjectionMatrix(projection, VertexSorter.BY_DISTANCE);
+        RenderSystem.setProjectionMatrix(projection, VertexSorting.DISTANCE_TO_ORIGIN);
     }
 
     static void positionShader()
     {
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
+        RenderSystem.setShader(GameRenderer::getPositionShader);
     }
 
-    static BufferBuilder begin(VertexFormat.DrawMode mode, VertexFormat format)
+    static BufferBuilder begin(VertexFormat.Mode mode, VertexFormat format)
     {
-        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(mode, format);
         return buffer;
     }
 
     static VertexBuffer upload(BufferBuilder buffer)
     {
-        BufferBuilder.BuiltBuffer built = buffer.endNullable();
+        BufferBuilder.RenderedBuffer built = buffer.endOrDiscardIfEmpty();
         if (built == null)
         {
             return null;
@@ -66,24 +66,24 @@ final class NativeLegacyRender
 
     static void vertex(BufferBuilder buffer, float x, float y, float z)
     {
-        buffer.vertex(x, y, z).next();
+        buffer.vertex(x, y, z).endVertex();
     }
 
     static void view(Matrix4f view, boolean push)
     {
-        MatrixStack stack = RenderSystem.getModelViewStack();
+        PoseStack stack = RenderSystem.getModelViewStack();
         if (push)
         {
-            stack.push();
+            stack.pushPose();
         }
-        stack.loadIdentity();
-        stack.multiplyPositionMatrix(view);
+        stack.setIdentity();
+        stack.mulPoseMatrix(view);
         RenderSystem.applyModelViewMatrix();
     }
 
     static void popView()
     {
-        RenderSystem.getModelViewStack().pop();
+        RenderSystem.getModelViewStack().popPose();
         RenderSystem.applyModelViewMatrix();
     }
 }

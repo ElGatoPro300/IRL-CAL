@@ -2,8 +2,8 @@ package elgatopro300.irlcal.core.light.shadow;
 
 import elgatopro300.irlcal.core.light.LightRegistry;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.Vec3;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
@@ -15,10 +15,10 @@ public final class ShadowBaker
 {
     private static final LongOpenHashSet liveIds = new LongOpenHashSet();
 
-    private static ClientWorld overlayWorld;
+    private static ClientLevel overlayWorld;
     private static int lastQuality = Integer.MIN_VALUE;
 
-    public static void bake(ClientWorld world, Vec3d cameraPos, Vec3d cameraForward, float tickDelta)
+    public static void bake(ClientLevel world, Vec3 cameraPos, Vec3 cameraForward, float tickDelta)
     {
         try
         {
@@ -52,7 +52,7 @@ public final class ShadowBaker
         return ShadowTilePool.ownedPointBlocks(t);
     }
 
-    private static void bakeProfiled(ClientWorld world, Vec3d cameraPos, Vec3d cameraForward, float tickDelta)
+    private static void bakeProfiled(ClientLevel world, Vec3 cameraPos, Vec3 cameraForward, float tickDelta)
     {
         if (!ShadowBakerProfiler.PROFILE)
         {
@@ -88,7 +88,7 @@ public final class ShadowBaker
         }
     }
 
-    private static void bakeInner(ClientWorld world, Vec3d cameraPos, Vec3d cameraForward, float tickDelta)
+    private static void bakeInner(ClientLevel world, Vec3 cameraPos, Vec3 cameraForward, float tickDelta)
     {
         if (overlayWorld != world)
         {

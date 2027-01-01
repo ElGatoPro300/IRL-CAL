@@ -12,16 +12,16 @@ import mchorse.bbs_mod.graphics.ShaderDrawScope;
 import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.utils.colors.Color;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
 
 import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
 
+import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 
 /** BBS-only picking and guide rendering helpers for Minecraft 1.21.11. */
 public final class BbsPickApi
@@ -64,28 +64,28 @@ public final class BbsPickApi
 
     public static void bindMain()
     {
-        Framebuffer.bindMinecraft(MinecraftClient.getInstance().getFramebuffer());
+        Framebuffer.bindMinecraft(Minecraft.getInstance().getMainRenderTarget());
     }
 
     public static void flushEntityBuffers()
     {
-        MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers().draw();
+        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
     }
 
     public static void drawColor(BufferBuilder builder, boolean stencil)
     {
-        ImmediateDraw.draw(builder.end(), (stencil ? Draw.getPositionColorNoDepthLayer() : Draw.getPositionColorLayer()).getRenderPipeline());
+        ImmediateDraw.draw(builder.buildOrThrow(), (stencil ? Draw.getPositionColorNoDepthLayer() : Draw.getPositionColorLayer()).pipeline());
     }
 
     public static void drawTextured(BufferBuilder builder, Texture texture)
     {
         texture.bind();
-        ImmediateDraw.draw(builder.end(), RenderPipelines.GUI_TEXTURED);
+        ImmediateDraw.draw(builder.buildOrThrow(), RenderPipelines.GUI_TEXTURED);
     }
 
     public static Matrix4f uiMatrix(UIContext context)
     {
-        Matrix3x2f m = context.batcher.getContext().getMatrices();
+        Matrix3x2f m = context.batcher.getContext().pose();
 
         return new Matrix4f(
             m.m00, m.m01, 0F, 0F,

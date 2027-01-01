@@ -6,8 +6,8 @@ import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 
 import org.joml.Vector3d;
 
@@ -39,25 +39,25 @@ public final class EditorCamera
     /** Moves the camera with the pressed keys. Call it every frame, also while the keys go somewhere else. */
     public void fly(boolean keysTaken)
     {
-        ClientPlayerEntity player = MinecraftClient.getInstance().player;
+        LocalPlayer player = Minecraft.getInstance().player;
 
         if (player == null)
         {
             return;
         }
 
-        player.setVelocity(0D, 0D, 0D);
-        player.noClip = true;
+        player.setDeltaMovement(0D, 0D, 0D);
+        player.noPhysics = true;
 
         if (keysTaken)
         {
             return;
         }
 
-        Vector3d move = OrbitMath.rotation(player.getYaw(), player.getPitch())
+        Vector3d move = OrbitMath.rotation(player.getYRot(), player.getXRot())
             .transform(new Vector3d(0D, 0D, this.axis(CalInputKeys.KEY_W, CalInputKeys.KEY_S)));
 
-        move.add(OrbitMath.rotation(player.getYaw(), 0F).transform(new Vector3d(this.axis(CalInputKeys.KEY_A, CalInputKeys.KEY_D), 0D, 0D)));
+        move.add(OrbitMath.rotation(player.getYRot(), 0F).transform(new Vector3d(this.axis(CalInputKeys.KEY_A, CalInputKeys.KEY_D), 0D, 0D)));
         move.y += this.axis(CalInputKeys.KEY_SPACE, CalInputKeys.KEY_LEFT_SHIFT);
 
         if (move.lengthSquared() > 1.0E-6D)
@@ -70,7 +70,7 @@ public final class EditorCamera
     /** Turns or moves the camera with a drag inside the view. */
     public boolean drag(LightInstance light, int button, double dx, double dy)
     {
-        ClientPlayerEntity player = MinecraftClient.getInstance().player;
+        LocalPlayer player = Minecraft.getInstance().player;
 
         if (player == null)
         {
@@ -83,7 +83,7 @@ public final class EditorCamera
         {
             double distance = light == null ? MIN_FOCUS : Math.max(MIN_DISTANCE, eye(player).distance(light.x, light.y, light.z));
 
-            place(player, OrbitMath.pan(eye(player), player.getYaw(), player.getPitch(), dx * distance * PAN_SPEED, dy * distance * PAN_SPEED));
+            place(player, OrbitMath.pan(eye(player), player.getYRot(), player.getXRot(), dx * distance * PAN_SPEED, dy * distance * PAN_SPEED));
 
             return true;
         }
@@ -94,14 +94,14 @@ public final class EditorCamera
         }
 
         float speed = orbit ? ORBIT_SPEED : LOOK_SPEED;
-        float yaw = player.getYaw();
-        float pitch = player.getPitch();
+        float yaw = player.getYRot();
+        float pitch = player.getXRot();
         float newYaw = yaw + (float) dx * speed;
         float newPitch = Math.max(-90F, Math.min(90F, pitch + (float) dy * speed));
         Vector3d eye = eye(player);
 
-        player.setYaw(newYaw);
-        player.setPitch(newPitch);
+        player.setYRot(newYaw);
+        player.setXRot(newPitch);
 
         if (orbit)
         {
@@ -114,7 +114,7 @@ public final class EditorCamera
     /** Brings the camera closer to the light, or changes the speed of the flight when there is none to turn around. */
     public void scroll(LightInstance light, double amount)
     {
-        ClientPlayerEntity player = MinecraftClient.getInstance().player;
+        LocalPlayer player = Minecraft.getInstance().player;
 
         if (player != null && this.isOrbiting(light) && !CalPlatform.hasControlDown())
         {
@@ -130,7 +130,7 @@ public final class EditorCamera
     /** Puts the light in the middle of the view without turning the camera. */
     public void focus(LightInstance light)
     {
-        ClientPlayerEntity player = MinecraftClient.getInstance().player;
+        LocalPlayer player = Minecraft.getInstance().player;
 
         if (player == null || light == null)
         {
@@ -140,7 +140,7 @@ public final class EditorCamera
         double range = light.isDirectional() ? light.distance : light.radius;
         double distance = Math.max(MIN_FOCUS, Math.min(MAX_FOCUS, range * 0.75D));
 
-        place(player, OrbitMath.focus(position(light), player.getYaw(), player.getPitch(), distance));
+        place(player, OrbitMath.focus(position(light), player.getYRot(), player.getXRot(), distance));
     }
 
     private boolean isOrbiting(LightInstance light)
@@ -180,15 +180,15 @@ public final class EditorCamera
         return new Vector3d(light.x, light.y, light.z);
     }
 
-    private static Vector3d eye(ClientPlayerEntity player)
+    private static Vector3d eye(LocalPlayer player)
     {
         return new Vector3d(player.getX(), player.getEyeY(), player.getZ());
     }
 
-    private static void place(ClientPlayerEntity player, Vector3d eye)
+    private static void place(LocalPlayer player, Vector3d eye)
     {
-        player.setPosition(eye.x, eye.y - (player.getEyeY() - player.getY()), eye.z);
+        player.setPos(eye.x, eye.y - (player.getEyeY() - player.getY()), eye.z);
         /* The game eases the camera from the position of the last tick, which would trail behind its rotation */
-        player.resetPosition();
+        player.setOldPosAndRot();
     }
 }

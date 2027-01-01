@@ -2,9 +2,9 @@ package elgatopro300.irlcal.core.light.shadow;
 
 import elgatopro300.irlcal.core.light.LightRegistry;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -81,7 +81,7 @@ final class ShadowCasterCollector
             double interpX,
             double interpY,
             double interpZ,
-            Box box,
+            AABB box,
             float scale,
             long staticHash
         )
@@ -156,7 +156,7 @@ final class ShadowCasterCollector
         Arrays.fill(spotMembersBySlot, null);
     }
 
-    static void collect(ClientWorld world, Vec3d cameraPos, float tickDelta)
+    static void collect(ClientLevel world, Vec3 cameraPos, float tickDelta)
     {
         occCamX = (float) cameraPos.x;
         occCamY = (float) cameraPos.y;
@@ -197,7 +197,7 @@ final class ShadowCasterCollector
         Arrays.fill(oRevision, occCount, MAX_OCCLUDERS, null);
     }
 
-    static List<BlockShadowEntry> collectBlocks(long id, ClientWorld world, float lx, float ly, float lz, float range)
+    static List<BlockShadowEntry> collectBlocks(long id, ClientLevel world, float lx, float ly, float lz, float range)
     {
         if (!ShadowEngine.config().shadowBlocks() || world == null)
         {
@@ -209,7 +209,7 @@ final class ShadowCasterCollector
 
     static List<BlockShadowEntry> collectBlocksArea(
         long id,
-        ClientWorld world,
+        ClientLevel world,
         float rectX,
         float rectY,
         float rectZ,

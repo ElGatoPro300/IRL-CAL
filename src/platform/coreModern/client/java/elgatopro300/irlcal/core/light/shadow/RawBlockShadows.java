@@ -2,8 +2,8 @@ package elgatopro300.irlcal.core.light.shadow;
 
 import elgatopro300.irlcal.core.gpu.NativeShadows;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 
 import org.joml.Matrix4f;
 
@@ -66,7 +66,7 @@ final class RawBlockShadows
     private final Long2IntOpenHashMap cutoutVboId = new Long2IntOpenHashMap();
     private final Long2IntOpenHashMap cutoutVertCount = new Long2IntOpenHashMap();
     private final Long2LongOpenHashMap cutoutOrigin = new Long2LongOpenHashMap();
-    private final Random cutoutRandom = Random.create();
+    private final RandomSource cutoutRandom = RandomSource.create();
     private boolean cutoutErrorLogged = false;
 
     private boolean blockErrorLogged = false;
@@ -237,7 +237,7 @@ final class RawBlockShadows
             BlockShadowEntry e = blocks.get(i);
             if (e != null && e.shape != null)
             {
-                e.shape.forEachBox((a, b, c, d, f, g) -> boxes[0]++);
+                e.shape.forAllBoxes((a, b, c, d, f, g) -> boxes[0]++);
             }
         }
         int boxCount = boxes[0];
@@ -268,7 +268,7 @@ final class RawBlockShadows
                 // eye's A. Mirrors main QuadBoxConsumer x1 = (float)(ox - originX + minX).
                 final int ox = e.pos.getX(), oy = e.pos.getY(), oz = e.pos.getZ();
                 final double ax = this.originX.getAsDouble(), ay = this.originY.getAsDouble(), az = this.originZ.getAsDouble();
-                e.shape.forEachBox((minX, minY, minZ, maxX, maxY, maxZ) ->
+                e.shape.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) ->
                     this.emitBox(fb,
                         (float) (ox - ax + minX), (float) (oy - ay + minY), (float) (oz - az + minZ),
                         (float) (ox - ax + maxX), (float) (oy - ay + maxY), (float) (oz - az + maxZ)));

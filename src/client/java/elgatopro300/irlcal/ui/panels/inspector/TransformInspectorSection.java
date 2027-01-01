@@ -14,8 +14,8 @@ import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.panels.timeline.TrackGroup;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Locale;
 
@@ -218,7 +218,7 @@ public class TransformInspectorSection extends AccordionSection
 
     private void placeAtCamera()
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
 
         if (mc.player != null)
         {
@@ -232,13 +232,13 @@ public class TransformInspectorSection extends AccordionSection
 
     private void aimAlongCameraLook()
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
 
         if (mc.player != null)
         {
             UndoManager.pushState();
 
-            Vec3d look = mc.player.getRotationVector();
+            Vec3 look = mc.player.getLookAngle();
 
             this.light.dx = (float) look.x;
             this.light.dy = (float) look.y;

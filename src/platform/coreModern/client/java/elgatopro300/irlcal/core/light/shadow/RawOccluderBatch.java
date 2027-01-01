@@ -8,7 +8,7 @@ import it.unimi.dsi.fastutil.floats.FloatArrayList;
  * {@link OccluderBatch} backed by the raw-GL depth path's per-pass triangle
  * accumulator — the batch kind for the MC 1.21.11 line, where the 1.21.5
  * RenderPipeline + 1.21.9 EntityRenderState rewrites removed the immediate
- * {@code VertexConsumerProvider} rasterization the old {@code ImmediateOccluderBatch}
+ * {@code MultiBufferSource} rasterization the old {@code ImmediateOccluderBatch}
  * rode. A {@link ShadowCasterSource#emitOccluder} downcasts this batch and calls
  * {@link #append(float[])} with the caster's REAL model silhouette as world-space
  * POSITION triangles (3 floats per vertex, e.g. from the per-mod capture queue);

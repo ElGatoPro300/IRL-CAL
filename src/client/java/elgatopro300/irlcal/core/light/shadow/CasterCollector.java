@@ -22,14 +22,14 @@ import mchorse.bbs_mod.selectors.SelectorOwner;
 import mchorse.bbs_mod.ui.film.controller.FilmEditorController;
 import mchorse.bbs_mod.utils.pose.Transform;
 
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import io.netty.util.collection.IntObjectMap;
 
@@ -42,21 +42,21 @@ final class CasterCollector
     private final CasterBounds bounds = new CasterBounds();
     private int lastModelBlocks = -1;
 
-    public void collect(ClientWorld world, Vec3d camPos, float tickDelta, OccluderSink sink)
+    public void collect(ClientLevel world, Vec3 camPos, float tickDelta, OccluderSink sink)
     {
         double camX = camPos.x, camY = camPos.y, camZ = camPos.z;
 
         // --- Arm 1: world entities (vanilla / BBS-morph render path) ---
-        for (Entity entity : world.getEntities())
+        for (Entity entity : world.entitiesForRendering())
         {
             if (!(entity instanceof LivingEntity) && !(entity instanceof ItemEntity))
             {
                 continue;
             }
 
-            double ex = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
-            double ey = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY());
-            double ez = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
+            double ex = Mth.lerp(tickDelta, entity.xOld, entity.getX());
+            double ey = Mth.lerp(tickDelta, entity.yOld, entity.getY());
+            double ez = Mth.lerp(tickDelta, entity.zOld, entity.getZ());
             double dx = ex - camX, dy = ey - camY, dz = ez - camZ;
             if (dx * dx + dy * dy + dz * dz > COLLECT_DIST_SQ)
             {
@@ -66,7 +66,7 @@ final class CasterCollector
             /* Entities are always dynamic -> isStatic false, staticHash 0 (INVARIANT 2). A morphed
              * player or actor draws its BBS form, whose size and transforms the vanilla box ignores. */
             Form morphForm = entityMorphForm(entity);
-            Box box = entity.getBoundingBox();
+            AABB box = entity.getBoundingBox();
 
             if (morphForm == null)
             {
@@ -85,7 +85,7 @@ final class CasterCollector
         collectFilmReplays(camX, camY, camZ, tickDelta, sink);
     }
 
-    private void collectModelBlocks(ClientWorld world, double camX, double camY, double camZ, float tickDelta, OccluderSink sink)
+    private void collectModelBlocks(ClientLevel world, double camX, double camY, double camZ, float tickDelta, OccluderSink sink)
     {
         // INVARIANT 4 scoping: all BBS reflection/accessor try/catch stays INSIDE
         // this collect arm (the shared scan swallows its own failures). A throwing
@@ -179,9 +179,9 @@ final class CasterCollector
                     continue;
                 }
 
-                double wx = MathHelper.lerp(tickDelta, ent.getPrevX(), ent.getX());
-                double wy = MathHelper.lerp(tickDelta, ent.getPrevY(), ent.getY());
-                double wz = MathHelper.lerp(tickDelta, ent.getPrevZ(), ent.getZ());
+                double wx = Mth.lerp(tickDelta, ent.getPrevX(), ent.getX());
+                double wy = Mth.lerp(tickDelta, ent.getPrevY(), ent.getY());
+                double wz = Mth.lerp(tickDelta, ent.getPrevZ(), ent.getZ());
 
                 double dx = wx - camX, dy = wy - camY, dz = wz - camZ;
                 if (dx * dx + dy * dy + dz * dz > COLLECT_DIST_SQ)
@@ -226,7 +226,7 @@ final class CasterCollector
     {
         try
         {
-            if (entity instanceof AbstractClientPlayerEntity player)
+            if (entity instanceof AbstractClientPlayer player)
             {
                 Morph morph = Morph.getMorph(player);
                 return morph == null ? null : morph.getForm();

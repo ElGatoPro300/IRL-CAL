@@ -4,11 +4,12 @@ import elgatopro300.irlcal.bbs.platform.RenderApi;
 
 import mchorse.bbs_mod.client.renderer.MorphRenderer;
 
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 
 /** Native immediate backend; Core owns its buffers and pass matrices. */
 public final class CasterPass implements AutoCloseable
@@ -23,12 +24,12 @@ public final class CasterPass implements AutoCloseable
         this.soft = soft;
     }
 
-    public MatrixStack matrices()
+    public PoseStack matrices()
     {
         return this.batch.matrices();
     }
 
-    public VertexConsumerProvider.Immediate buffers()
+    public MultiBufferSource.BufferSource buffers()
     {
         return this.batch.immediate();
     }
@@ -47,13 +48,13 @@ public final class CasterPass implements AutoCloseable
 
     public void renderEntity(Entity entity, double x, double y, double z, float yaw, float delta, int light)
     {
-        MatrixStack stack = this.matrices();
+        PoseStack stack = this.matrices();
         boolean rendered = false;
-        stack.push();
+        stack.pushPose();
         try
         {
             stack.translate(x, y, z);
-            if (entity instanceof AbstractClientPlayerEntity player)
+            if (entity instanceof AbstractClientPlayer player)
             {
                 rendered = MorphRenderer.renderPlayer(player, yaw, delta, stack, this.buffers(), light);
             }
@@ -64,7 +65,7 @@ public final class CasterPass implements AutoCloseable
         }
         finally
         {
-            stack.pop();
+            stack.popPose();
         }
         if (!rendered)
         {

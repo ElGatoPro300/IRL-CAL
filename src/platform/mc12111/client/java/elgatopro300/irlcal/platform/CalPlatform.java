@@ -2,30 +2,30 @@ package elgatopro300.irlcal.platform;
 
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.RedstoneWireBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.option.Perspective;
-import net.minecraft.client.texture.GlTexture;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 import org.joml.Matrix3x2f;
 
 import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -49,21 +49,21 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class CalPlatform
 {
     private static final AtomicInteger TEXTURE_SEQ = new AtomicInteger();
-    private static final Map<String, KeyBinding.Category> CATEGORIES = new HashMap<>();
+    private static final Map<String, KeyMapping.Category> CATEGORIES = new HashMap<>();
 
     private CalPlatform()
     {}
 
-    public static KeyBinding registerKeyBinding(String translationKey, int glfwKey, String legacyCategory, String modernCatPath)
+    public static KeyMapping registerKeyBinding(String translationKey, int glfwKey, String legacyCategory, String modernCatPath)
     {
-        KeyBinding.Category category = CATEGORIES.computeIfAbsent(modernCatPath, path ->
-            KeyBinding.Category.create(Identifier.of("cal", path)));
-        return KeyBindingHelper.registerKeyBinding(new KeyBinding(translationKey, InputUtil.Type.KEYSYM, glfwKey, category));
+        KeyMapping.Category category = CATEGORIES.computeIfAbsent(modernCatPath, path ->
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath("cal", path)));
+        return KeyBindingHelper.registerKeyBinding(new KeyMapping(translationKey, InputConstants.Type.KEYSYM, glfwKey, category));
     }
 
-    public static boolean isOpaqueFullCube(BlockState state, ClientWorld world, BlockPos pos)
+    public static boolean isOpaqueFullCube(BlockState state, ClientLevel world, BlockPos pos)
     {
-        return state.isOpaqueFullCube();
+        return state.isSolidRender();
     }
 
     public static List<Block> dyedCandles()
@@ -78,14 +78,14 @@ public final class CalPlatform
 
     public static int redstonePower(BlockState state)
     {
-        return state.isOf(Blocks.REDSTONE_WIRE) ? state.get(RedstoneWireBlock.POWER) : -1;
+        return state.is(Blocks.REDSTONE_WIRE) ? state.getValue(RedStoneWireBlock.POWER) : -1;
     }
 
     public static String localizedKeyName(int key)
     {
         try
         {
-            String name = InputUtil.Type.KEYSYM.createFromCode(key).getLocalizedText().getString();
+            String name = InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
             if (name != null && !name.isEmpty() && !name.contains("key.keyboard"))
             {
                 return name;
@@ -108,42 +108,42 @@ public final class CalPlatform
 
     public static float lastFrameDuration()
     {
-        return MinecraftClient.getInstance().getRenderTickCounter().getDynamicDeltaTicks();
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
     }
 
     public static boolean hasControlDown()
     {
-        return MinecraftClient.getInstance().isCtrlPressed();
+        return Minecraft.getInstance().hasControlDown();
     }
 
     public static boolean hasShiftDown()
     {
-        return MinecraftClient.getInstance().isShiftPressed();
+        return Minecraft.getInstance().hasShiftDown();
     }
 
     public static int scaledWidth()
     {
-        return MinecraftClient.getInstance().getWindow().getScaledWidth();
+        return Minecraft.getInstance().getWindow().getGuiScaledWidth();
     }
 
     public static int scaledHeight()
     {
-        return MinecraftClient.getInstance().getWindow().getScaledHeight();
+        return Minecraft.getInstance().getWindow().getGuiScaledHeight();
     }
 
     public static double scaleFactor()
     {
-        return MinecraftClient.getInstance().getWindow().getScaleFactor();
+        return Minecraft.getInstance().getWindow().getGuiScale();
     }
 
     public static long windowHandle()
     {
-        return MinecraftClient.getInstance().getWindow().getHandle();
+        return Minecraft.getInstance().getWindow().handle();
     }
 
     public static double mouseY()
     {
-        return MinecraftClient.getInstance().mouse.getY();
+        return Minecraft.getInstance().mouseHandler.ypos();
     }
 
     public static void setCursorPos(double x, double y)
@@ -153,51 +153,51 @@ public final class CalPlatform
 
     public static int textWidth(String s)
     {
-        return MinecraftClient.getInstance().textRenderer.getWidth(s);
+        return Minecraft.getInstance().font.width(s);
     }
 
     public static int fontHeight()
     {
-        return MinecraftClient.getInstance().textRenderer.fontHeight;
+        return Minecraft.getInstance().font.lineHeight;
     }
 
     public static void openFile(File file)
     {
-        Util.getOperatingSystem().open(file);
+        Util.getPlatform().openFile(file);
     }
 
     public static void setScreen(Screen screen)
     {
-        MinecraftClient.getInstance().setScreen(screen);
+        Minecraft.getInstance().setScreen(screen);
     }
 
     public static void closeCurrentScreen()
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.currentScreen != null)
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen != null)
         {
-            mc.currentScreen.close();
+            mc.screen.onClose();
         }
     }
 
     public static void clearScreen()
     {
-        MinecraftClient.getInstance().setScreen(null);
+        Minecraft.getInstance().setScreen(null);
     }
 
     public static void applyGuiScale(int scale)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        mc.options.getGuiScale().setValue(scale);
-        mc.onResolutionChanged();
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.guiScale().set(scale);
+        mc.resizeDisplay();
     }
 
     public static void actionBarTranslatable(String key, Object... args)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc.player != null)
         {
-            mc.player.sendMessage(Text.translatable(key, args), true);
+            mc.player.displayClientMessage(Component.translatable(key, args), true);
         }
     }
 
@@ -209,7 +209,7 @@ public final class CalPlatform
         {
             NativeImage image = NativeImage.read(png);
 
-            return registerTexture(new NativeImageBackedTexture(() -> "cal_dynamic", image), image.getWidth(), image.getHeight());
+            return registerTexture(new DynamicTexture(() -> "cal_dynamic", image), image.getWidth(), image.getHeight());
         }
         catch (IOException e)
         {
@@ -225,11 +225,11 @@ public final class CalPlatform
         return registerTexture(new SmoothTexture(new NativeImage(width, height, true)), width, height);
     }
 
-    private static Object[] registerTexture(NativeImageBackedTexture tex, int w, int h)
+    private static Object[] registerTexture(DynamicTexture tex, int w, int h)
     {
-        Identifier id = Identifier.of("cal", "dyn_" + TEXTURE_SEQ.incrementAndGet());
-        MinecraftClient.getInstance().getTextureManager().registerTexture(id, tex);
-        int glId = ((GlTexture) tex.getGlTexture()).getGlId();
+        Identifier id = Identifier.fromNamespaceAndPath("cal", "dyn_" + TEXTURE_SEQ.incrementAndGet());
+        Minecraft.getInstance().getTextureManager().register(id, tex);
+        int glId = ((GlTexture) tex.getTexture()).glId();
 
         return new Object[] { tex, glId, w, h, id };
     }
@@ -251,9 +251,9 @@ public final class CalPlatform
         RenderSystem.assertOnRenderThread();
         if (key instanceof Identifier id)
         {
-            MinecraftClient.getInstance().getTextureManager().destroyTexture(id);
+            Minecraft.getInstance().getTextureManager().release(id);
         }
-        else if (handle instanceof NativeImageBackedTexture tex)
+        else if (handle instanceof DynamicTexture tex)
         {
             tex.close();
         }
@@ -261,7 +261,7 @@ public final class CalPlatform
 
     public static void box(Object ctxObj, float x, float y, float w, float h, int color1, int color2, int color3, int color4)
     {
-        DrawContext ctx = (DrawContext) ctxObj;
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
         int x1 = Math.round(x);
         int y1 = Math.round(y);
         int x2 = Math.round(x + w);
@@ -281,7 +281,7 @@ public final class CalPlatform
             return;
         }
         GuiElements elements = (GuiElements) ctx;
-        elements.irlite$addElement(new GradientQuad(new Matrix3x2f(ctx.getMatrices()), elements.irlite$clipArea(), x1, y1, x2, y2, color1, color2, color3, color4)
+        elements.irlite$addElement(new GradientQuad(new Matrix3x2f(ctx.pose()), elements.irlite$clipArea(), x1, y1, x2, y2, color1, color2, color3, color4)
         {
             @Override
             public RenderPipeline pipeline()
@@ -294,10 +294,10 @@ public final class CalPlatform
     /** Draws quads of one color together, each one of 4 points (x, y) in the order of {@link #box}. */
     public static void quads(Object ctxObj, float[] points, int color)
     {
-        DrawContext ctx = (DrawContext) ctxObj;
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
         GuiElements elements = (GuiElements) ctx;
 
-        elements.irlite$addElement(new QuadMesh(new Matrix3x2f(ctx.getMatrices()), elements.irlite$clipArea(), points, color)
+        elements.irlite$addElement(new QuadMesh(new Matrix3x2f(ctx.pose()), elements.irlite$clipArea(), points, color)
         {
             @Override
             public RenderPipeline pipeline()
@@ -314,98 +314,98 @@ public final class CalPlatform
             return;
         }
         bindTextureId(glId, nearest);
-        DrawContext ctx = (DrawContext) ctxObj;
-        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, id, Math.round(x), Math.round(y), (float) texX, (float) texY, texW, texH, texWidth, texHeight, color);
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
+        ctx.blit(RenderPipelines.GUI_TEXTURED, id, Math.round(x), Math.round(y), (float) texX, (float) texY, texW, texH, texWidth, texHeight, color);
     }
 
     public static void text(Object ctxObj, String s, float x, float y, int color, boolean shadow)
     {
-        DrawContext ctx = (DrawContext) ctxObj;
-        ctx.drawText(MinecraftClient.getInstance().textRenderer, s, (int) x, (int) y, color, shadow);
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
+        ctx.drawString(Minecraft.getInstance().font, s, (int) x, (int) y, color, shadow);
     }
 
     public static void clip(Object ctxObj, int x, int y, int w, int h)
     {
-        ((DrawContext) ctxObj).enableScissor(x, y, x + w, y + h);
+        ((GuiGraphics) ctxObj).enableScissor(x, y, x + w, y + h);
     }
 
     public static void unclip(Object ctxObj)
     {
-        ((DrawContext) ctxObj).disableScissor();
+        ((GuiGraphics) ctxObj).disableScissor();
     }
 
     public static void pushScaleCentered(Object ctxObj, float cx, float cy, float scale)
     {
-        DrawContext ctx = (DrawContext) ctxObj;
-        ctx.getMatrices().pushMatrix();
-        ctx.getMatrices().translate(cx, cy);
-        ctx.getMatrices().scale(scale, scale);
-        ctx.getMatrices().translate(-cx, -cy);
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
+        ctx.pose().pushMatrix();
+        ctx.pose().translate(cx, cy);
+        ctx.pose().scale(scale, scale);
+        ctx.pose().translate(-cx, -cy);
     }
 
     public static void popTransform(Object ctxObj)
     {
-        ((DrawContext) ctxObj).getMatrices().popMatrix();
+        ((GuiGraphics) ctxObj).pose().popMatrix();
     }
 
     /** Captures and restores editor camera/player/HUD options cleanly across MC versions. */
     public static EditorSessionBackup enterEditorSession(int configuredGuiScale)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         EditorSessionBackup backup = new EditorSessionBackup();
 
         if (mc.player != null)
         {
-            backup.noClip = mc.player.noClip;
+            backup.noClip = mc.player.noPhysics;
             backup.x = mc.player.getX();
             backup.y = mc.player.getY();
             backup.z = mc.player.getZ();
-            backup.yaw = mc.player.getYaw();
-            backup.pitch = mc.player.getPitch();
+            backup.yaw = mc.player.getYRot();
+            backup.pitch = mc.player.getXRot();
         }
 
-        backup.perspective = mc.options.getPerspective();
-        mc.options.setPerspective(Perspective.FIRST_PERSON);
-        backup.hudHidden = mc.options.hudHidden;
-        mc.options.hudHidden = true;
-        backup.guiScale = mc.options.getGuiScale().getValue();
+        backup.perspective = mc.options.getCameraType();
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        backup.hudHidden = mc.options.hideGui;
+        mc.options.hideGui = true;
+        backup.guiScale = mc.options.guiScale().get();
 
         if (backup.guiScale != configuredGuiScale)
         {
-            mc.options.getGuiScale().setValue(configuredGuiScale);
-            mc.onResolutionChanged();
+            mc.options.guiScale().set(configuredGuiScale);
+            mc.resizeDisplay();
         }
         return backup;
     }
 
     public static int leaveEditorSession(EditorSessionBackup backup)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
 
         if (mc.player != null)
         {
-            mc.player.noClip = backup.noClip;
-            mc.player.setYaw(backup.yaw);
-            mc.player.setPitch(backup.pitch);
-            mc.player.headYaw = backup.yaw;
-            mc.player.bodyYaw = backup.yaw;
-            mc.player.setPosition(backup.x, backup.y, backup.z);
-            mc.player.setVelocity(0D, 0D, 0D);
+            mc.player.noPhysics = backup.noClip;
+            mc.player.setYRot(backup.yaw);
+            mc.player.setXRot(backup.pitch);
+            mc.player.yHeadRot = backup.yaw;
+            mc.player.yBodyRot = backup.yaw;
+            mc.player.setPos(backup.x, backup.y, backup.z);
+            mc.player.setDeltaMovement(0D, 0D, 0D);
         }
 
-        mc.options.hudHidden = backup.hudHidden;
+        mc.options.hideGui = backup.hudHidden;
 
         if (backup.perspective != null)
         {
-            mc.options.setPerspective((Perspective) backup.perspective);
+            mc.options.setCameraType((CameraType) backup.perspective);
         }
 
-        int currentGuiScale = mc.options.getGuiScale().getValue();
+        int currentGuiScale = mc.options.guiScale().get();
 
         if (currentGuiScale != backup.guiScale)
         {
-            mc.options.getGuiScale().setValue(backup.guiScale);
-            mc.onResolutionChanged();
+            mc.options.guiScale().set(backup.guiScale);
+            mc.resizeDisplay();
         }
         return currentGuiScale;
     }
@@ -424,13 +424,13 @@ public final class CalPlatform
     }
 
     /** Smooths what is drawn at another size, such as the world inside the editor. */
-    private static final class SmoothTexture extends NativeImageBackedTexture
+    private static final class SmoothTexture extends DynamicTexture
     {
         private SmoothTexture(NativeImage image)
         {
             super(() -> "cal_view", image);
 
-            this.sampler = RenderSystem.getSamplerCache().get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, false);
+            this.sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, false);
         }
     }
 }

@@ -4,11 +4,11 @@ import elgatopro300.irlcal.client.mixin.WorldBlockEntityTickersAccessor;
 
 import mchorse.bbs_mod.blocks.entities.ModelBlockEntity;
 
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.chunk.BlockEntityTickInvoker;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.TickingBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,7 +26,7 @@ public final class ModelBlockScan
     private static final List<ModelBlockEntity> BLOCKS = new ArrayList<>();
     private static long frame;
     private static long scannedFrame = -1;
-    private static ClientWorld scannedWorld;
+    private static ClientLevel scannedWorld;
     private static double scannedX, scannedY, scannedZ;
 
     private ModelBlockScan()
@@ -38,12 +38,12 @@ public final class ModelBlockScan
         frame++;
     }
 
-    public static List<ModelBlockEntity> get(ClientWorld world, Vec3d camera)
+    public static List<ModelBlockEntity> get(ClientLevel world, Vec3 camera)
     {
         return get(world, camera.x, camera.y, camera.z);
     }
 
-    public static List<ModelBlockEntity> get(ClientWorld world, double camX, double camY, double camZ)
+    public static List<ModelBlockEntity> get(ClientLevel world, double camX, double camY, double camZ)
     {
         if (scannedFrame == frame && scannedWorld == world && scannedX == camX && scannedY == camY && scannedZ == camZ)
         {
@@ -57,7 +57,7 @@ public final class ModelBlockScan
         scannedY = camY;
         scannedZ = camZ;
 
-        List<BlockEntityTickInvoker> tickers;
+        List<TickingBlockEntity> tickers;
         try
         {
             tickers = ((WorldBlockEntityTickersAccessor) (Object) world).irlite$getBlockEntityTickers();
@@ -74,7 +74,7 @@ public final class ModelBlockScan
         double maxSq = LightCollector.MAX_DIST * LightCollector.MAX_DIST;
         for (int i = 0, n = tickers.size(); i < n; i++)
         {
-            BlockEntityTickInvoker invoker = tickers.get(i);
+            TickingBlockEntity invoker = tickers.get(i);
             if (invoker == null)
             {
                 continue;

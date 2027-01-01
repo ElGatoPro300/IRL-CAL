@@ -8,11 +8,12 @@ import elgatopro300.irlcal.math.GizmoGeometryMath;
 import elgatopro300.irlcal.math.GizmoRayMath;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
+import elgatopro300.irlcal.platform.GameNames;
 import elgatopro300.irlcal.ui.EditorSettings;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.Camera;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -142,9 +143,9 @@ public class LightGizmo
             return;
         }
 
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
-        if (client.world == null)
+        if (client.level == null)
         {
             this.state.hoveredHandle = GizmoConstants.STENCIL_NONE;
             return;
@@ -161,8 +162,8 @@ public class LightGizmo
             return;
         }
 
-        Vec3d camPos = RenderApi.cameraPosition(RenderApi.camera());
-        Vec3d rayDir = this.getRayDirection(mouseX, mouseY);
+        Vec3 camPos = RenderApi.cameraPosition(RenderApi.camera());
+        Vec3 rayDir = this.getRayDirection(mouseX, mouseY);
 
         this.state.hoveredHandle = this.pickAxisHandle(
             new Vector3d(camPos.x, camPos.y, camPos.z),
@@ -204,16 +205,16 @@ public class LightGizmo
             return false;
         }
 
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
-        if (client.world == null)
+        if (client.level == null)
         {
             return false;
         }
 
         Camera camera = RenderApi.camera();
-        Vec3d rayDirMc = this.getRayDirection(mouseX, mouseY);
-        Vec3d rayStartMc = RenderApi.cameraPosition(camera);
+        Vec3 rayDirMc = this.getRayDirection(mouseX, mouseY);
+        Vec3 rayStartMc = RenderApi.cameraPosition(camera);
         Vector3d rayStart = new Vector3d(rayStartMc.x, rayStartMc.y, rayStartMc.z);
         Vector3d rayDir = new Vector3d(rayDirMc.x, rayDirMc.y, rayDirMc.z);
 
@@ -376,7 +377,7 @@ public class LightGizmo
         }
     }
 
-    public Vec3d getRayDirection(double mouseX, double mouseY)
+    public Vec3 getRayDirection(double mouseX, double mouseY)
     {
         int width = CalPlatform.scaledWidth();
         int height = CalPlatform.scaledHeight();
@@ -389,18 +390,18 @@ public class LightGizmo
             this.state.capturedModelView
         );
 
-        return new Vec3d(dir.x, dir.y, dir.z);
+        return new Vec3(dir.x, dir.y, dir.z);
     }
 
     /** Where the camera looks. */
-    public Vec3d getViewDirection()
+    public Vec3 getViewDirection()
     {
         Vector3f forward = cameraForwardVector(RenderApi.camera());
 
-        return new Vec3d(forward.x, forward.y, forward.z);
+        return new Vec3(forward.x, forward.y, forward.z);
     }
 
-    public LightInstance checkBillboardClickExternal(Vec3d rayStart, Vec3d rayDir)
+    public LightInstance checkBillboardClickExternal(Vec3 rayStart, Vec3 rayDir)
     {
         return GizmoRayMath.pickBillboard(
             new Vector3d(rayStart.x, rayStart.y, rayStart.z),
@@ -426,16 +427,16 @@ public class LightGizmo
             return;
         }
 
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
-        if (client.world == null)
+        if (client.level == null)
         {
             return;
         }
 
         Camera camera = RenderApi.camera();
-        Vec3d rayDirMc = this.getRayDirection(mouseX, mouseY);
-        Vec3d rayStartMc = RenderApi.cameraPosition(camera);
+        Vec3 rayDirMc = this.getRayDirection(mouseX, mouseY);
+        Vec3 rayStartMc = RenderApi.cameraPosition(camera);
 
         GizmoDragController.beginDrag(
             this.state,
@@ -481,8 +482,8 @@ public class LightGizmo
         if (targetHandle != GizmoConstants.STENCIL_NONE)
         {
             Camera camera = RenderApi.camera();
-            Vec3d rayDirMc = this.getRayDirection(mouseX, mouseY);
-            Vec3d rayStartMc = RenderApi.cameraPosition(camera);
+            Vec3 rayDirMc = this.getRayDirection(mouseX, mouseY);
+            Vec3 rayStartMc = RenderApi.cameraPosition(camera);
 
             GizmoDragController.switchModalConstraint(
                 this.state,
@@ -547,10 +548,10 @@ public class LightGizmo
 
     private void updateGestureAtCursor(double mouseX, double mouseY)
     {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         Camera camera = RenderApi.camera();
-        Vec3d rayDirMc = this.getRayDirection(mouseX, mouseY);
-        Vec3d rayStartMc = RenderApi.cameraPosition(camera);
+        Vec3 rayDirMc = this.getRayDirection(mouseX, mouseY);
+        Vec3 rayStartMc = RenderApi.cameraPosition(camera);
         Vector3f forward = cameraForwardVector(camera);
         Vector3f right = cameraRightVector(camera);
         Vector3f up = cameraUpVector(camera);
@@ -570,9 +571,9 @@ public class LightGizmo
 
     private int pickAxisHandle(Vector3d rayStart, Vector3d rayDir, LightInstance light, double mouseX, double mouseY)
     {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         Camera camera = RenderApi.camera();
-        Vec3d camPosMc = RenderApi.cameraPosition(camera);
+        Vec3 camPosMc = RenderApi.cameraPosition(camera);
         Vector3d camPos = new Vector3d(camPosMc.x, camPosMc.y, camPosMc.z);
         Vector3d lightPos = new Vector3d(light.x, light.y, light.z);
         GizmoSettingsSnapshot settings = EditorSettings.INSTANCE.toGizmoSnapshot();
@@ -639,8 +640,8 @@ public class LightGizmo
             return null;
         }
 
-        MinecraftClient client = MinecraftClient.getInstance();
-        Vec3d camPosMc = RenderApi.cameraPosition(RenderApi.camera());
+        Minecraft client = Minecraft.getInstance();
+        Vec3 camPosMc = RenderApi.cameraPosition(RenderApi.camera());
 
         return GizmoRayMath.projectToScreen(
             new Vector3d(light.x, light.y, light.z),
@@ -654,22 +655,22 @@ public class LightGizmo
 
     private static Vector3f cameraForwardVector(Camera camera)
     {
-        Vec3d dir = Vec3d.fromPolar(camera.getPitch(), camera.getYaw());
+        Vec3 dir = Vec3.directionFromRotation(GameNames.pitch(camera), GameNames.yaw(camera));
 
         return new Vector3f((float) dir.x, (float) dir.y, (float) dir.z).normalize();
     }
 
     private static Vector3f cameraRightVector(Camera camera)
     {
-        float yawRad = (float) Math.toRadians(camera.getYaw());
+        float yawRad = (float) Math.toRadians(GameNames.yaw(camera));
 
         return new Vector3f((float) -Math.cos(yawRad), 0F, (float) -Math.sin(yawRad)).normalize();
     }
 
     private static Vector3f cameraUpVector(Camera camera)
     {
-        float yawRad = (float) Math.toRadians(camera.getYaw());
-        float pitchRad = (float) Math.toRadians(camera.getPitch());
+        float yawRad = (float) Math.toRadians(GameNames.yaw(camera));
+        float pitchRad = (float) Math.toRadians(GameNames.pitch(camera));
 
         return new Vector3f(
             (float) (-Math.sin(pitchRad) * Math.sin(yawRad)),

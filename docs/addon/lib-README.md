@@ -26,8 +26,6 @@ Minecraft 1.20.1 sets Loom's runtime compatibility to Java 17. This preserves it
 
 For a shared local runtime file, set entries such as `runJavaHome.1.20.4=<Java 17 home>` and `runJavaHome.1.21.1=<Java 21 home>`. A target-specific entry overrides generic `runJavaHome`; the command-line `-PrunJavaHome` takes priority over both.
 
-For 26.x, also provide the matching CML and Core 1.1.8 production JARs under `lib/1.21.11/`. The isolated source bridge uses that audited API to translate canonical source symbols and mixin annotations to official names at build time. This does not bundle the 1.21.11 libraries or run them on 26.x. `-PlibDir` also applies to this bridge. Target artifacts retain only their selected Core and native adapters.
-
 When running independent Gradle processes for different targets, pass `--project-cache-dir .gradle/targets/<version>` to isolate task history as well as the target's Loom metadata. Native check runners do this automatically. Build outputs and run directories remain under `build/targets/<version>/`.
 
 Build all available Minecraft targets with `./gradlew buildAll` (`.\gradlew.bat buildAll` in PowerShell), using JDK 25. This runs targets sequentially with isolated caches, stops on the first failure, then verifies each JAR's exact Core, metadata, bytecode and patch resources. `build` still builds only the selected/default target. All required CML/Core libraries must already be present; `-PlibDir` is supported.

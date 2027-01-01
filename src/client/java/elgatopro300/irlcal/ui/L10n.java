@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.ui;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -49,18 +49,18 @@ public class L10n
 
         try
         {
-            MinecraftClient mc = MinecraftClient.getInstance();
+            Minecraft mc = Minecraft.getInstance();
 
             if (mc != null)
             {
-                if (mc.getLanguageManager() != null && mc.getLanguageManager().getLanguage() != null)
+                if (mc.getLanguageManager() != null && mc.getLanguageManager().getSelected() != null)
                 {
-                    return mc.getLanguageManager().getLanguage().toLowerCase(Locale.ROOT);
+                    return mc.getLanguageManager().getSelected().toLowerCase(Locale.ROOT);
                 }
 
-                if (mc.options != null && mc.options.language != null)
+                if (mc.options != null && mc.options.languageCode != null)
                 {
-                    return mc.options.language.toLowerCase(Locale.ROOT);
+                    return mc.options.languageCode.toLowerCase(Locale.ROOT);
                 }
             }
         }

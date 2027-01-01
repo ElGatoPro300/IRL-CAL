@@ -5,7 +5,6 @@ mod organize_imports;
 mod organize_lang;
 mod patches_check;
 mod replay_patches;
-mod source_bridge;
 mod verify_bundles;
 
 use std::path::PathBuf;
@@ -87,15 +86,6 @@ enum Commands {
         /// Specific Minecraft target version(s) to check (repeatable)
         #[arg(long)]
         mc: Vec<String>,
-    },
-    /// Build an exact Yarn -> Mojang symbol map for the pinned namespace bridge
-    SourceBridgeMappings {
-        /// Fabric Loom cache directory
-        #[arg(long)]
-        cache: PathBuf,
-        /// Output JSON path
-        #[arg(long)]
-        output: PathBuf,
     },
     /// Compile domain sources with empty engine classpath and run DomainRegression
     VerifyDomain,
@@ -196,9 +186,6 @@ fn main() -> ExitCode {
         Commands::CheckPatches => patches_check::run(&root),
         Commands::InstallHooks { force } => hooks::install(&root, force),
         Commands::VerifyTargetBundles { mc } => verify_bundles::verify_target_bundles(&root, &mc),
-        Commands::SourceBridgeMappings { cache, output } => {
-            source_bridge::build(&cache, &output).map(|_| 0)
-        }
         Commands::VerifyDomain => addon_checks::verify_domain(&root),
         Commands::VerifyAddonRefactor { mc } => {
             addon_checks::verify_addon_refactor(&root, mc.as_deref())

@@ -5,27 +5,27 @@ import elgatopro300.irlcal.graphics.MainColor;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Axis;
 
 /** Mapping-sensitive standalone-safe drawing operations for Minecraft 1.21.4. */
 public final class RenderApi
@@ -33,24 +33,24 @@ public final class RenderApi
     private RenderApi()
     {}
 
-    public static Identifier identifier(String namespace, String path)
+    public static ResourceLocation identifier(String namespace, String path)
     {
-        return Identifier.of(namespace, path);
+        return ResourceLocation.fromNamespaceAndPath(namespace, path);
     }
 
     public static BufferBuilder begin(VertexFormat format)
     {
-        return Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLES, format);
+        return Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, format);
     }
 
     public static void colorVertex(BufferBuilder builder, Matrix4f matrix, float x, float y, float z, float r, float g, float b, float a)
     {
-        builder.vertex(matrix, x, y, z).color(r, g, b, a);
+        builder.addVertex(matrix, x, y, z).setColor(r, g, b, a);
     }
 
     public static void textureVertex(BufferBuilder builder, Matrix4f matrix, float x, float y, float z, float u, float v, float r, float g, float b)
     {
-        builder.vertex(matrix, x, y, z).texture(u, v).color(r, g, b, 1F);
+        builder.addVertex(matrix, x, y, z).setUv(u, v).setColor(r, g, b, 1F);
     }
 
     public static void pushModelView()
@@ -70,12 +70,12 @@ public final class RenderApi
 
     public static int overlay(LivingEntity entity, float tickDelta)
     {
-        return OverlayTexture.getUv(0F, entity.hurtTime > 0 || entity.deathTime > 0);
+        return OverlayTexture.pack(0F, entity.hurtTime > 0 || entity.deathTime > 0);
     }
 
-    public static void renderEntity(Entity entity, double x, double y, double z, float yaw, float tickDelta, MatrixStack stack, VertexConsumerProvider.Immediate buffers, int light)
+    public static void renderEntity(Entity entity, double x, double y, double z, float yaw, float tickDelta, PoseStack stack, MultiBufferSource.BufferSource buffers, int light)
     {
-        MinecraftClient.getInstance().getEntityRenderDispatcher().render(entity, x, y, z, tickDelta, stack, buffers, light);
+        Minecraft.getInstance().getEntityRenderDispatcher().render(entity, x, y, z, tickDelta, stack, buffers, light);
     }
 
     public static void enableBlend()
@@ -118,19 +118,19 @@ public final class RenderApi
         RenderSystem.depthMask(value);
     }
 
-    public static Vec3d cameraPosition(Camera camera)
+    public static Vec3 cameraPosition(Camera camera)
     {
-        return camera.getPos();
+        return camera.getPosition();
     }
 
     public static Quaternionf cameraRotation(Camera camera)
     {
-        return new Quaternionf(camera.getRotation());
+        return new Quaternionf(camera.rotation());
     }
 
     public static Camera camera()
     {
-        return MinecraftClient.getInstance().gameRenderer.getCamera();
+        return Minecraft.getInstance().gameRenderer.getMainCamera();
     }
 
     /** Where raw OpenGL overlays must draw after the world, or null to use the bound framebuffer. */
@@ -141,7 +141,7 @@ public final class RenderApi
 
     public static Screen screen()
     {
-        return MinecraftClient.getInstance().currentScreen;
+        return Minecraft.getInstance().screen;
     }
 
     public static Matrix4f modelViewMatrix()
@@ -151,28 +151,28 @@ public final class RenderApi
 
     public static void flushEntityBuffers()
     {
-        MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers().draw();
+        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
     }
 
-    public static void rotateYaw(MatrixStack stack, float yaw)
+    public static void rotateYaw(PoseStack stack, float yaw)
     {
-        stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yaw));
+        stack.mulPose(Axis.YP.rotationDegrees(yaw));
     }
 
     public static int fullLight()
     {
-        return LightmapTextureManager.pack(15, 15);
+        return LightTexture.pack(15, 15);
     }
 
     public static void registerProfilerHud()
     {
         HudRenderCallback.EVENT.register((context, delta) ->
             VlProfiler.renderHud((message, x, y, color) ->
-                context.drawText(MinecraftClient.getInstance().textRenderer, message, x, y, color, true)));
+                context.drawString(Minecraft.getInstance().font, message, x, y, color, true)));
     }
 
     public static void chat(String message)
     {
-        MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(Text.literal(message));
+        Minecraft.getInstance().gui.getChat().addMessage(Component.literal(message));
     }
 }

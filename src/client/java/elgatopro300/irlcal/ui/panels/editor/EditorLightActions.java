@@ -13,7 +13,7 @@ import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -31,12 +31,12 @@ public final class EditorLightActions
 
     public static void createInFront(LightKind kind)
     {
-        Vec3d look = LightGizmo.INSTANCE.getViewDirection();
+        Vec3 look = LightGizmo.INSTANCE.getViewDirection();
 
-        create(kind, RenderApi.cameraPosition(RenderApi.camera()).add(look.multiply(NEW_LIGHT_DISTANCE)));
+        create(kind, RenderApi.cameraPosition(RenderApi.camera()).add(look.scale(NEW_LIGHT_DISTANCE)));
     }
 
-    public static void create(LightKind kind, Vec3d pos)
+    public static void create(LightKind kind, Vec3 pos)
     {
         UndoManager.pushState();
 

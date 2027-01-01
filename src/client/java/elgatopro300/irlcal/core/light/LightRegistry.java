@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /**
  * Per-frame accumulator for all collected lights, from two sources:
- *  - the scanner (ModelBlocks) at renderWorld HEAD, and
+ *  - the scanner (ModelBlocks) at renderLevel HEAD, and
  *  - the form render-path (live actors / film replays) during world render.
  *
  * Single buffer: {@link #flush()} (called at HEAD after the scanner) packs the

@@ -9,16 +9,16 @@ import mchorse.bbs_mod.graphics.Draw;
 import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.utils.colors.Color;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
 
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.VertexSorter;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.VertexSorting;
 
 /** BBS-only picking and guide rendering helpers isolated from standalone {@link RenderApi}. */
 public final class BbsPickApi
@@ -28,12 +28,12 @@ public final class BbsPickApi
 
     public static void colorShader()
     {
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
     }
 
     public static void textureShader()
     {
-        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
     }
 
     public static void pickerShader()
@@ -41,20 +41,20 @@ public final class BbsPickApi
         RenderSystem.setShader(BBSShaders::getPickerModelsProgram);
     }
 
-    public static void restoreShader(ShaderProgram shader)
+    public static void restoreShader(ShaderInstance shader)
     {
         RenderSystem.setShader(() -> shader);
     }
 
     public static void projection(Matrix4f matrix)
     {
-        RenderSystem.setProjectionMatrix(matrix, VertexSorter.BY_Z);
+        RenderSystem.setProjectionMatrix(matrix, VertexSorting.ORTHOGRAPHIC_Z);
     }
 
     public static final class ProjectionState implements AutoCloseable
     {
         private final Matrix4f matrix = new Matrix4f(RenderSystem.getProjectionMatrix());
-        private final VertexSorter sorting = RenderSystem.getVertexSorting();
+        private final VertexSorting sorting = RenderSystem.getVertexSorting();
 
         @Override
         public void close()
@@ -70,30 +70,30 @@ public final class BbsPickApi
 
     public static void bindMain()
     {
-        MinecraftClient.getInstance().getFramebuffer().beginWrite(true);
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
     }
 
     public static void flushEntityBuffers()
     {
-        MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers().draw();
+        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
     }
 
     public static void drawColor(BufferBuilder builder, boolean stencil)
     {
         colorShader();
-        BufferRenderer.drawWithGlobalProgram(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     public static void drawTextured(BufferBuilder builder, Texture texture)
     {
         texture.bind();
         textureShader();
-        BufferRenderer.drawWithGlobalProgram(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     public static Matrix4f uiMatrix(UIContext context)
     {
-        return context.batcher.getContext().getMatrices().peek().getPositionMatrix();
+        return context.batcher.getContext().pose().last().pose();
     }
 
     public static final class ColorState implements AutoCloseable

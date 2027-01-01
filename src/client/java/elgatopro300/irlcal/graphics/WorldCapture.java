@@ -5,7 +5,7 @@ import elgatopro300.irlcal.core.gpu.NativeOverlay;
 import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.core.platform.NativeGl;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
@@ -92,8 +92,8 @@ public final class WorldCapture
 
     private void captureNative(NativeOverlay overlay)
     {
-        int width = MinecraftClient.getInstance().getWindow().getFramebufferWidth();
-        int height = MinecraftClient.getInstance().getWindow().getFramebufferHeight();
+        int width = Minecraft.getInstance().getWindow().getWidth();
+        int height = Minecraft.getInstance().getWindow().getHeight();
 
         if (this.prepare(width, height))
         {
@@ -106,8 +106,8 @@ public final class WorldCapture
         MainColor color = RenderApi.mainColor();
         int previousRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         int previousDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
-        int width = color == null ? MinecraftClient.getInstance().getWindow().getFramebufferWidth() : color.width();
-        int height = color == null ? MinecraftClient.getInstance().getWindow().getFramebufferHeight() : color.height();
+        int width = color == null ? Minecraft.getInstance().getWindow().getWidth() : color.width();
+        int height = color == null ? Minecraft.getInstance().getWindow().getHeight() : color.height();
 
         if (!this.prepare(width, height))
         {

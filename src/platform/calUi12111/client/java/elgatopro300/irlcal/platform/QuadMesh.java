@@ -1,27 +1,28 @@
 package elgatopro300.irlcal.platform;
 
-import net.minecraft.client.gui.ScreenRect;
-import net.minecraft.client.gui.render.state.SimpleGuiElementRenderState;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.texture.TextureSetup;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.gui.render.state.GuiElementRenderState;
 
 import org.joml.Matrix3x2f;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 /**
  * Quads of one color that go to the interface as a single element, such as the pieces of a curve: the interface
  * compares every element with the ones before it, so one for each piece would cost far more.
  */
-abstract class QuadMesh implements SimpleGuiElementRenderState
+abstract class QuadMesh implements GuiElementRenderState
 {
     private final Matrix3x2f pose;
     private final float[] points;
     private final int color;
-    private final ScreenRect clip;
-    private final ScreenRect bounds;
+    private final ScreenRectangle clip;
+    private final ScreenRectangle bounds;
 
-    QuadMesh(Matrix3x2f pose, ScreenRect clip, float[] points, int color)
+    QuadMesh(Matrix3x2f pose, ScreenRectangle clip, float[] points, int color)
     {
-        ScreenRect area = area(points).transformEachVertex(pose);
+        ScreenRectangle area = area(points).transformMaxBounds(pose);
 
         this.pose = pose;
         this.points = points;
@@ -30,7 +31,7 @@ abstract class QuadMesh implements SimpleGuiElementRenderState
         this.bounds = clip == null ? area : clip.intersection(area);
     }
 
-    private static ScreenRect area(float[] points)
+    private static ScreenRectangle area(float[] points)
     {
         float x1 = Float.POSITIVE_INFINITY;
         float y1 = Float.POSITIVE_INFINITY;
@@ -48,32 +49,32 @@ abstract class QuadMesh implements SimpleGuiElementRenderState
         int x = (int) Math.floor(x1);
         int y = (int) Math.floor(y1);
 
-        return new ScreenRect(x, y, (int) Math.ceil(x2) - x, (int) Math.ceil(y2) - y);
+        return new ScreenRectangle(x, y, (int) Math.ceil(x2) - x, (int) Math.ceil(y2) - y);
     }
 
     @Override
-    public void setupVertices(VertexConsumer vertices)
+    public void buildVertices(VertexConsumer vertices)
     {
         for (int i = 0; i < this.points.length; i += 2)
         {
-            vertices.vertex(this.pose, this.points[i], this.points[i + 1]).color(this.color);
+            vertices.addVertexWith2DPose(this.pose, this.points[i], this.points[i + 1]).setColor(this.color);
         }
     }
 
     @Override
     public TextureSetup textureSetup()
     {
-        return TextureSetup.empty();
+        return TextureSetup.noTexture();
     }
 
     @Override
-    public ScreenRect scissorArea()
+    public ScreenRectangle scissorArea()
     {
         return this.clip;
     }
 
     @Override
-    public ScreenRect bounds()
+    public ScreenRectangle bounds()
     {
         return this.bounds;
     }

@@ -1,11 +1,11 @@
 package elgatopro300.irlcal.platform;
 
-import net.minecraft.client.gui.Click;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.input.CharInput;
-import net.minecraft.client.input.KeyInput;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 
 /**
  * Screen lifecycle/input bridge for Minecraft 1.21.11.
@@ -14,14 +14,14 @@ public abstract class CalScreenBase extends Screen
 {
     protected CalScreenBase()
     {
-        super(Text.empty());
+        super(Component.empty());
     }
 
     protected void onScreenInit() {}
     protected void onScreenDisplayed() {}
     protected void onScreenRemoved() {}
-    protected void onScreenCloseRequest() { super.close(); }
-    protected final void closeNativeScreen() { super.close(); }
+    protected void onScreenCloseRequest() { super.onClose(); }
+    protected final void closeNativeScreen() { super.onClose(); }
     protected void onScreenResize(int width, int height) {}
     protected void onScreenRender(Object ctx, int mouseX, int mouseY, float delta) {}
     protected void onScreenTick() {}
@@ -42,9 +42,9 @@ public abstract class CalScreenBase extends Screen
     }
 
     @Override
-    public void onDisplayed()
+    public void added()
     {
-        super.onDisplayed();
+        super.added();
         this.onScreenDisplayed();
     }
 
@@ -56,7 +56,7 @@ public abstract class CalScreenBase extends Screen
     }
 
     @Override
-    public void close()
+    public void onClose()
     {
         this.onScreenCloseRequest();
     }
@@ -69,14 +69,14 @@ public abstract class CalScreenBase extends Screen
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta)
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta)
     {
         super.render(context, mouseX, mouseY, delta);
         this.onScreenRender(context, mouseX, mouseY, delta);
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta)
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta)
     {}
 
     @Override
@@ -87,19 +87,19 @@ public abstract class CalScreenBase extends Screen
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubled)
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled)
     {
         return this.onScreenMouseClicked(click.x(), click.y(), click.button()) || super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseReleased(Click click)
+    public boolean mouseReleased(MouseButtonEvent click)
     {
         return this.onScreenMouseReleased(click.x(), click.y(), click.button()) || super.mouseReleased(click);
     }
 
     @Override
-    public boolean mouseDragged(Click click, double deltaX, double deltaY)
+    public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY)
     {
         return this.onScreenMouseDragged(click.x(), click.y(), click.button(), deltaX, deltaY) || super.mouseDragged(click, deltaX, deltaY);
     }
@@ -119,25 +119,25 @@ public abstract class CalScreenBase extends Screen
     }
 
     @Override
-    public boolean keyPressed(KeyInput input)
+    public boolean keyPressed(KeyEvent input)
     {
         return this.onScreenKeyPressed(input.key(), input.scancode(), input.modifiers()) || super.keyPressed(input);
     }
 
     @Override
-    public boolean keyReleased(KeyInput input)
+    public boolean keyReleased(KeyEvent input)
     {
         return this.onScreenKeyReleased(input.key(), input.scancode(), input.modifiers()) || super.keyReleased(input);
     }
 
     @Override
-    public boolean charTyped(CharInput input)
+    public boolean charTyped(CharacterEvent input)
     {
         return this.onScreenCharTyped((char) input.codepoint(), input.modifiers()) || super.charTyped(input);
     }
 
     @Override
-    public boolean shouldPause()
+    public boolean isPauseScreen()
     {
         return false;
     }

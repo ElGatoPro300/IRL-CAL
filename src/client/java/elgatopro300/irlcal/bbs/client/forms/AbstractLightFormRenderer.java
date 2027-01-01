@@ -19,10 +19,10 @@ import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.utils.colors.Color;
 import mchorse.bbs_mod.utils.colors.Colors;
 
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.VertexFormats;
-
 import org.joml.Matrix4f;
+
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 
 public abstract class AbstractLightFormRenderer<T extends Form> extends FormRenderer<T>
 {
@@ -169,13 +169,13 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
         float y2 = 0.9F;
         float z = 0F;
 
-        context.stack.push();
+        context.stack.pushPose();
 
         /* Undo the light form's own transform so the inventory icon stays pinned to the slot. */
         Matrix4f formMatrix = new Matrix4f(this.createTransform().createMatrix());
-        context.stack.peek().getPositionMatrix().mul(formMatrix.invert());
+        context.stack.last().pose().mul(formMatrix.invert());
 
-        Matrix4f matrix = context.stack.peek().getPositionMatrix();
+        Matrix4f matrix = context.stack.last().pose();
 
         RenderApi.enableBlend();
         RenderApi.defaultBlendFunc();
@@ -195,12 +195,12 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
 
         RenderApi.enableCull();
 
-        context.stack.pop();
+        context.stack.popPose();
     }
 
     private void drawQuad3D(Matrix4f matrix, Texture texture, float x1, float y1, float x2, float y2, float z, float r, float g, float b)
     {
-        BufferBuilder builder = RenderApi.begin(VertexFormats.POSITION_TEXTURE_COLOR);
+        BufferBuilder builder = RenderApi.begin(DefaultVertexFormat.POSITION_TEX_COLOR);
 
         RenderApi.textureVertex(builder, matrix, x1, y1, z, 0F, 1F, r, g, b);
         RenderApi.textureVertex(builder, matrix, x2, y1, z, 1F, 1F, r, g, b);
@@ -214,7 +214,7 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
 
     private void drawQuad2D(Matrix4f matrix, Texture texture, float x1, float y1, float x2, float y2, float r, float g, float b)
     {
-        BufferBuilder builder = RenderApi.begin(VertexFormats.POSITION_TEXTURE_COLOR);
+        BufferBuilder builder = RenderApi.begin(DefaultVertexFormat.POSITION_TEX_COLOR);
 
         RenderApi.textureVertex(builder, matrix, x1, y2, 0F, 0F, 1F, r, g, b);
         RenderApi.textureVertex(builder, matrix, x2, y2, 0F, 1F, 1F, r, g, b);
@@ -238,12 +238,12 @@ public abstract class AbstractLightFormRenderer<T extends Form> extends FormRend
     {
         Color c = this.tintedColor(context);
 
-        context.stack.push();
+        context.stack.pushPose();
         context.stack.translate(-0.25, 0, -0.25);
 
         BbsPickApi.pickBox(context, c, () -> this.setupTarget(context, BBSShaders.getPickerModelsProgram()));
 
-        context.stack.pop();
+        context.stack.popPose();
     }
 
     @Override

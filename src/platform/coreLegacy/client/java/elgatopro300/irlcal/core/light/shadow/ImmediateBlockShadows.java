@@ -1,23 +1,23 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.VertexBuffer;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
 
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -39,12 +39,12 @@ final class ImmediateBlockShadows
     private final DoubleSupplier originZ;
     private final BooleanSupplier active;
     private final Runnable restoreCull;
-    private final MatrixStack scratch = new MatrixStack();
+    private final PoseStack scratch = new PoseStack();
 
 
 
     private boolean blockRenderErrorLogged = false;
-    private final Random cutoutRandom = Random.create();
+    private final RandomSource cutoutRandom = RandomSource.create();
 
     // --- Per-light block VBO cache (Stage B), keyed by LightRegistry.id ---
     // The block list from BlockShadowCache is referentially stable on a cache
@@ -70,8 +70,8 @@ final class ImmediateBlockShadows
     // block change — rare, out of the perf scope, and recovered by any later edit.
     private static final class CutoutVbos
     {
-        VertexBuffer cutout;        // blocks on RenderLayer.getCutout()
-        VertexBuffer cutoutMipped;  // blocks on RenderLayer.getCutoutMipped()
+        VertexBuffer cutout;        // blocks on RenderType.cutout()
+        VertexBuffer cutoutMipped;  // blocks on RenderType.cutoutMipped()
 
         void close()
         {
@@ -186,7 +186,7 @@ final class ImmediateBlockShadows
                 // block batch would then transform wrong and land nothing in the
                 // depth map, so the light's block shadows silently vanished (no GL
                 // error). this.view/this.projection are set in applyMatrices.
-                vb.draw(this.view, this.projection, RenderSystem.getShader());
+                vb.drawWithShader(this.view, this.projection, RenderSystem.getShader());
                 VertexBuffer.unbind();
             }
         }
@@ -215,8 +215,8 @@ final class ImmediateBlockShadows
      *  called when at least one entry has a shape, so the buffer is non-empty. */
     private VertexBuffer buildBlockVbo(List<BlockShadowEntry> blocks)
     {
-        // 1.21: begin() moved to Tessellator and returns the builder.
-        BufferBuilder buf = NativeLegacyRender.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
+        // 1.21: begin() moved to Tesselator and returns the builder.
+        BufferBuilder buf = NativeLegacyRender.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
 
         QuadBoxConsumer consumer = new QuadBoxConsumer(buf);
         // Light-relative bake: the consumer subtracts the pass anchor in double
@@ -236,7 +236,7 @@ final class ImmediateBlockShadows
             consumer.ox = entry.pos.getX();
             consumer.oy = entry.pos.getY();
             consumer.oz = entry.pos.getZ();
-            entry.shape.forEachBox(consumer);
+            entry.shape.forAllBoxes(consumer);
         }
 
         return NativeLegacyRender.upload(buf);
@@ -311,14 +311,14 @@ final class ImmediateBlockShadows
     // FBO, so only depth is recorded.
     private void renderBlocksDepthCutout(long id, List<BlockShadowEntry> blocks)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        ClientWorld world = mc.world;
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel world = mc.level;
         if (world == null)
         {
             return;
         }
 
-        BlockRenderManager brm = mc.getBlockRenderManager();
+        BlockRenderDispatcher brm = mc.getBlockRenderer();
         if (brm == null)
         {
             return;
@@ -397,8 +397,8 @@ final class ImmediateBlockShadows
         // layer makes the others' shadows vanish" bug; gone here by construction).
         try
         {
-            this.drawCutoutVbo(RenderLayer.getCutout(), vbos.cutout);
-            this.drawCutoutVbo(RenderLayer.getCutoutMipped(), vbos.cutoutMipped);
+            this.drawCutoutVbo(RenderType.cutout(), vbos.cutout);
+            this.drawCutoutVbo(RenderType.cutoutMipped(), vbos.cutoutMipped);
         }
         catch (Throwable t)
         {
@@ -413,11 +413,11 @@ final class ImmediateBlockShadows
 
     /** Tessellate a light's cutout blocks into one STATIC textured VBO per
      *  cutout render layer (CUTOUT / CUTOUT_MIPPED). */
-    private CutoutVbos buildCutoutVbos(List<BlockShadowEntry> blocks, ClientWorld world, BlockRenderManager brm)
+    private CutoutVbos buildCutoutVbos(List<BlockShadowEntry> blocks, ClientLevel world, BlockRenderDispatcher brm)
     {
         CutoutVbos out = new CutoutVbos();
-        out.cutout = this.buildCutoutLayerVbo(blocks, world, brm, RenderLayer.getCutout());
-        out.cutoutMipped = this.buildCutoutLayerVbo(blocks, world, brm, RenderLayer.getCutoutMipped());
+        out.cutout = this.buildCutoutLayerVbo(blocks, world, brm, RenderType.cutout());
+        out.cutoutMipped = this.buildCutoutLayerVbo(blocks, world, brm, RenderType.cutoutMipped());
         return out;
     }
 
@@ -426,13 +426,13 @@ final class ImmediateBlockShadows
      *  path did (cull on, per-block render seed). Returns null if no block maps
      *  to this layer or they all tessellate to nothing (e.g. fully neighbour-
      *  culled), so the redraw skips a missing layer. */
-    private VertexBuffer buildCutoutLayerVbo(List<BlockShadowEntry> blocks, ClientWorld world, BlockRenderManager brm, RenderLayer layer)
+    private VertexBuffer buildCutoutLayerVbo(List<BlockShadowEntry> blocks, ClientLevel world, BlockRenderDispatcher brm, RenderType layer)
     {
-        // 1.21: begin() moved to Tessellator and returns the builder.
-        BufferBuilder buf = NativeLegacyRender.begin(layer.getDrawMode(), layer.getVertexFormat());
+        // 1.21: begin() moved to Tesselator and returns the builder.
+        BufferBuilder buf = NativeLegacyRender.begin(layer.mode(), layer.format());
 
         this.resetScratch();
-        MatrixStack stack = this.scratch;
+        PoseStack stack = this.scratch;
         for (int i = 0, n = blocks.size(); i < n; i++)
         {
             BlockShadowEntry entry = blocks.get(i);
@@ -447,10 +447,10 @@ final class ImmediateBlockShadows
                 continue;
             }
 
-            RenderLayer bl;
+            RenderType bl;
             try
             {
-                bl = RenderLayers.getBlockLayer(state);
+                bl = ItemBlockRenderTypes.getChunkRenderType(state);
             }
             catch (Throwable t)
             {
@@ -461,20 +461,20 @@ final class ImmediateBlockShadows
                 continue;
             }
 
-            stack.push();
+            stack.pushPose();
             // Light-relative bake: int block coord minus the double pass anchor is
-            // a small double, cast to float exactly inside MatrixStack.translate.
+            // a small double, cast to float exactly inside PoseStack.translate.
             stack.translate(p.getX() - this.originX.getAsDouble(), p.getY() - this.originY.getAsDouble(), p.getZ() - this.originZ.getAsDouble());
-            this.cutoutRandom.setSeed(state.getRenderingSeed(p));
+            this.cutoutRandom.setSeed(state.getSeed(p));
             try
             {
-                brm.renderBlock(state, p, world, stack, buf, true, this.cutoutRandom);
+                brm.renderBatched(state, p, world, stack, buf, true, this.cutoutRandom);
             }
             catch (Throwable t)
             {
                 // skip a single broken block, keep tessellating the rest
             }
-            stack.pop();
+            stack.popPose();
         }
 
         return NativeLegacyRender.upload(buf);
@@ -485,22 +485,22 @@ final class ImmediateBlockShadows
      *  the layer — cutout shader, block atlas on Sampler0, blend off, cull on —
      *  so transparent texels still discard; only the light's own view/proj reach
      *  the shader (corruption-proof). The depth-only FBO drops the colour writes. */
-    private void drawCutoutVbo(RenderLayer layer, VertexBuffer vb)
+    private void drawCutoutVbo(RenderType layer, VertexBuffer vb)
     {
         if (vb == null)
         {
             return;
         }
-        layer.startDrawing();
+        layer.setupRenderState();
         try
         {
             vb.bind();
-            vb.draw(this.view, this.projection, RenderSystem.getShader());
+            vb.drawWithShader(this.view, this.projection, RenderSystem.getShader());
             VertexBuffer.unbind();
         }
         finally
         {
-            layer.endDrawing();
+            layer.clearRenderState();
         }
     }
 
@@ -522,7 +522,7 @@ final class ImmediateBlockShadows
      * block; the shape's box coords are local (0..1). Winding is irrelevant —
      * culling is disabled, so both faces of each quad write depth.
      */
-    private static final class QuadBoxConsumer implements VoxelShapes.BoxConsumer
+    private static final class QuadBoxConsumer implements Shapes.DoubleLineConsumer
     {
         final BufferBuilder buf;
         int ox, oy, oz;
@@ -591,11 +591,11 @@ final class ImmediateBlockShadows
 
     private void resetScratch()
     {
-        while (!this.scratch.isEmpty())
+        while (!this.scratch.clear())
         {
-            this.scratch.pop();
+            this.scratch.popPose();
         }
-        this.scratch.loadIdentity();
+        this.scratch.setIdentity();
     }
 
 }

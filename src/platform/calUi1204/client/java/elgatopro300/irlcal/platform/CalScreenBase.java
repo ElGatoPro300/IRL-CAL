@@ -1,24 +1,24 @@
 package elgatopro300.irlcal.platform;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 /** Screen lifecycle/input bridge for Minecraft 1.20.4 (4-arg mouseScrolled, 4-arg renderBackground). */
 public abstract class CalScreenBase extends Screen
 {
     protected CalScreenBase()
     {
-        super(Text.empty());
-        this.client = MinecraftClient.getInstance();
+        super(Component.empty());
+        this.minecraft = Minecraft.getInstance();
     }
 
     protected void onScreenInit() {}
     protected void onScreenDisplayed() {}
     protected void onScreenRemoved() {}
-    protected void onScreenCloseRequest() { super.close(); }
-    protected final void closeNativeScreen() { super.close(); }
+    protected void onScreenCloseRequest() { super.onClose(); }
+    protected final void closeNativeScreen() { super.onClose(); }
     protected void onScreenResize(int width, int height) {}
     protected void onScreenRender(Object ctx, int mouseX, int mouseY, float delta) {}
     protected void onScreenTick() {}
@@ -39,9 +39,9 @@ public abstract class CalScreenBase extends Screen
     }
 
     @Override
-    public void onDisplayed()
+    public void added()
     {
-        super.onDisplayed();
+        super.added();
         this.onScreenDisplayed();
     }
 
@@ -53,27 +53,27 @@ public abstract class CalScreenBase extends Screen
     }
 
     @Override
-    public void close()
+    public void onClose()
     {
         this.onScreenCloseRequest();
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height)
+    public void resize(Minecraft client, int width, int height)
     {
         super.resize(client, width, height);
         this.onScreenResize(width, height);
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta)
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta)
     {
         super.render(context, mouseX, mouseY, delta);
         this.onScreenRender(context, mouseX, mouseY, delta);
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta)
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta)
     {}
 
     @Override
@@ -134,7 +134,7 @@ public abstract class CalScreenBase extends Screen
     }
 
     @Override
-    public boolean shouldPause()
+    public boolean isPauseScreen()
     {
         return false;
     }

@@ -1,13 +1,13 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The frozen shadow seam: the ONLY thing a shadow variant supplies. Everything
  * else (FBO/tile/scissor, the begin*()/emit/flush/endPass pass lifecycle, light
  * view+proj, the depth program, the static/dynamic 2-layer bake, the
- * {@link ShadowBakeState} world-suppression gate, the scratch MatrixStack, all
+ * {@link ShadowBakeState} world-suppression gate, the scratch PoseStack, all
  * perf opts, cull, the per-light dirty cache, the batch lifetime + flush site,
  * the per-caster matrix re-establish, and the per-caster exception isolation)
  * lives in the SHARED orchestration ({@link ShadowBaker}) + GL layer
@@ -32,7 +32,7 @@ public interface ShadowCasterSource
      * try/catch) lives INSIDE this impl; a throwing collect for one caster degrades
      * to "that caster is absent", never aborts the bake.
      */
-    void collect(ClientWorld world, Vec3d camPos, float tickDelta, OccluderSink sink);
+    void collect(ClientLevel world, Vec3 camPos, float tickDelta, OccluderSink sink);
 
     /** Optional complete silhouette contract, sampled once for each kept dynamic
      * caster after collect and before any draw. Unsupported poses, resource state,
@@ -46,7 +46,7 @@ public interface ShadowCasterSource
      * HOW to draw ONE shortlisted caster for the current pass. The shared layer has
      * ALREADY set up the frame (FBO/viewport/scissor, light view onto the ambient
      * {@code currentView}/{@code currentProj} + live RenderSystem, depth state, the
-     * {@link ShadowBakeState#setBaking} gate, the reset scratch MatrixStack) and
+     * {@link ShadowBakeState#setBaking} gate, the reset scratch PoseStack) and
      * OPENED the batch. The impl ONLY emits geometry into {@code batch} (downcasting
      * it to the known backend); it MUST NOT touch FBO/tile/scissor, toggle setBaking,
      * flush/terminate the batch, or swallow its own exceptions.

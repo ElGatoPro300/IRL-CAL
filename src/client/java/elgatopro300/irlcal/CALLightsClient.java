@@ -32,8 +32,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.world.phys.Vec3;
 
 import org.lwjgl.opengl.GL30;
 
@@ -48,8 +48,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public class CALLightsClient implements ClientModInitializer
 {
     public static final Logger LOGGER = LoggerFactory.getLogger("IRL CAL Client");
-    public static KeyBinding editorKeyBinding;
-    public static KeyBinding createLightKeyBinding;
+    public static KeyMapping editorKeyBinding;
+    public static KeyMapping createLightKeyBinding;
 
     private final EditorSessionState sessionState = new EditorSessionState();
     private Object backendNoticeWorld;
@@ -128,25 +128,25 @@ public class CALLightsClient implements ClientModInitializer
         });
 
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) ->
-            BlockShadowCache.invalidateChunk(chunk.getPos().getStartX() >> 4, chunk.getPos().getStartZ() >> 4));
+            BlockShadowCache.invalidateChunk(chunk.getPos().getMinBlockX() >> 4, chunk.getPos().getMinBlockZ() >> 4));
 
         ClientTickEvents.END_CLIENT_TICK.register(client ->
         {
             LightSaveManager.tick(client);
             LightManager.INSTANCE.tick();
-            this.noticeBackendOnJoin(client.world);
+            this.noticeBackendOnJoin(client.level);
 
-            if (client.world != null && client.player != null)
+            if (client.level != null && client.player != null)
             {
                 AutoLightManager.tick(
-                    client.world,
+                    client.level,
                     client.player.getX(),
                     client.player.getEyeY(),
                     client.player.getZ()
                 );
             }
 
-            while (editorKeyBinding.wasPressed())
+            while (editorKeyBinding.consumeClick())
             {
                 if (client.player != null && RenderApi.screen() == null)
                 {
@@ -159,11 +159,11 @@ public class CALLightsClient implements ClientModInitializer
                 }
             }
 
-            while (createLightKeyBinding.wasPressed())
+            while (createLightKeyBinding.consumeClick())
             {
                 if (client.player != null)
                 {
-                    Vec3d p = RenderApi.cameraPosition(RenderApi.camera());
+                    Vec3 p = RenderApi.cameraPosition(RenderApi.camera());
                     int id = ThreadLocalRandom.current().nextInt(100000, 999999);
                     boolean isSpot = ThreadLocalRandom.current().nextBoolean();
 

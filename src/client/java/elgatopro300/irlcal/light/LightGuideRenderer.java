@@ -10,8 +10,8 @@ import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.ui.EditorScreen;
 
-import net.minecraft.client.render.Camera;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
 
@@ -61,7 +61,7 @@ public final class LightGuideRenderer
             return;
         }
 
-        Vec3d c = RenderApi.cameraPosition(cam);
+        Vec3 c = RenderApi.cameraPosition(cam);
         Matrix4f m = gizmoState.capturedModelView;
         Matrix4f proj = gizmoState.lastProjectionMatrix;
 

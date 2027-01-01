@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = ExtendedShader.class, remap = false)
 public class SoftBlendMixin
 {
-    @Inject(method = "bind", at = @At("TAIL"))
+    @Inject(method = "apply", at = @At("TAIL"))
     private void irlite$blendSoftSurface(CallbackInfo ci)
     {
         BbsSoftTransparency.applySurfaceBlend();

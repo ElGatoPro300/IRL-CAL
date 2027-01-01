@@ -2,9 +2,9 @@ package elgatopro300.irlcal.client.mixin;
 
 import elgatopro300.irlcal.core.light.shadow.BlockShadowCache;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,16 +14,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Invalidates cached block shadows when a client-visible block state changes.
  *
- * Targets {@code ClientWorld.updateListeners} instead of {@code World.setBlockState}
+ * Targets {@code ClientLevel.sendBlockUpdated} instead of {@code Level.setBlock}
  * so the target method is unambiguous across mappings (e.g. Sinytra Connector) and
  * directly provides both {@code oldState} and {@code newState}. Defers to {@code irlite}
  * when loaded so shadow invalidation is not triggered twice.
  */
-@Mixin(ClientWorld.class)
+@Mixin(ClientLevel.class)
 public class WorldBlockChangeMixin
 {
     @Inject(
-        method = "updateListeners(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Lnet/minecraft/block/BlockState;I)V",
+        method = "sendBlockUpdated(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;I)V",
         at = @At("HEAD")
     )
     private void irlite$invalidateBlockShadows(
@@ -34,6 +34,6 @@ public class WorldBlockChangeMixin
         {
             return;
         }
-        BlockShadowCache.invalidateChange((ClientWorld) (Object) this, pos, oldState, newState);
+        BlockShadowCache.invalidateChange((ClientLevel) (Object) this, pos, oldState, newState);
     }
 }

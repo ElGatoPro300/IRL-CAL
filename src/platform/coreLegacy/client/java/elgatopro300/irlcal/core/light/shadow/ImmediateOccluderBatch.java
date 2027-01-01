@@ -1,12 +1,13 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.renderer.MultiBufferSource;
 
 import org.joml.Matrix4f;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 /**
- * {@link OccluderBatch} backed by the shared entity {@link VertexConsumerProvider.Immediate}
+ * {@link OccluderBatch} backed by the shared entity {@link MultiBufferSource.BufferSource}
  * — the batch kind for variants whose caster draw emits into a vanilla Immediate
  * (redactor real-model entities; later IRLite BBS forms). A {@link ShadowCasterSource}
  * downcasts to read {@link #immediate()} and the shared scratch {@link #matrices()};
@@ -19,23 +20,23 @@ import org.joml.Matrix4f;
  */
 final class ImmediateOccluderBatch implements OccluderBatch
 {
-    private VertexConsumerProvider.Immediate immediate;
-    private MatrixStack matrices;
+    private MultiBufferSource.BufferSource immediate;
+    private PoseStack matrices;
 
     /** (Re)bind to the current pass's shared Immediate + scratch stack. Called by
      *  the shared wrapper before each {@code emitOccluder}. */
-    void bind(VertexConsumerProvider.Immediate immediate, MatrixStack matrices)
+    void bind(MultiBufferSource.BufferSource immediate, PoseStack matrices)
     {
         this.immediate = immediate;
         this.matrices = matrices;
     }
 
-    VertexConsumerProvider.Immediate immediate()
+    MultiBufferSource.BufferSource immediate()
     {
         return immediate;
     }
 
-    MatrixStack matrices()
+    PoseStack matrices()
     {
         return matrices;
     }

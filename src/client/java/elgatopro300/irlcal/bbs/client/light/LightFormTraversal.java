@@ -29,7 +29,7 @@ final class LightFormTraversal
         // as FormRenderer.render() does (applyStates -> read transforms + walk the
         // subtree -> unapplyStates). BBS lays an animation frame onto a form's Value
         // fields (transform, visible, ...) as a transient runtime override that lives
-        // ONLY inside that render window; the scanner runs at renderWorld HEAD, wholly
+        // ONLY inside that render window; the scanner runs at renderLevel HEAD, wholly
         // outside it, so without this it would read the static base pose and a
         // ModelBlock-placed light would never follow its form's animation. No-op for
         // a form with no active state players. unapplyStates() sits in finally so the

@@ -63,7 +63,7 @@ When the user explicitly asks for **CLI mode** / **CLI + Cursor** / **modo CLI**
 ./gradlew clean              # Clean build directory
 ```
 
-**Java version.** The build runs with the Java of `gradle/gradle-daemon-jvm.properties` (25, which Fabric Loom and the 26.x targets need), whatever `JAVA_HOME` is. Gradle finds it on the PC or downloads it. Each target still compiles for its own Java (17, 21 or 25, see `gradle/minecraft-targets.json`). `gradle/source-bridge/gradle/` has the same file: change both together. Never set `org.gradle.java.home` in the repository: it is a path that only exists on one PC.
+**Java version.** The build runs with the Java of `gradle/gradle-daemon-jvm.properties` (25, which Fabric Loom and the 26.x targets need), whatever `JAVA_HOME` is. Gradle finds it on the PC or downloads it. Each target still compiles for its own Java (17, 21 or 25, see `gradle/minecraft-targets.json`). Never set `org.gradle.java.home` in the repository: it is a path that only exists on one PC.
 
 There is no automated in-game test suite yet — runtime verification is done via `./gradlew runClient` (with and without Iris shaders). Domain modules must still be designed as pure Java so they can be unit-tested independently later.
 
@@ -80,7 +80,7 @@ There is no automated in-game test suite yet — runtime verification is done vi
 - Comments in English; inline body comments use `/* */` not `//`
 - Field/method order per class: constants → static fields → instance fields → static constructor → static methods → constructors → instance methods → nested types
 - Mandatory import organization: always run `tools/target/release/cal-tools organize-imports` (built from `tools/Cargo.toml`) on every code change to enforce strict import ordering.
-- **Rust developer tools (`tools/`):** Developer CLI utilities (`organize-imports`, `organize-lang`, `verify-target-bundles`, `source-bridge-mappings`, `verify-domain`, etc.) live in the standalone Rust crate at `tools/Cargo.toml` (`cal-tools`). Build once with `cargo build --release --manifest-path tools/Cargo.toml`. If Rust (`cargo`/`rustc`) is not found in `PATH` (nor in `~/.cargo/bin`), **do not** install it silently and do not recreate Python scripts — ask the user whether they want you to install Rust or if they prefer to install it manually.
+- **Rust developer tools (`tools/`):** Developer CLI utilities (`organize-imports`, `organize-lang`, `verify-target-bundles`, `verify-domain`, etc.) live in the standalone Rust crate at `tools/Cargo.toml` (`cal-tools`). Build once with `cargo build --release --manifest-path tools/Cargo.toml`. If Rust (`cargo`/`rustc`) is not found in `PATH` (nor in `~/.cargo/bin`), **do not** install it silently and do not recreate Python scripts — ask the user whether they want you to install Rust or if they prefer to install it manually.
 - No pure AI-generated unreviewed code (must be understood, architected, and tested).
 
 ## Mandatory Localization Rule — All AI Assistants
@@ -93,6 +93,12 @@ This rule applies to all AI assistants and developers, including UI widgets, too
 - Run `tools/target/release/cal-tools organize-lang --parity`, check JSON validity and placeholder parity, and inspect the changed strings for accidental English contamination. Verify language switching and translated UI labels in the client before reporting a localization change complete.
 - Proper names, standard technical identifiers, file paths, serialized keys, and text supplied or imported by the user are data rather than developer-authored UI messages. Preserve these values; localize the surrounding labels and built-in defaults.
 
+## Names of Minecraft and Versions
+
+- All the code uses the **official (Mojang) names**, in every version. Do not add Yarn names, also not in the text targets of mixins or in comments.
+- `src/client` is compiled for all the versions. A game member that Mojang renamed between versions goes in `GameNames` (`src/platform/names120`, `names1214` and `names12111`, chosen by `namesAdapter` in `gradle/minecraft-targets.json`).
+- `-PcmlJar=<jar>` builds with a local BBS CML of that version, also for 26.x.
+
 ## Core Architectural Boundaries
 
 ### Module Split
@@ -101,4 +107,4 @@ This rule applies to all AI assistants and developers, including UI widgets, too
 
 ### Domain vs Adapter Rule
 - **Domain Layer**: Light models, animation tracks, keyframes, interpolation, undo snapshots, ray/drag/Euler math, and DTOs. Must be pure Java (plus JOML where applicable) with **zero** `net.minecraft.*`, `com.mojang.*`, or `net.irisshaders.*` imports.
-- **Adapter Layer**: OpenGL state, Minecraft renderers, `MatrixStack` / `BufferBuilder`, `MinecraftClient` hooks, Iris/Sodium integrations, file I/O, and screen/widget rendering.
+- **Adapter Layer**: OpenGL state, Minecraft renderers, `PoseStack` / `BufferBuilder`, `Minecraft` hooks, Iris/Sodium integrations, file I/O, and screen/widget rendering.

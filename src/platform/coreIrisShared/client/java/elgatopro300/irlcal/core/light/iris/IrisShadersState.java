@@ -8,7 +8,7 @@ import net.irisshaders.iris.pipeline.WorldRenderingPipeline;
 
 /**
  * Answers "are Iris shaders definitely OFF this frame?" for the light pipeline
- * gate at renderWorld HEAD: with no shaderpack active nothing consumes the
+ * gate at renderLevel HEAD: with no shaderpack active nothing consumes the
  * light SSBO or the shadow maps, so collecting lights and baking shadows would
  * be pure waste (see GameRendererLightMixin).
  *

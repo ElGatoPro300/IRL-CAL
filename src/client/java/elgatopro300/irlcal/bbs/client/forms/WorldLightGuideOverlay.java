@@ -7,15 +7,15 @@ import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.graphics.RenderPassState;
 import mchorse.bbs_mod.utils.colors.Color;
 
-import net.minecraft.client.util.math.MatrixStack;
-
 import org.joml.Matrix4f;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** Snapshot world guides before Iris can light, overwrite or discard them. Draw them
- * after renderWorld, while BBS still owns its film/export framebuffer. Preview and
+ * after renderLevel, while BBS still owns its film/export framebuffer. Preview and
  * picking draws stay immediate, as do guides inside framebuffer forms. */
 public final class WorldLightGuideOverlay
 {
@@ -33,7 +33,7 @@ public final class WorldLightGuideOverlay
         pending.clear();
     }
 
-    boolean defer(MatrixStack stack, Color color, float range, float outer, float inner, boolean spot)
+    boolean defer(PoseStack stack, Color color, float range, float outer, float inner, boolean spot)
     {
         // A loaded pack alone is insufficient: nested framebuffer forms and secondary
         // editor views keep their world context type while drawing offscreen.
@@ -42,7 +42,7 @@ public final class WorldLightGuideOverlay
             return false;
         }
 
-        pending.add(new Guide(new Matrix4f(stack.peek().getPositionMatrix()),
+        pending.add(new Guide(new Matrix4f(stack.last().pose()),
             new Matrix4f(RenderApi.modelViewMatrix()), new Matrix4f(BbsPickApi.projectionMatrix()),
             color.copy(), range, outer, inner, spot));
 
@@ -68,8 +68,8 @@ public final class WorldLightGuideOverlay
             {
                 RenderApi.modelView(guide.modelView());
                 BbsPickApi.projection(guide.projection());
-                MatrixStack stack = new MatrixStack();
-                stack.peek().getPositionMatrix().set(guide.pose());
+                PoseStack stack = new PoseStack();
+                stack.last().pose().set(guide.pose());
 
                 if (guide.spot())
                 {

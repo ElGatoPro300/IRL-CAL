@@ -2,32 +2,32 @@ package elgatopro300.irlcal.platform;
 
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.RedstoneWireBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.option.Perspective;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Util;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.Util;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 import org.joml.Matrix4f;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
@@ -46,14 +46,14 @@ public final class CalPlatform
     private CalPlatform()
     {}
 
-    public static KeyBinding registerKeyBinding(String translationKey, int glfwKey, String legacyCategory, String modernCatPath)
+    public static KeyMapping registerKeyBinding(String translationKey, int glfwKey, String legacyCategory, String modernCatPath)
     {
-        return KeyBindingHelper.registerKeyBinding(new KeyBinding(translationKey, InputUtil.Type.KEYSYM, glfwKey, legacyCategory));
+        return KeyBindingHelper.registerKeyBinding(new KeyMapping(translationKey, InputConstants.Type.KEYSYM, glfwKey, legacyCategory));
     }
 
-    public static boolean isOpaqueFullCube(BlockState state, ClientWorld world, BlockPos pos)
+    public static boolean isOpaqueFullCube(BlockState state, ClientLevel world, BlockPos pos)
     {
-        return state.isOpaqueFullCube(world, pos);
+        return state.isSolidRender(world, pos);
     }
 
     public static List<Block> dyedCandles()
@@ -68,14 +68,14 @@ public final class CalPlatform
 
     public static int redstonePower(BlockState state)
     {
-        return state.isOf(Blocks.REDSTONE_WIRE) ? state.get(RedstoneWireBlock.POWER) : -1;
+        return state.is(Blocks.REDSTONE_WIRE) ? state.getValue(RedStoneWireBlock.POWER) : -1;
     }
 
     public static String localizedKeyName(int key)
     {
         try
         {
-            String name = InputUtil.Type.KEYSYM.createFromCode(key).getLocalizedText().getString();
+            String name = InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
             if (name != null && !name.isEmpty() && !name.contains("key.keyboard"))
             {
                 return name;
@@ -98,7 +98,7 @@ public final class CalPlatform
 
     public static float lastFrameDuration()
     {
-        return MinecraftClient.getInstance().getRenderTickCounter().getLastFrameDuration();
+        return Minecraft.getInstance().getTimer().getGameTimeDeltaTicks();
     }
 
     public static boolean hasControlDown()
@@ -113,27 +113,27 @@ public final class CalPlatform
 
     public static int scaledWidth()
     {
-        return MinecraftClient.getInstance().getWindow().getScaledWidth();
+        return Minecraft.getInstance().getWindow().getGuiScaledWidth();
     }
 
     public static int scaledHeight()
     {
-        return MinecraftClient.getInstance().getWindow().getScaledHeight();
+        return Minecraft.getInstance().getWindow().getGuiScaledHeight();
     }
 
     public static double scaleFactor()
     {
-        return MinecraftClient.getInstance().getWindow().getScaleFactor();
+        return Minecraft.getInstance().getWindow().getGuiScale();
     }
 
     public static long windowHandle()
     {
-        return MinecraftClient.getInstance().getWindow().getHandle();
+        return Minecraft.getInstance().getWindow().getWindow();
     }
 
     public static double mouseY()
     {
-        return MinecraftClient.getInstance().mouse.getY();
+        return Minecraft.getInstance().mouseHandler.ypos();
     }
 
     public static void setCursorPos(double x, double y)
@@ -143,51 +143,51 @@ public final class CalPlatform
 
     public static int textWidth(String s)
     {
-        return MinecraftClient.getInstance().textRenderer.getWidth(s);
+        return Minecraft.getInstance().font.width(s);
     }
 
     public static int fontHeight()
     {
-        return MinecraftClient.getInstance().textRenderer.fontHeight;
+        return Minecraft.getInstance().font.lineHeight;
     }
 
     public static void openFile(File file)
     {
-        Util.getOperatingSystem().open(file);
+        Util.getPlatform().openFile(file);
     }
 
     public static void setScreen(Screen screen)
     {
-        MinecraftClient.getInstance().setScreen(screen);
+        Minecraft.getInstance().setScreen(screen);
     }
 
     public static void closeCurrentScreen()
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.currentScreen != null)
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen != null)
         {
-            mc.currentScreen.close();
+            mc.screen.onClose();
         }
     }
 
     public static void clearScreen()
     {
-        MinecraftClient.getInstance().setScreen(null);
+        Minecraft.getInstance().setScreen(null);
     }
 
     public static void applyGuiScale(int scale)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        mc.options.getGuiScale().setValue(scale);
-        mc.onResolutionChanged();
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.guiScale().set(scale);
+        mc.resizeDisplay();
     }
 
     public static void actionBarTranslatable(String key, Object... args)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc.player != null)
         {
-            mc.player.sendMessage(Text.translatable(key, args), true);
+            mc.player.displayClientMessage(Component.translatable(key, args), true);
         }
     }
 
@@ -217,8 +217,8 @@ public final class CalPlatform
     {
         int w = image.getWidth();
         int h = image.getHeight();
-        NativeImageBackedTexture tex = new NativeImageBackedTexture(image);
-        int id = tex.getGlId();
+        DynamicTexture tex = new DynamicTexture(image);
+        int id = tex.getId();
 
         return new Object[] { tex, id, w, h, null };
     }
@@ -236,7 +236,7 @@ public final class CalPlatform
     public static void deleteTexture(Object handle, Object key)
     {
         RenderSystem.assertOnRenderThread();
-        if (handle instanceof NativeImageBackedTexture tex)
+        if (handle instanceof DynamicTexture tex)
         {
             tex.close();
         }
@@ -244,44 +244,44 @@ public final class CalPlatform
 
     public static void box(Object ctxObj, float x, float y, float w, float h, int color1, int color2, int color3, int color4)
     {
-        DrawContext ctx = (DrawContext) ctxObj;
-        Matrix4f matrix4f = ctx.getMatrices().peek().getPositionMatrix();
-        BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
+        Matrix4f matrix4f = ctx.pose().last().pose();
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
-        builder.vertex(matrix4f, x, y, 0).color(color1);
-        builder.vertex(matrix4f, x, y + h, 0).color(color3);
-        builder.vertex(matrix4f, x + w, y + h, 0).color(color4);
-        builder.vertex(matrix4f, x + w, y, 0).color(color2);
+        builder.addVertex(matrix4f, x, y, 0).setColor(color1);
+        builder.addVertex(matrix4f, x, y + h, 0).setColor(color3);
+        builder.addVertex(matrix4f, x + w, y + h, 0).setColor(color4);
+        builder.addVertex(matrix4f, x + w, y, 0).setColor(color2);
 
         RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        BufferRenderer.drawWithGlobalProgram(builder.end());
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     /** Draws quads of one color together, each one of 4 points (x, y) in the order of {@link #box}. */
     public static void quads(Object ctxObj, float[] points, int color)
     {
-        DrawContext ctx = (DrawContext) ctxObj;
-        Matrix4f matrix4f = ctx.getMatrices().peek().getPositionMatrix();
-        BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
+        Matrix4f matrix4f = ctx.pose().last().pose();
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
         for (int i = 0; i < points.length; i += 2)
         {
-            builder.vertex(matrix4f, points[i], points[i + 1], 0).color(color);
+            builder.addVertex(matrix4f, points[i], points[i + 1], 0).setColor(color);
         }
 
         RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        BufferRenderer.drawWithGlobalProgram(builder.end());
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     public static void texturedRect(Object ctxObj, Object texHandle, Object texKey, int glId, int texWidth, int texHeight, boolean nearest, int texX, int texY, int texW, int texH, float x, float y, int color)
     {
-        DrawContext ctx = (DrawContext) ctxObj;
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
         bindTextureId(glId, nearest);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        Matrix4f matrix = ctx.getMatrices().peek().getPositionMatrix();
-        BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_TEXTURE_COLOR);
+        Matrix4f matrix = ctx.pose().last().pose();
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         float u1 = texX / (float) texWidth;
         float v1 = texY / (float) texHeight;
@@ -290,106 +290,106 @@ public final class CalPlatform
         float x2 = x + texW;
         float y2 = y + texH;
 
-        builder.vertex(matrix, x, y2, 0).texture(u1, v2).color(color);
-        builder.vertex(matrix, x2, y2, 0).texture(u2, v2).color(color);
-        builder.vertex(matrix, x2, y, 0).texture(u2, v1).color(color);
-        builder.vertex(matrix, x, y2, 0).texture(u1, v2).color(color);
-        builder.vertex(matrix, x2, y, 0).texture(u2, v1).color(color);
-        builder.vertex(matrix, x, y, 0).texture(u1, v1).color(color);
+        builder.addVertex(matrix, x, y2, 0).setUv(u1, v2).setColor(color);
+        builder.addVertex(matrix, x2, y2, 0).setUv(u2, v2).setColor(color);
+        builder.addVertex(matrix, x2, y, 0).setUv(u2, v1).setColor(color);
+        builder.addVertex(matrix, x, y2, 0).setUv(u1, v2).setColor(color);
+        builder.addVertex(matrix, x2, y, 0).setUv(u2, v1).setColor(color);
+        builder.addVertex(matrix, x, y, 0).setUv(u1, v1).setColor(color);
 
         RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
-        BufferRenderer.drawWithGlobalProgram(builder.end());
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     public static void text(Object ctxObj, String s, float x, float y, int color, boolean shadow)
     {
-        DrawContext ctx = (DrawContext) ctxObj;
-        ctx.drawText(MinecraftClient.getInstance().textRenderer, s, (int) x, (int) y, color, shadow);
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
+        ctx.drawString(Minecraft.getInstance().font, s, (int) x, (int) y, color, shadow);
     }
 
     public static void clip(Object ctxObj, int x, int y, int w, int h)
     {
-        ((DrawContext) ctxObj).enableScissor(x, y, x + w, y + h);
+        ((GuiGraphics) ctxObj).enableScissor(x, y, x + w, y + h);
     }
 
     public static void unclip(Object ctxObj)
     {
-        ((DrawContext) ctxObj).disableScissor();
+        ((GuiGraphics) ctxObj).disableScissor();
     }
 
     public static void pushScaleCentered(Object ctxObj, float cx, float cy, float scale)
     {
-        DrawContext ctx = (DrawContext) ctxObj;
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(cx, cy, 0F);
-        ctx.getMatrices().scale(scale, scale, 1F);
-        ctx.getMatrices().translate(-cx, -cy, 0F);
+        GuiGraphics ctx = (GuiGraphics) ctxObj;
+        ctx.pose().pushPose();
+        ctx.pose().translate(cx, cy, 0F);
+        ctx.pose().scale(scale, scale, 1F);
+        ctx.pose().translate(-cx, -cy, 0F);
     }
 
     public static void popTransform(Object ctxObj)
     {
-        ((DrawContext) ctxObj).getMatrices().pop();
+        ((GuiGraphics) ctxObj).pose().popPose();
     }
 
     /** Captures and restores editor camera/player/HUD options cleanly across MC versions. */
     public static EditorSessionBackup enterEditorSession(int configuredGuiScale)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         EditorSessionBackup backup = new EditorSessionBackup();
 
         if (mc.player != null)
         {
-            backup.noClip = mc.player.noClip;
+            backup.noClip = mc.player.noPhysics;
             backup.x = mc.player.getX();
             backup.y = mc.player.getY();
             backup.z = mc.player.getZ();
-            backup.yaw = mc.player.getYaw();
-            backup.pitch = mc.player.getPitch();
+            backup.yaw = mc.player.getYRot();
+            backup.pitch = mc.player.getXRot();
         }
 
-        backup.perspective = mc.options.getPerspective();
-        mc.options.setPerspective(Perspective.FIRST_PERSON);
-        backup.hudHidden = mc.options.hudHidden;
-        mc.options.hudHidden = true;
-        backup.guiScale = mc.options.getGuiScale().getValue();
+        backup.perspective = mc.options.getCameraType();
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        backup.hudHidden = mc.options.hideGui;
+        mc.options.hideGui = true;
+        backup.guiScale = mc.options.guiScale().get();
 
         if (backup.guiScale != configuredGuiScale)
         {
-            mc.options.getGuiScale().setValue(configuredGuiScale);
-            mc.onResolutionChanged();
+            mc.options.guiScale().set(configuredGuiScale);
+            mc.resizeDisplay();
         }
         return backup;
     }
 
     public static int leaveEditorSession(EditorSessionBackup backup)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
 
         if (mc.player != null)
         {
-            mc.player.noClip = backup.noClip;
-            mc.player.setYaw(backup.yaw);
-            mc.player.setPitch(backup.pitch);
-            mc.player.headYaw = backup.yaw;
-            mc.player.bodyYaw = backup.yaw;
-            mc.player.setPosition(backup.x, backup.y, backup.z);
-            mc.player.setVelocity(0D, 0D, 0D);
+            mc.player.noPhysics = backup.noClip;
+            mc.player.setYRot(backup.yaw);
+            mc.player.setXRot(backup.pitch);
+            mc.player.yHeadRot = backup.yaw;
+            mc.player.yBodyRot = backup.yaw;
+            mc.player.setPos(backup.x, backup.y, backup.z);
+            mc.player.setDeltaMovement(0D, 0D, 0D);
         }
 
-        mc.options.hudHidden = backup.hudHidden;
+        mc.options.hideGui = backup.hudHidden;
 
         if (backup.perspective != null)
         {
-            mc.options.setPerspective((Perspective) backup.perspective);
+            mc.options.setCameraType((CameraType) backup.perspective);
         }
 
-        int currentGuiScale = mc.options.getGuiScale().getValue();
+        int currentGuiScale = mc.options.guiScale().get();
 
         if (currentGuiScale != backup.guiScale)
         {
-            mc.options.getGuiScale().setValue(backup.guiScale);
-            mc.onResolutionChanged();
+            mc.options.guiScale().set(backup.guiScale);
+            mc.resizeDisplay();
         }
         return currentGuiScale;
     }

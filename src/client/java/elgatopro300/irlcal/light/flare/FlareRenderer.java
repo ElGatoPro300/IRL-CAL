@@ -10,9 +10,9 @@ import elgatopro300.irlcal.manager.LightKind;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.math.FlareMath;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.Camera;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
 
@@ -55,16 +55,16 @@ public final class FlareRenderer
 
         LightGizmoState state = LightGizmo.INSTANCE.getState();
         Camera camera = RenderApi.camera();
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
-        if (!state.captured || camera == null || client.world == null)
+        if (!state.captured || camera == null || client.level == null)
         {
             return;
         }
 
-        Vec3d eye = RenderApi.cameraPosition(camera);
+        Vec3 eye = RenderApi.cameraPosition(camera);
         Matrix4f viewProj = new Matrix4f(state.lastProjectionMatrix).mul(state.capturedModelView);
-        double seconds = (client.world.getTime() + tickDelta) / 20D;
+        double seconds = (client.level.getGameTime() + tickDelta) / 20D;
 
         this.candidates.clear();
 
@@ -104,7 +104,7 @@ public final class FlareRenderer
         }
     }
 
-    private void collect(LightInstance light, Vec3d eye, Matrix4f viewProj, double seconds)
+    private void collect(LightInstance light, Vec3 eye, Matrix4f viewProj, double seconds)
     {
         if (light == null || !light.visible || light.flareStrength <= MIN_STRENGTH)
         {

@@ -11,11 +11,11 @@ import elgatopro300.irlcal.ui.dock.EditorFrame;
 import elgatopro300.irlcal.ui.elements.popup.PopupAction;
 import elgatopro300.irlcal.ui.elements.popup.UIPopupMenu;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,15 +33,15 @@ public final class ViewportContextMenu
     /** Selects the light under the cursor, if there is one. Null when there is no world. */
     public static UIPopupMenu create(int mx, int my, EditorFrame frame)
     {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
-        if (client.world == null)
+        if (client.level == null)
         {
             return null;
         }
 
-        Vec3d direction = LightGizmo.INSTANCE.getRayDirection(frame.toWindowX(mx), frame.toWindowY(my));
-        Vec3d start = RenderApi.cameraPosition(RenderApi.camera());
+        Vec3 direction = LightGizmo.INSTANCE.getRayDirection(frame.toWindowX(mx), frame.toWindowY(my));
+        Vec3 start = RenderApi.cameraPosition(RenderApi.camera());
         LightInstance light = LightGizmo.INSTANCE.checkBillboardClickExternal(start, direction);
         List<PopupAction> actions = new ArrayList<>();
 
@@ -52,7 +52,7 @@ public final class ViewportContextMenu
         }
         else
         {
-            Vec3d place = findPlace(client, start, direction);
+            Vec3 place = findPlace(client, start, direction);
 
             for (LightKind kind : LightKind.values())
             {
@@ -64,22 +64,22 @@ public final class ViewportContextMenu
     }
 
     /** Next to the block under the cursor, or in the air. */
-    private static Vec3d findPlace(MinecraftClient client, Vec3d start, Vec3d direction)
+    private static Vec3 findPlace(Minecraft client, Vec3 start, Vec3 direction)
     {
-        BlockHitResult hit = client.world.raycast(new RaycastContext(
+        BlockHitResult hit = client.level.clip(new ClipContext(
             start,
-            start.add(direction.multiply(REACH)),
-            RaycastContext.ShapeType.OUTLINE,
-            RaycastContext.FluidHandling.NONE,
+            start.add(direction.scale(REACH)),
+            ClipContext.Block.OUTLINE,
+            ClipContext.Fluid.NONE,
             client.player
         ));
 
         if (hit != null && hit.getType() == HitResult.Type.BLOCK)
         {
-            return hit.getPos().add(Vec3d.of(hit.getSide().getVector()).multiply(0.2D));
+            return hit.getLocation().add(new Vec3(hit.getDirection().getStepX(), hit.getDirection().getStepY(), hit.getDirection().getStepZ()).scale(0.2D));
         }
 
-        return start.add(direction.multiply(AIR_DISTANCE));
+        return start.add(direction.scale(AIR_DISTANCE));
     }
 
     private static String addLabel(LightKind kind)

@@ -4,27 +4,28 @@ import elgatopro300.irlcal.core.gpu.NativeLightBackend;
 import elgatopro300.irlcal.core.light.shadow.ShadowBaker;
 import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.core.platform.NativeFrame;
+import elgatopro300.irlcal.platform.GameNames;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
 
 import java.util.function.BooleanSupplier;
 
 /**
- * The per-frame light orchestration. {@link #frame} runs at renderWorld HEAD,
+ * The per-frame light orchestration. {@link #frame} runs at renderLevel HEAD,
  * before Iris activates: collect this frame's lights and bake spotlight/point
  * shadow maps. The camera-relative SSBO upload is split off into
  * {@link #uploadIfPending}, which the mixin invokes just after this frame's
- * {@code Camera.update} so the SSBO origin is the CURRENT-frame eye (uploading at
+ * {@code Camera.setup} so the SSBO origin is the CURRENT-frame eye (uploading at
  * HEAD would use the stale previous-frame camera and make lights jerk on movement).
  * Both IRLite and IRL-redactor drive this identically; the per-mod
  * {@code GameRendererLightMixin} is a thin delegate that supplies the two
  * mod-specific seams (the shaders-off check and the light collect source), the
- * optional dormant hook, and the post-Camera.update {@link #uploadIfPending} call.
+ * optional dormant hook, and the post-Camera.setup {@link #uploadIfPending} call.
  *
  * <h2>Shaders-off gate</h2>
  * With no shaderpack active nothing consumes the SSBO or the shadow maps, so the
@@ -42,7 +43,7 @@ public final class FramePipeline
     @FunctionalInterface
     public interface LightSource
     {
-        void collect(ClientWorld world, Vec3d cameraPos, float tickDelta);
+        void collect(ClientLevel world, Vec3 cameraPos, float tickDelta);
     }
 
     /** True while the light pipeline is parked because shaders are off; the
@@ -52,8 +53,8 @@ public final class FramePipeline
 
     /** Set by {@link #frame} once this frame's lights are collected + baked, cleared
      *  by {@link #uploadIfPending} once the deferred SSBO upload runs. It bridges the
-     *  two renderWorld injection points (HEAD collect/bake -> post-Camera.update upload)
-     *  and lets a skipped upload (renderWorld cancelled between them) be recovered on
+     *  two renderLevel injection points (HEAD collect/bake -> post-Camera.setup upload)
+     *  and lets a skipped upload (renderLevel cancelled between them) be recovered on
      *  the next frame instead of leaking a stale, half-collected registry. */
     private static boolean flushPending;
 
@@ -98,8 +99,8 @@ public final class FramePipeline
             return;
         }
 
-        // Self-consistency guard: if last frame's deferred upload never ran (renderWorld
-        // was cancelled between the HEAD collect and the post-Camera.update upload), its
+        // Self-consistency guard: if last frame's deferred upload never ran (renderLevel
+        // was cancelled between the HEAD collect and the post-Camera.setup upload), its
         // collected set was neither uploaded nor cleared. Drop it now so this frame starts
         // clean instead of double-accumulating stale (departed-actor) lights. That frame's
         // world render — and thus its render-path light registrations — was cancelled too,
@@ -119,12 +120,12 @@ public final class FramePipeline
             BlueNoiseTexture.uploadNative(backend);
         }
 
-        MinecraftClient mc = MinecraftClient.getInstance();
-        ClientWorld world = mc.world;
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel world = mc.level;
         Camera camera = NativeFrame.camera(mc);
-        Vec3d cameraPos = camera != null ? NativeFrame.position(camera) : Vec3d.ZERO;
+        Vec3 cameraPos = camera != null ? NativeFrame.position(camera) : Vec3.ZERO;
         // Forward look vector for the shadow baker's behind-camera light cull.
-        Vec3d cameraForward = camera != null ? Vec3d.fromPolar(camera.getPitch(), camera.getYaw()) : null;
+        Vec3 cameraForward = camera != null ? Vec3.directionFromRotation(GameNames.pitch(camera), GameNames.yaw(camera)) : null;
 
         source.collect(world, cameraPos, tickDelta);
 
@@ -145,10 +146,10 @@ public final class FramePipeline
         ShadowBaker.bake(world, cameraPos, cameraForward, tickDelta);
 
         // The camera-relative SSBO upload is DEFERRED to uploadIfPending(), invoked by
-        // the per-mod mixin just after this frame's Camera.update. Collect + bake stay
-        // here at renderWorld HEAD (before Iris activates), but the origin the SSBO is
+        // the per-mod mixin just after this frame's Camera.setup. Collect + bake stay
+        // here at renderLevel HEAD (before Iris activates), but the origin the SSBO is
         // made relative to must be THIS frame's eye — which vanilla only computes later,
-        // in Camera.update. Uploading here would subtract the PREVIOUS frame's camera
+        // in Camera.setup. Uploading here would subtract the PREVIOUS frame's camera
         // (getCamera() is not yet updated at HEAD) while the shaderpack reconstructs
         // fragments against this frame's eye, so a moving camera would drag the light by
         // one frame of motion (a visible jerk under frametime spikes). Marking pending
@@ -159,7 +160,7 @@ public final class FramePipeline
     /**
      * Upload this frame's collected lights to the SSBO, made relative to the CURRENT
      * frame's camera. Called from the per-mod {@code GameRendererLightMixin} at the
-     * point just after {@code Camera.update} inside renderWorld — after vanilla has
+     * point just after {@code Camera.setup} inside renderLevel — after vanilla has
      * positioned this frame's eye but before the world (and Iris) render, so the SSBO
      * origin matches the very camera the shaderpack reconstructs fragment positions
      * from and a camera-relative light no longer lags or jerks by a frame of camera
@@ -174,9 +175,9 @@ public final class FramePipeline
         flushPending = false;
         hasClusterMatrices = false;
 
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         Camera camera = NativeFrame.camera(mc);
-        Vec3d p = camera != null ? NativeFrame.position(camera) : Vec3d.ZERO;
+        Vec3 p = camera != null ? NativeFrame.position(camera) : Vec3.ZERO;
         LightRegistry.flush(p.x, p.y, p.z);
     }
 
@@ -192,9 +193,9 @@ public final class FramePipeline
             return;
         }
 
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         Camera camera = NativeFrame.camera(mc);
-        Vec3d p = camera != null ? NativeFrame.position(camera) : Vec3d.ZERO;
+        Vec3 p = camera != null ? NativeFrame.position(camera) : Vec3.ZERO;
 
         if (!LightRegistry.matchesSnapshotOrigin(p.x, p.y, p.z))
         {

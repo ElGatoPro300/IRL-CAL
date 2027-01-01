@@ -1,15 +1,16 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.render.model.BlockModelPart;
-import net.minecraft.client.render.model.BlockStateModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 
@@ -26,22 +27,22 @@ final class NativeBlockGeometry
 
     static boolean available()
     {
-        return MinecraftClient.getInstance().world != null;
+        return Minecraft.getInstance().level != null;
     }
 
-    static float[] triangles(BlockPos pos, Random random, double x, double y, double z)
+    static float[] triangles(BlockPos pos, RandomSource random, double x, double y, double z)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        BlockState state = mc.world.getBlockState(pos);
+        Minecraft mc = Minecraft.getInstance();
+        BlockState state = mc.level.getBlockState(pos);
         if (state.isAir())
         {
             return EMPTY_TRIS;
         }
-        return triangles(mc.world, mc.getBlockRenderManager(), pos, state, random, x, y, z);
+        return triangles(mc.level, mc.getBlockRenderer(), pos, state, random, x, y, z);
     }
 
-    static float[] triangles(ClientWorld world, BlockRenderManager brm,
-                                                  BlockPos pos, BlockState state, Random random, double originX, double originY, double originZ)
+    static float[] triangles(ClientLevel world, BlockRenderDispatcher brm,
+                                                  BlockPos pos, BlockState state, RandomSource random, double originX, double originY, double originZ)
     {
         if (world == null || brm == null || state == null)
         {
@@ -49,27 +50,27 @@ final class NativeBlockGeometry
         }
         try
         {
-            BlockStateModel model = brm.getModel(state);
+            BlockStateModel model = brm.getBlockModel(state);
             if (model == null)
             {
                 return EMPTY_TRIS;
             }
-            random.setSeed(state.getRenderingSeed(pos));
-            List<BlockModelPart> parts = model.getParts(random);
+            random.setSeed(state.getSeed(pos));
+            List<BlockModelPart> parts = model.collectParts(random);
             if (parts == null || parts.isEmpty())
             {
                 return EMPTY_TRIS;
             }
 
-            MatrixStack ms = new MatrixStack();
+            PoseStack ms = new PoseStack();
             // Pre-translate to the anchor-relative block origin (world - A): the block
             // renderer only applies the block's model offset, never its world position.
-            // (int pos) - (double anchor A) -> MatrixStack.translate(double), narrowed
+            // (int pos) - (double anchor A) -> PoseStack.translate(double), narrowed
             // to float inside MC. Same list-instance cache lockstep as the opaque path.
             ms.translate(pos.getX() - originX, pos.getY() - originY, pos.getZ() - originZ);
 
             CUTOUT_CAPTURE.reset();
-            brm.renderBlock(state, pos, world, ms, CUTOUT_CAPTURE, true, parts);
+            brm.renderBatched(state, pos, world, ms, CUTOUT_CAPTURE, true, parts);
             return CUTOUT_CAPTURE.toTris();
         }
         catch (Throwable t)
@@ -142,7 +143,7 @@ final class NativeBlockGeometry
         }
 
         @Override
-        public VertexConsumer vertex(float x, float y, float z)
+        public VertexConsumer addVertex(float x, float y, float z)
         {
             commit();
             cx = x; cy = y; cz = z; cu = 0F; cv = 0F;
@@ -151,44 +152,44 @@ final class NativeBlockGeometry
         }
 
         @Override
-        public VertexConsumer texture(float u, float v)
+        public VertexConsumer setUv(float u, float v)
         {
             cu = u; cv = v;
             return this;
         }
 
         @Override
-        public VertexConsumer color(int red, int green, int blue, int alpha)
+        public VertexConsumer setColor(int red, int green, int blue, int alpha)
         {
             return this;
         }
 
         @Override
-        public VertexConsumer color(int argb)
+        public VertexConsumer setColor(int argb)
         {
             return this;
         }
 
         @Override
-        public VertexConsumer overlay(int u, int v)
+        public VertexConsumer setUv1(int u, int v)
         {
             return this;
         }
 
         @Override
-        public VertexConsumer light(int u, int v)
+        public VertexConsumer setUv2(int u, int v)
         {
             return this;
         }
 
         @Override
-        public VertexConsumer normal(float x, float y, float z)
+        public VertexConsumer setNormal(float x, float y, float z)
         {
             return this;
         }
 
         @Override
-        public VertexConsumer lineWidth(float width)
+        public VertexConsumer setLineWidth(float width)
         {
             return this;
         }

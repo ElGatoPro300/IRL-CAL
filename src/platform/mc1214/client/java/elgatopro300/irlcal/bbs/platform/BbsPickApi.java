@@ -9,16 +9,16 @@ import mchorse.bbs_mod.graphics.Draw;
 import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.utils.colors.Color;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKeys;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.CoreShaders;
 
 import org.joml.Matrix4f;
 
-import com.mojang.blaze3d.systems.ProjectionType;
+import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
 
 /** BBS-only picking and guide rendering helpers for Minecraft 1.21.4. */
 public final class BbsPickApi
@@ -28,12 +28,12 @@ public final class BbsPickApi
 
     public static void colorShader()
     {
-        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        RenderSystem.setShader(CoreShaders.POSITION_COLOR);
     }
 
     public static void textureShader()
     {
-        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+        RenderSystem.setShader(CoreShaders.POSITION_TEX_COLOR);
     }
 
     public static void pickerShader()
@@ -41,7 +41,7 @@ public final class BbsPickApi
         RenderSystem.setShader(BBSShaders.PICKER_MODELS_KEY);
     }
 
-    public static void restoreShader(ShaderProgram shader)
+    public static void restoreShader(CompiledShaderProgram shader)
     {
         RenderSystem.setShader(shader);
     }
@@ -70,30 +70,30 @@ public final class BbsPickApi
 
     public static void bindMain()
     {
-        MinecraftClient.getInstance().getFramebuffer().beginWrite(true);
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
     }
 
     public static void flushEntityBuffers()
     {
-        MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers().draw();
+        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
     }
 
     public static void drawColor(BufferBuilder builder, boolean stencil)
     {
         colorShader();
-        BufferRenderer.drawWithGlobalProgram(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     public static void drawTextured(BufferBuilder builder, Texture texture)
     {
         texture.bind();
         textureShader();
-        BufferRenderer.drawWithGlobalProgram(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     public static Matrix4f uiMatrix(UIContext context)
     {
-        return context.batcher.getContext().getMatrices().peek().getPositionMatrix();
+        return context.batcher.getContext().pose().last().pose();
     }
 
     public static final class ColorState implements AutoCloseable

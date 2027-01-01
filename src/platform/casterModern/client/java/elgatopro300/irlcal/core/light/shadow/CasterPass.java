@@ -10,18 +10,19 @@ import mchorse.bbs_mod.forms.CustomVertexConsumerProvider;
 import mchorse.bbs_mod.forms.FormUtilsClient;
 import mchorse.bbs_mod.graphics.RenderPassState;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 
 /** Submits real CML geometry into Core's currently bound depth-only pass. */
 public final class CasterPass implements AutoCloseable
 {
-    private final MatrixStack stack = new MatrixStack();
+    private final PoseStack stack = new PoseStack();
     private final RenderPassState state;
     private final BbsPickApi.ProjectionState projection;
     private final BbsPickApi.ColorState color;
@@ -58,7 +59,7 @@ public final class CasterPass implements AutoCloseable
         this.soft = opened;
     }
 
-    public MatrixStack matrices()
+    public PoseStack matrices()
     {
         return this.stack;
     }
@@ -78,30 +79,30 @@ public final class CasterPass implements AutoCloseable
             }
             finally
             {
-                this.buffers().draw();
+                this.buffers().endBatch();
             }
         });
     }
 
     public void renderEntity(Entity entity, double x, double y, double z, float yaw, float delta, int light)
     {
-        this.stack.push();
+        this.stack.pushPose();
         try
         {
             this.stack.translate(x, y, z);
             boolean rendered = false;
             if (entity instanceof LivingEntity living)
             {
-                LivingEntityRenderState state = (LivingEntityRenderState) MinecraftClient.getInstance()
-                    .getEntityRenderDispatcher().getRenderer(living).getAndUpdateRenderState(living, delta);
-                if (entity instanceof AbstractClientPlayerEntity player)
+                LivingEntityRenderState state = (LivingEntityRenderState) Minecraft.getInstance()
+                    .getEntityRenderDispatcher().getRenderer(living).createRenderState(living, delta);
+                if (entity instanceof AbstractClientPlayer player)
                 {
                     rendered = MorphRenderer.renderPlayer(player, state, delta, this.stack, this.buffers(), light);
                 }
                 if (!rendered)
                 {
                     rendered = MorphRenderer.renderLivingEntity(living, yaw, delta, this.stack, this.buffers(), light,
-                        LivingEntityRenderer.getOverlay(state, 0F));
+                        LivingEntityRenderer.getOverlayCoords(state, 0F));
                 }
             }
             if (!rendered)
@@ -111,7 +112,7 @@ public final class CasterPass implements AutoCloseable
         }
         finally
         {
-            this.stack.pop();
+            this.stack.popPose();
         }
     }
 

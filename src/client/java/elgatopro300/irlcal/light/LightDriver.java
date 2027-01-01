@@ -14,8 +14,8 @@ import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.math.AreaLightMath;
 import elgatopro300.irlcal.math.LightOrientationMath;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -40,7 +40,7 @@ public final class LightDriver
     /**
      * Collects global UBO knobs and active point/spot/auto lights for the current frame.
      */
-    public static void collect(ClientWorld world, Vec3d cameraPos, float tickDelta)
+    public static void collect(ClientLevel world, Vec3 cameraPos, float tickDelta)
     {
         LightRegistry.setUploadCap(LightConfig.maxShaderLights());
         LightBuffer.setVlGlobalIntensity(LightConfig.vlIntensity());

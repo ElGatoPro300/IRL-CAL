@@ -14,9 +14,9 @@ import elgatopro300.irlcal.math.GizmoGeometryMath;
 import elgatopro300.irlcal.ui.EditorScreen;
 import elgatopro300.irlcal.ui.EditorSettings;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.Camera;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -42,9 +42,9 @@ public class LightGizmoRenderer
      */
     public void renderOverlay(LightGizmoState state)
     {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
 
-        if (client.world == null || !state.captured)
+        if (client.level == null || !state.captured)
         {
             return;
         }
@@ -58,7 +58,7 @@ public class LightGizmoRenderer
         state.space = GizmoSpace.fromOrdinal(EditorSettings.INSTANCE.gizmoSpace);
 
         Camera camera = RenderApi.camera();
-        Vec3d camPos = RenderApi.cameraPosition(camera);
+        Vec3 camPos = RenderApi.cameraPosition(camera);
         Quaternionf camRot = RenderApi.cameraRotation(camera);
 
         try (OverlayScope scope = new OverlayScope())
@@ -81,7 +81,7 @@ public class LightGizmoRenderer
     private void drawBillboards(
         LightGizmoState state,
         Matrix4fStack stack,
-        Vec3d camPos,
+        Vec3 camPos,
         Quaternionf camRot,
         Collection<LightInstance> lights,
         Icon icon
@@ -103,7 +103,7 @@ public class LightGizmoRenderer
             stack.translate((float) (light.x - camPos.x), (float) (light.y - camPos.y), (float) (light.z - camPos.z));
             stack.rotate(camRot);
 
-            double dist = camPos.distanceTo(new Vec3d(light.x, light.y, light.z));
+            double dist = camPos.distanceTo(new Vec3(light.x, light.y, light.z));
             boolean isSelected = light == state.selectedLight;
             float size = (float) ((isSelected ? 0.16F : 0.30F) * Math.max(1D, dist * 0.15D));
 
@@ -158,7 +158,7 @@ public class LightGizmoRenderer
         builder.draw(GL11.GL_TRIANGLES, projection, texture);
     }
 
-    private void drawLightIndicators(LightGizmoState state, Matrix4fStack stack, Vec3d camPos, LightInstance light)
+    private void drawLightIndicators(LightGizmoState state, Matrix4fStack stack, Vec3 camPos, LightInstance light)
     {
         stack.pushMatrix();
         stack.translate((float) (light.x - camPos.x), (float) (light.y - camPos.y), (float) (light.z - camPos.z));
@@ -349,7 +349,7 @@ public class LightGizmoRenderer
         }
     }
 
-    private void drawGizmo3D(LightGizmoState state, Matrix4fStack stack, Vec3d camPos, LightInstance light)
+    private void drawGizmo3D(LightGizmoState state, Matrix4fStack stack, Vec3 camPos, LightInstance light)
     {
         GizmoSettingsSnapshot settings = EditorSettings.INSTANCE.toGizmoSnapshot();
         Matrix3f basis = state.dragging ? state.dragStartBasis : GizmoGeometryMath.basisForLight(light, state.space);

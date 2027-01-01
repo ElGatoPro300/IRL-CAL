@@ -8,8 +8,8 @@ import mchorse.bbs_mod.forms.entities.IEntity;
 import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.ui.film.controller.FilmEditorController;
 
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
 
@@ -23,7 +23,7 @@ final class FilmReplayLightSource
     private FilmReplayLightSource()
     {}
 
-    static void collect(Vec3d cameraPos, float tickDelta, TraversalScratch scratch)
+    static void collect(Vec3 cameraPos, float tickDelta, TraversalScratch scratch)
     {
         FilmEditorController editor = CmlFilmAccess.activeEditor(true);
         if (editor == null || editor.film == null || editor.film.replays == null)
@@ -59,9 +59,9 @@ final class FilmReplayLightSource
                 continue;
             }
 
-            double wx = MathHelper.lerp(tickDelta, ent.getPrevX(), ent.getX());
-            double wy = MathHelper.lerp(tickDelta, ent.getPrevY(), ent.getY());
-            double wz = MathHelper.lerp(tickDelta, ent.getPrevZ(), ent.getZ());
+            double wx = Mth.lerp(tickDelta, ent.getPrevX(), ent.getX());
+            double wy = Mth.lerp(tickDelta, ent.getPrevY(), ent.getY());
+            double wz = Mth.lerp(tickDelta, ent.getPrevZ(), ent.getZ());
 
             double dx = wx - cameraPos.x;
             double dy = wy - cameraPos.y;
@@ -74,7 +74,7 @@ final class FilmReplayLightSource
             // Rotation-only root; the actor's world position rides along as a double base
             // (kept out of the float matrix so it stays precise far from origin). The base
             // is added AFTER the rotation at emit, reproducing the old translate*rotate.
-            float bodyYaw = MathHelper.lerp(tickDelta, ent.getPrevBodyYaw(), ent.getBodyYaw());
+            float bodyYaw = Mth.lerp(tickDelta, ent.getPrevBodyYaw(), ent.getBodyYaw());
             int mark = scratch.mark();
             try
             {

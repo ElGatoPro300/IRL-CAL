@@ -1,13 +1,13 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
@@ -93,10 +93,10 @@ public final class ShadowRenderer
      *  (= radius) changes. */
     private static final Matrix4f pointProj = new Matrix4f();
     private static float pointProjFar = Float.NaN;
-    /** Shared per-caster / per-cutout-block MatrixStack (the render thread is
+    /** Shared per-caster / per-cutout-block PoseStack (the render thread is
      *  single-threaded). {@link #resetScratch} drains + identity-resets it
      *  before each use, so a caster that throws mid-build can't leave it dirty. */
-    private static final MatrixStack scratch = new MatrixStack();
+    private static final PoseStack scratch = new PoseStack();
 
     /** Reused Immediate-backed batch handed to {@link ShadowCasterSource#emitOccluder}
      *  (the render thread is single-threaded, so one instance is safe). */
@@ -288,7 +288,7 @@ public final class ShadowRenderer
     // (one per face / per atlas tile) regardless of how many subjects it has.
 
     /** Open a batched caster pass. Pins the depth GL state once for the whole
-     *  batch (each layer's RenderLayer.startDrawing sets the real state at flush
+     *  batch (each layer's RenderType.setupRenderState sets the real state at flush
      *  time, but pin defensively, as the old per-caster path did) and enters
      *  baking mode so light-form renderers skip re-registration during the bake.
      *  Casters are emitted with {@link #emitCaster} and flushed by
@@ -319,7 +319,7 @@ public final class ShadowRenderer
             return;
         }
 
-        VertexConsumerProvider.Immediate immediate = MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers();
+        MultiBufferSource.BufferSource immediate = Minecraft.getInstance().renderBuffers().bufferSource();
         resetScratch();
         casterBatch.bind(immediate, scratch);
         casterBatch.mark();
@@ -331,7 +331,7 @@ public final class ShadowRenderer
         // and cast a wrong/absent shadow (no GL error). Re-assert the clean light
         // view/proj before EVERY emit so each self-drawing form starts from the light
         // modelview. Harmless/idempotent for the buffered path (its draws ride the
-        // scratch MatrixStack until the single end-of-batch flush, which re-asserts the
+        // scratch PoseStack until the single end-of-batch flush, which re-asserts the
         // same matrices). See irl-core/docs/shadow-caster-seam-spec.md INV-1 erratum.
         establishLightMatrices(currentView, currentProj);
         // MAJOR-A analog for NON-matrix GL state. beginCasterBatch pins the bake's
@@ -363,7 +363,7 @@ public final class ShadowRenderer
     }
 
     /** Draws a model that blocks only part of the light. It cannot wait for the batch, which goes straight to the tile. */
-    static void drawSoftCaster(VertexConsumerProvider.Immediate immediate, Runnable render)
+    static void drawSoftCaster(MultiBufferSource.BufferSource immediate, Runnable render)
     {
         flushCasterImmediate(immediate, currentView, currentProj);
         establishLightMatrices(currentView, currentProj);
@@ -393,7 +393,7 @@ public final class ShadowRenderer
         {
             if (inPass)
             {
-                flushCasterImmediate(MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers(), currentView, currentProj);
+                flushCasterImmediate(Minecraft.getInstance().renderBuffers().bufferSource(), currentView, currentProj);
             }
         }
         finally
@@ -412,12 +412,12 @@ public final class ShadowRenderer
      *  caster flushed right after applyMatrices set the state; a single end-of-batch
      *  (or recovery) flush does not. Called by {@link #endCasterBatch} (success) and
      *  {@link ImmediateOccluderBatch#terminateRun} (per-caster recovery, INVARIANT 4). */
-    static void flushCasterImmediate(VertexConsumerProvider.Immediate immediate, Matrix4f view, Matrix4f proj)
+    static void flushCasterImmediate(MultiBufferSource.BufferSource immediate, Matrix4f view, Matrix4f proj)
     {
         establishLightMatrices(view, proj);
         try
         {
-            immediate.draw();
+            immediate.endBatch();
         }
         catch (Throwable t)
         {
@@ -545,11 +545,11 @@ public final class ShadowRenderer
      *  1) and reset that entry to identity, so each use starts clean. */
     private static void resetScratch()
     {
-        while (!scratch.isEmpty())
+        while (!scratch.clear())
         {
-            scratch.pop();
+            scratch.popPose();
         }
-        scratch.loadIdentity();
+        scratch.setIdentity();
     }
     public static void releaseScratch()
     {

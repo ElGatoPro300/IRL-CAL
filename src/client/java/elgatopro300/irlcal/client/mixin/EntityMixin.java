@@ -3,8 +3,8 @@ package elgatopro300.irlcal.client.mixin;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.ui.EditorScreen;
 
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class EntityMixin {
     @Inject(method = "isSpectator", at = @At("HEAD"), cancellable = true)
     private void cal_isSpectator(CallbackInfoReturnable<Boolean> cir) {
-        if ((Object) this instanceof ClientPlayerEntity) {
+        if ((Object) this instanceof LocalPlayer) {
             if (RenderApi.screen() instanceof EditorScreen) {
                 cir.setReturnValue(true);
             }

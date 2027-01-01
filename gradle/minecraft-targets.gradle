@@ -8,7 +8,6 @@ if (target == null || !(target.status in ['available', 'development'])) {
     throw new GradleException("Minecraft ${selected} is not available: ${target?.reason ?: 'unknown target'}. See gradle/minecraft-targets.json.")
 }
 ext.minecraft_version = selected
-ext.yarn_mappings = target.mappings
 ext.loader_version = target.loader
 ext.fabric_version = target.fabric
 ext.minecraftTarget = target

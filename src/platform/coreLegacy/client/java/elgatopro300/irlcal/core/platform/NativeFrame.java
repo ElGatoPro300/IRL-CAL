@@ -1,9 +1,9 @@
 package elgatopro300.irlcal.core.platform;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.Vec3;
 
 public final class NativeFrame
 {
@@ -11,18 +11,18 @@ public final class NativeFrame
     {
     }
 
-    public static Camera camera(MinecraftClient mc)
+    public static Camera camera(Minecraft mc)
     {
-        return mc.gameRenderer.getCamera();
+        return mc.gameRenderer.getMainCamera();
     }
 
-    public static Vec3d position(Camera camera)
+    public static Vec3 position(Camera camera)
     {
-        return camera.getPos();
+        return camera.getPosition();
     }
 
-    public static void prepare(MinecraftClient mc, ClientWorld world, Camera camera)
+    public static void prepare(Minecraft mc, ClientLevel world, Camera camera)
     {
-        mc.getEntityRenderDispatcher().configure(world, camera, mc.getCameraEntity());
+        mc.getEntityRenderDispatcher().prepare(world, camera, mc.getCameraEntity());
     }
 }

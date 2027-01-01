@@ -15,12 +15,13 @@ import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
 import mchorse.bbs_mod.utils.MatrixStackUtils;
 import mchorse.bbs_mod.utils.pose.Transform;
 
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 
 /** Draws shortlisted casters; Core owns pass setup, flush and failure isolation. */
 final class CasterGeometry
@@ -66,15 +67,15 @@ final class CasterGeometry
         double ox = ShadowRenderer.currentOriginX();
         double oy = ShadowRenderer.currentOriginY();
         double oz = ShadowRenderer.currentOriginZ();
-        double cx = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX()) - ox;
-        double cy = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY()) - oy;
-        double cz = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ()) - oz;
-        float yaw = entity.getYaw(tickDelta);
+        double cx = Mth.lerp(tickDelta, entity.xOld, entity.getX()) - ox;
+        double cy = Mth.lerp(tickDelta, entity.yOld, entity.getY()) - oy;
+        double cz = Mth.lerp(tickDelta, entity.zOld, entity.getZ()) - oz;
+        float yaw = entity.getViewYRot(tickDelta);
 
         pass.renderEntity(entity, cx, cy, cz, yaw, tickDelta, FULL_LIGHT);
     }
 
-    private static void drawModelBlock(ModelBlockEntity mbe, MatrixStack matrices, Camera camera, float tickDelta)
+    private static void drawModelBlock(ModelBlockEntity mbe, PoseStack matrices, Camera camera, float tickDelta)
     {
         if (mbe.getProperties() == null)
         {
@@ -100,11 +101,11 @@ final class CasterGeometry
         double ox = ShadowRenderer.currentOriginX();
         double oy = ShadowRenderer.currentOriginY();
         double oz = ShadowRenderer.currentOriginZ();
-        double feetX = ((BlockEntity) mbe).getPos().getX() + 0.5 - ox;
-        double feetY = ((BlockEntity) mbe).getPos().getY() - oy;
-        double feetZ = ((BlockEntity) mbe).getPos().getZ() + 0.5 - oz;
+        double feetX = ((BlockEntity) mbe).getBlockPos().getX() + 0.5 - ox;
+        double feetY = ((BlockEntity) mbe).getBlockPos().getY() - oy;
+        double feetZ = ((BlockEntity) mbe).getBlockPos().getZ() + 0.5 - oz;
 
-        matrices.push();
+        matrices.pushPose();
         matrices.translate(feetX, feetY, feetZ);
         if (t != null)
         {
@@ -114,13 +115,13 @@ final class CasterGeometry
         if (renderer != null)
         {
             renderer.render(new FormRenderingContext()
-                .set(FormRenderType.MODEL_BLOCK, mbe.getEntity(), matrices, FULL_LIGHT, OverlayTexture.DEFAULT_UV, tickDelta)
+                .set(FormRenderType.MODEL_BLOCK, mbe.getEntity(), matrices, FULL_LIGHT, OverlayTexture.NO_OVERLAY, tickDelta)
                 .camera(camera));
         }
-        matrices.pop();
+        matrices.popPose();
     }
 
-    private static void drawReplay(IEntity stub, MatrixStack matrices, Camera camera, float tickDelta)
+    private static void drawReplay(IEntity stub, PoseStack matrices, Camera camera, float tickDelta)
     {
         Form form = stub.getForm();
         if (form == null)
@@ -134,21 +135,21 @@ final class CasterGeometry
         double ox = ShadowRenderer.currentOriginX();
         double oy = ShadowRenderer.currentOriginY();
         double oz = ShadowRenderer.currentOriginZ();
-        double fx = MathHelper.lerp(tickDelta, stub.getPrevX(), stub.getX()) - ox;
-        double fy = MathHelper.lerp(tickDelta, stub.getPrevY(), stub.getY()) - oy;
-        double fz = MathHelper.lerp(tickDelta, stub.getPrevZ(), stub.getZ()) - oz;
-        float bodyYaw = MathHelper.lerp(tickDelta, stub.getPrevBodyYaw(), stub.getBodyYaw());
+        double fx = Mth.lerp(tickDelta, stub.getPrevX(), stub.getX()) - ox;
+        double fy = Mth.lerp(tickDelta, stub.getPrevY(), stub.getY()) - oy;
+        double fz = Mth.lerp(tickDelta, stub.getPrevZ(), stub.getZ()) - oz;
+        float bodyYaw = Mth.lerp(tickDelta, stub.getPrevBodyYaw(), stub.getBodyYaw());
 
-        matrices.push();
+        matrices.pushPose();
         matrices.translate(fx, fy, fz);
         RenderApi.rotateYaw(matrices, -bodyYaw);
         FormRenderer<?> renderer = FormUtilsClient.getRenderer(form);
         if (renderer != null)
         {
             renderer.render(new FormRenderingContext()
-                .set(FormRenderType.ENTITY, stub, matrices, FULL_LIGHT, OverlayTexture.DEFAULT_UV, tickDelta)
+                .set(FormRenderType.ENTITY, stub, matrices, FULL_LIGHT, OverlayTexture.NO_OVERLAY, tickDelta)
                 .camera(camera));
         }
-        matrices.pop();
+        matrices.popPose();
     }
 }

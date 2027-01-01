@@ -9,8 +9,8 @@ import mchorse.bbs_mod.forms.renderers.FormRenderType;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
 import mchorse.bbs_mod.ui.film.controller.FilmEditorController;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -113,7 +113,7 @@ public final class LightCollector
         return CmlFilmAccess.activeEditor(true);
     }
 
-    public static void collect(ClientWorld world, Vec3d camera, float tickDelta)
+    public static void collect(ClientLevel world, Vec3 camera, float tickDelta)
     {
         if (world == null || camera == null)
         {

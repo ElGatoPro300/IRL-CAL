@@ -11,8 +11,8 @@ import mchorse.bbs_mod.forms.forms.ModelForm;
 import mchorse.bbs_mod.settings.values.core.ValueTransform;
 import mchorse.bbs_mod.utils.pose.Transform;
 
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import org.joml.Matrix3f;
 import org.joml.Vector3f;
@@ -60,7 +60,7 @@ final class CasterBounds
         double scy = (t == null ? 1.0 : t.scale.y) * ficy;
         double scz = (t == null ? 1.0 : t.scale.z) * ficz;
 
-        BlockPos pos = ((BlockEntity) mbe).getPos();
+        BlockPos pos = ((BlockEntity) mbe).getBlockPos();
         double tx = t == null ? 0 : t.translate.x;
         double ty = t == null ? 0 : t.translate.y;
         double tz = t == null ? 0 : t.translate.z;

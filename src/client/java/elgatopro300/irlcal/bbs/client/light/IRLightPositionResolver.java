@@ -5,8 +5,8 @@ import elgatopro300.irlcal.light.LightFramePipeline;
 
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
 
-import net.minecraft.client.render.Camera;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Camera;
+import net.minecraft.world.phys.Vec3;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
@@ -43,9 +43,9 @@ public final class IRLightPositionResolver
 
         matrix.set(LightFramePipeline.worldView()).invert();
         matrix.mul(RenderApi.modelViewMatrix());
-        matrix.mul(context.stack.peek().getPositionMatrix());
+        matrix.mul(context.stack.last().pose());
 
-        Vec3d cam = RenderApi.cameraPosition(camera);
+        Vec3 cam = RenderApi.cameraPosition(camera);
 
         return new Vector3d(cam.x + matrix.m30(), cam.y + matrix.m31(), cam.z + matrix.m32());
     }

@@ -1,17 +1,18 @@
 package elgatopro300.irlcal.platform;
 
-import net.minecraft.client.gui.ScreenRect;
-import net.minecraft.client.gui.render.state.SimpleGuiElementRenderState;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.texture.TextureSetup;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.gui.render.state.GuiElementRenderState;
 
 import org.joml.Matrix3x2f;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 /**
  * A rectangle with a color in each corner, which the game cannot draw by itself. The interface compares every
  * element with the ones before it, so splitting the gradient into strips costs far more than drawing it.
  */
-abstract class GradientQuad implements SimpleGuiElementRenderState
+abstract class GradientQuad implements GuiElementRenderState
 {
     private final Matrix3x2f pose;
     private final int x1;
@@ -22,12 +23,12 @@ abstract class GradientQuad implements SimpleGuiElementRenderState
     private final int topRight;
     private final int bottomLeft;
     private final int bottomRight;
-    private final ScreenRect clip;
-    private final ScreenRect bounds;
+    private final ScreenRectangle clip;
+    private final ScreenRectangle bounds;
 
-    GradientQuad(Matrix3x2f pose, ScreenRect clip, int x1, int y1, int x2, int y2, int topLeft, int topRight, int bottomLeft, int bottomRight)
+    GradientQuad(Matrix3x2f pose, ScreenRectangle clip, int x1, int y1, int x2, int y2, int topLeft, int topRight, int bottomLeft, int bottomRight)
     {
-        ScreenRect area = new ScreenRect(x1, y1, x2 - x1, y2 - y1).transformEachVertex(pose);
+        ScreenRectangle area = new ScreenRectangle(x1, y1, x2 - x1, y2 - y1).transformMaxBounds(pose);
 
         this.pose = pose;
         this.x1 = x1;
@@ -43,28 +44,28 @@ abstract class GradientQuad implements SimpleGuiElementRenderState
     }
 
     @Override
-    public void setupVertices(VertexConsumer vertices)
+    public void buildVertices(VertexConsumer vertices)
     {
-        vertices.vertex(this.pose, this.x1, this.y1).color(this.topLeft);
-        vertices.vertex(this.pose, this.x1, this.y2).color(this.bottomLeft);
-        vertices.vertex(this.pose, this.x2, this.y2).color(this.bottomRight);
-        vertices.vertex(this.pose, this.x2, this.y1).color(this.topRight);
+        vertices.addVertexWith2DPose(this.pose, this.x1, this.y1).setColor(this.topLeft);
+        vertices.addVertexWith2DPose(this.pose, this.x1, this.y2).setColor(this.bottomLeft);
+        vertices.addVertexWith2DPose(this.pose, this.x2, this.y2).setColor(this.bottomRight);
+        vertices.addVertexWith2DPose(this.pose, this.x2, this.y1).setColor(this.topRight);
     }
 
     @Override
     public TextureSetup textureSetup()
     {
-        return TextureSetup.empty();
+        return TextureSetup.noTexture();
     }
 
     @Override
-    public ScreenRect scissorArea()
+    public ScreenRectangle scissorArea()
     {
         return this.clip;
     }
 
     @Override
-    public ScreenRect bounds()
+    public ScreenRectangle bounds()
     {
         return this.bounds;
     }

@@ -2,9 +2,9 @@ package elgatopro300.irlcal.light.auto;
 
 import elgatopro300.irlcal.platform.CalPlatform;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -52,7 +52,7 @@ public final class BlockLightDefs {
     }
 
     public static Def resolve(BlockState state) {
-        if (state.getLuminance() > 0) {
+        if (state.getLightEmission() > 0) {
             return DEFS.get(state.getBlock());
         }
         int power = CalPlatform.redstonePower(state);
@@ -63,7 +63,7 @@ public final class BlockLightDefs {
     }
 
     public static boolean paletteCandidate(BlockState state) {
-        return state.getLuminance() > 0 || CalPlatform.redstonePower(state) >= 0;
+        return state.getLightEmission() > 0 || CalPlatform.redstonePower(state) >= 0;
     }
 
     static {

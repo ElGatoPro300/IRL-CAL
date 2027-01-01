@@ -10,17 +10,13 @@ import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.core.light.shadow.IRLiteBbsCasterSource;
 import elgatopro300.irlcal.core.light.shadow.ShadowCasterSource;
 import elgatopro300.irlcal.light.LightDriver;
+import elgatopro300.irlcal.platform.GameNames;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.resource.ResourceManager;
-import net.minecraft.resource.ResourceType;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Isolated optional BBS/CML integration entrypoint invoked only when {@code bbs} is loaded.
@@ -37,22 +33,7 @@ public final class BbsRuntimeBridge
         ClientRuntime.install();
         IrliteConfigSync.init();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientRuntime.get().reset());
-        ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(
-            new SimpleSynchronousResourceReloadListener()
-            {
-                @Override
-                public Identifier getFabricId()
-                {
-                    return RenderApi.identifier("irlite", "shadow_silhouettes");
-                }
-
-                @Override
-                public void reload(ResourceManager manager)
-                {
-                    ShadowResourceVersions.reloaded();
-                }
-            }
-        );
+        GameNames.onResourceReload(RenderApi.identifier("irlite", "shadow_silhouettes"), ShadowResourceVersions::reloaded);
     }
 
     /** Creates the composite BBS entity, model-block, and replay shadow caster source. */
@@ -64,7 +45,7 @@ public final class BbsRuntimeBridge
     /** Prepares BBS runtime frame state, light guides, replay outline tags, and config sync. */
     public static void beginFrame()
     {
-        ClientRuntime.get().beginFrame(MinecraftClient.getInstance().world);
+        ClientRuntime.get().beginFrame(Minecraft.getInstance().level);
         ClientRuntime.get().guides().beginFrame();
         ModelBlockScan.beginFrame();
         ModelBlockPlacement.beginFrame();
@@ -73,7 +54,7 @@ public final class BbsRuntimeBridge
     }
 
     /** Collects CAL lights first (pushing unified globals) and then appends BBS form/replay lights. */
-    public static void collectUnified(ClientWorld world, Vec3d cameraPos, float tickDelta)
+    public static void collectUnified(ClientLevel world, Vec3 cameraPos, float tickDelta)
     {
         LightDriver.collect(world, cameraPos, tickDelta);
         LightCollector.collect(world, cameraPos, tickDelta);

@@ -1,10 +1,10 @@
 package elgatopro300.irlcal.core.light.shadow;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.AbstractTexture;
-import net.minecraft.client.texture.GlTexture;
-import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 
+import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.textures.GpuTexture;
 
 final class NativeBlockAtlas
@@ -17,20 +17,20 @@ final class NativeBlockAtlas
     {
         try
         {
-            MinecraftClient mc = MinecraftClient.getInstance();
+            Minecraft mc = Minecraft.getInstance();
             if (mc == null)
             {
                 return 0;
             }
-            AbstractTexture tex = mc.getTextureManager().getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
+            AbstractTexture tex = mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
             if (tex == null)
             {
                 return 0;
             }
-            GpuTexture gt = tex.getGlTexture();
+            GpuTexture gt = tex.getTexture();
             if (gt instanceof GlTexture)
             {
-                return ((GlTexture) gt).getGlId();
+                return ((GlTexture) gt).glId();
             }
             return 0;
         }

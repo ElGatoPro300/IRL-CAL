@@ -9,7 +9,7 @@ import elgatopro300.irlcal.core.light.shadow.ShadowVramBudget;
 import elgatopro300.irlcal.core.platform.CalRenderBackend;
 import elgatopro300.irlcal.light.LightBackendGate;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 import net.irisshaders.iris.shaderpack.programs.ProgramSource;
 
@@ -87,7 +87,7 @@ public final class ProfileSession
     }
 
     /** Synthetic pass name for the mod-side shadow bake bracket opened at
-     *  renderWorld HEAD. The core-side ShadowBakeProbe sections then switch it
+     *  renderLevel HEAD. The core-side ShadowBakeProbe sections then switch it
      *  to bake-spot/-spot-pyr/-spot-evsm/-point/-point-pyr/-point-evsm/-tail
      *  siblings, so this name ends up covering only the pre-spot-loop head
      *  (collect/prioritize, quality apply, beginBake) — the derived "bake"
@@ -217,7 +217,7 @@ public final class ProfileSession
     }
 
     /**
-     * Once per frame, at renderWorld HEAD, before any bracket of this frame is
+     * Once per frame, at renderLevel HEAD, before any bracket of this frame is
      * opened: drains finished queries, advances the sweep state machine and
      * flushes the 1-second stats window. All GL work happens on the render
      * thread with the context current.
@@ -259,7 +259,7 @@ public final class ProfileSession
         {
             return;
         }
-        Object world = MinecraftClient.getInstance().world;
+        Object world = Minecraft.getInstance().level;
         if (!sessionStarted || pipelineChanged || sessionWorld == null || sessionWorld.get() != world)
         {
             resetSession();
@@ -688,8 +688,8 @@ public final class ProfileSession
 
     void chat(String message)
     {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc != null && mc.world != null && mc.inGameHud != null)
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.level != null && mc.gui != null)
         {
             RenderApi.chat(message);
         }

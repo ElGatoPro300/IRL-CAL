@@ -44,44 +44,16 @@ loom {
     }
 }
 
-def generatedOfficial = file('build/source-bridge/official')
-if (officialNamespace) {
-    def prepareSources = tasks.register('prepareOfficialSources', Exec) {
-        inputs.files(['src/main/java', 'src/domain/java', 'src/client/java',
-            'src/platform/mc12111/client/java', 'src/platform/calUi12111/client/java',
-            'src/platform/keyGlfw/client/java', 'src/platform/casterModern/client/java',
-            'src/platform/iris18/client/java', 'src/platform/irisModernProfile/client/java',
-            'src/platform/blendSetup/client/java', 'src/platform/coreModern/client/java',
-            'src/platform/coreMc12111/client/java', 'src/platform/coreIrisModern/client/java',
-            'src/platform/coreGlModern/client/java', 'src/platform/coreIrisShared/client/java'].collect { fileTree(it) { include '**/*.java' } })
-        inputs.files(fileTree('tools/src') { include '**/*.rs' }, file('tools/Cargo.toml'), fileTree('gradle/source-bridge') { include '*.gradle', 'gradle.properties' })
-        inputs.file 'gradle/minecraft-targets.json'
-        def bridgeLibraries = new File(file(providers.gradleProperty('libDir').getOrElse('lib')), '1.21.11')
-        inputs.files fileTree(bridgeLibraries) { include '*.jar' }
-        outputs.dir generatedOfficial
-        commandLine new File(projectDir, System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows') ? 'gradlew.bat' : 'gradlew'),
-            '-p', file('gradle/source-bridge'), 'prepareOfficialSources', '--console=plain'
-        if (providers.gradleProperty('libDir').isPresent()) {
-            args '-PlibDir=' + file(providers.gradleProperty('libDir').get()).absolutePath
-        }
-    }
-    tasks.withType(JavaCompile).configureEach { dependsOn prepareSources }
-    tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn prepareSources }
-}
-
 sourceSets {
-    if (officialNamespace) {
-        main.java.setSrcDirs([new File(generatedOfficial, 'main'), new File(generatedOfficial, 'domain')])
-        client.java.setSrcDirs([new File(generatedOfficial, 'client'), new File(generatedOfficial, 'caster'), new File(generatedOfficial, 'coreBackend')])
-    } else {
-        main.java.srcDir 'src/domain/java'
-    }
+    main.java.srcDir 'src/domain/java'
     def clientAdapters = [
-        !officialNamespace ? "src/platform/${target.coreBackend}/client/java" : null,
+        "src/platform/${target.coreBackend}/client/java",
         "src/platform/${target.minecraftAdapter}/client/java",
+        "src/platform/${target.namesAdapter}/client/java",
         "src/platform/${target.calUiAdapter}/client/java",
         "src/platform/${target.keyAdapter ?: 'keyGlfw'}/client/java",
-        "src/platform/${officialNamespace ? (target.depthAdapter ?: 'empty') : (target.casterAdapter ?: 'casterImmediate')}/client/java",
+        "src/platform/${target.casterAdapter ?: 'casterImmediate'}/client/java",
+        target.depthAdapter ? "src/platform/${target.depthAdapter}/client/java" : null,
         "src/platform/${target.irisAdapter}/client/java",
         "src/platform/${target.irisProfileAdapter ?: 'irisLegacyProfile'}/client/java",
         "src/platform/${target.blendAdapter ?: (target.shaderBlendMethod == 'bind' ? 'blendBind' : 'blendApply')}/client/java",
@@ -98,7 +70,7 @@ sourceSets {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    if (!officialNamespace) mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    if (!officialNamespace) mappings loom.officialMojangMappings()
     def implementationScope = officialNamespace ? 'implementation' : 'modImplementation'
     def withBbs = providers.gradleProperty('withBbs').orElse('true').get() != 'false'
     def bbsScope = officialNamespace ? (withBbs ? 'implementation' : 'compileOnly') : (withBbs ? 'modImplementation' : 'modCompileOnly')
