@@ -28,8 +28,9 @@ repositories {
     }
 }
 
-def cmlJarOverride = providers.gradleProperty('cmlJar').orNull
-if (cmlJarOverride != null) {
+/* A local CML: one jar, or a folder with one for each Minecraft version */
+def localCml = ['cmlJar', 'libDir'].any { providers.gradleProperty(it).isPresent() }
+if (localCml) {
     apply from: 'gradle/local-libraries.gradle'
 }
 
@@ -77,7 +78,7 @@ dependencies {
 
     add(implementationScope, "net.fabricmc:fabric-loader:${project.loader_version}")
     add(implementationScope, "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")
-    if (cmlJarOverride != null) {
+    if (localCml) {
         add(bbsScope, files(localCmlJar))
     } else {
         add(bbsScope, "maven.modrinth:bbs-cml-edition:${target.cml}")

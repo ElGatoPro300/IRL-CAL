@@ -97,7 +97,7 @@ This rule applies to all AI assistants and developers, including UI widgets, too
 
 - All the code uses the **official (Mojang) names**, in every version. Do not add Yarn names, also not in the text targets of mixins or in comments.
 - `src/client` is compiled for all the versions. A game member that Mojang renamed between versions goes in `GameNames` (`src/platform/names120`, `names1214` and `names12111`, chosen by `namesAdapter` in `gradle/minecraft-targets.json`).
-- `-PcmlJar=<jar>` builds with a local BBS CML of that version, also for 26.x.
+- `-PcmlJar=<jar>` builds with a local BBS CML of that version, also for 26.x. `-PlibDir=<folder>` takes it from `<folder>/<version>/`, and is the one for `buildAll`.
 
 ## Core Architectural Boundaries
 
