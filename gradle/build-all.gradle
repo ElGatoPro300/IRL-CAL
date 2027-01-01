@@ -34,7 +34,11 @@ tasks.register('buildAll') {
             }
             execute(command)
         }
-        def verify = ['python', file('tools/verify-target-bundles.py').absolutePath]
+        def windows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
+        def calTools = file(windows ? 'tools/target/release/cal-tools.exe' : 'tools/target/release/cal-tools')
+        def verify = calTools.isFile()
+            ? [calTools.absolutePath, 'verify-target-bundles']
+            : ['cargo', 'run', '--release', '--manifest-path', file('tools/Cargo.toml').absolutePath, '--', 'verify-target-bundles']
         versions.each { version -> verify.addAll(['--mc', version]) }
         logger.lifecycle(execute(verify))
 

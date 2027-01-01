@@ -83,13 +83,13 @@ private static float findDistance(float x1, float y1, float x2, float y2)
 - `{` is always on the next line (Allman braces).
 - All instance method calls and field references must use `this.`.
 - Stay under **~150 LOC** per method and **~600–800 LOC** per class. Decompose larger classes into focused collaborators.
-- Always run `python tools/organize_imports.py` on modified Java files.
+- Always run `tools/target/release/cal-tools organize-imports` on modified Java files.
 
 ### Types
 
 - No redundant generic type arguments where diamond syntax can be used (e.g., `new ArrayList<>()`).
 - Float `1F`, double `2D`, and long `3L` literal suffixes must always be uppercase, and if there is no fractional part, omit `.0` (use `1F`, not `1.0f`).
-- No inline fully qualified class names in code bodies unless resolving a genuine name collision (use imports via `organize_imports.py`).
+- No inline fully qualified class names in code bodies unless resolving a genuine name collision (use imports via `cal-tools organize-imports`).
 - No `var`!
 
 ### Comments
@@ -102,4 +102,4 @@ private static float findDistance(float x1, float y1, float x2, float y2)
 ### Localization
 
 - Never hardcode user-facing strings in Java; always use `CALKeys` / `IKey` (`L10n`) and update all supported language JSON files in lockstep.
-- Run `python tools/organize_lang.py --parity` whenever translation keys are added, renamed, or removed.
+- Run `tools/target/release/cal-tools organize-lang --parity` whenever translation keys are added, renamed, or removed.
